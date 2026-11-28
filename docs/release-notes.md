@@ -63,7 +63,7 @@ Released 2026-11-29.
   APIs added from this release on are not added to it. Bazel, CMake, Meson and
   Xmake are the maintained builds.
 * The fuzz targets run on every pull request and every night.
-* The project's site is https://catch3.uk.
+* The project's site is [catch3.uk](https://catch3.uk).
 
 
 ## 0.4.0
