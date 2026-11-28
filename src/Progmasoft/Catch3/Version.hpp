@@ -5,5 +5,5 @@
 namespace Progmasoft::Catch3
 {
     /// The version of Catch3: of its runner, its tools and its formats.
-    inline constexpr const char *kVersion = "0.4.0";
+    inline constexpr const char *kVersion = "0.5.0";
 } // namespace Progmasoft::Catch3

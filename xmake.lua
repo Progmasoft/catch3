@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: LGPL-3.0-or-later
 
 set_project("Catch3")
-set_version("0.4.0")
+set_version("0.5.0")
 set_languages("cxx17")
 set_warnings("all")
 

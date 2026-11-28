@@ -7,12 +7,63 @@ based on Catch2 3.16.1; Catch2's own history is in
 [its release notes](https://github.com/catchorg/Catch2/blob/devel/docs/release-notes.md).
 
 **Contents**<br>
+[0.5.0](#050)<br>
 [0.4.0](#040)<br>
 [0.3.0.2](#0302)<br>
 [0.3.0.1](#0301)<br>
 [0.3.0](#030)<br>
 [0.2.0](#020)<br>
 [0.1.0](#010)<br>
+
+
+## 0.5.0
+
+Released 2026-11-29.
+
+### License
+
+* The files Progmasoft wrote are under the LGPL-3.0-or-later from this release
+  on; the files that come from Catch2 stay under the BSL-1.0. Catch3 as a whole
+  cannot set the LGPL aside. Earlier releases keep the license they were
+  published with. See `LICENSES/README.md`.
+
+### New
+
+* Death tests: `CATCH3_CHECK_DEATH` and `CATCH3_REQUIRE_DEATH` pass when the
+  statement ends the process, `CATCH3_CHECK_DEATH_THAT` matches what it wrote
+  to standard error, and `CATCH3_CHECK_EXIT` with `ExitedWith{ code }` checks
+  how it ended. The statement runs in a child process, so the test goes on.
+  They work with and without exceptions, and on Windows.
+* Comparison assertions: `CHECK_EQ`, `CHECK_NE`, `CHECK_LT`, `CHECK_LE`,
+  `CHECK_GT`, `CHECK_GE` and the same six `REQUIRE_` forms. Each shows both
+  values when it fails, evaluates each argument once, and follows
+  `CATCH_CONFIG_PREFIX_ALL` and `CATCH_CONFIG_DISABLE`. See
+  [Comparison macros](assertions.md#comparison-macros).
+* Incremental runs take declared inputs: `--incremental-input=PATH` and
+  `--incremental-env=NAME` (and the same keys in the project file) make the
+  files, directories and variables a test reads part of its fingerprint, so a
+  passing result is kept only while they are unchanged. Without them a result
+  is kept as before.
+* The Bazel Central Registry module is `progmasoft_catch3`, for Bazel 8 and
+  later, from this release on.
+* An installed Catch3 links with `-lCatch3` and `-lCatch3Main`.
+
+### Fixes
+
+* The runner asks `read()` for at most `SSIZE_MAX` bytes, and three string and
+  XML reads are bounded.
+* `Catch::toLower(char)` no longer fails `-Wsign-conversion`.
+* Backported from Catch2 after 3.16.1: bootstrap confidence intervals stay in
+  range, placement new has its `<new>` include, and splitting strings keeps
+  empty and one-character fields; with ten self-test fixes.
+
+### Builds
+
+* The Premake build is deprecated: it is not tested, it warns when it runs, and
+  APIs added from this release on are not added to it. Bazel, CMake, Meson and
+  Xmake are the maintained builds.
+* The fuzz targets run on every pull request and every night.
+* The project's site is https://catch3.uk.
 
 
 ## 0.4.0
