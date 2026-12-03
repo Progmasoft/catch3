@@ -7,3 +7,7 @@ MD033:
   allowed_elements:
     - a
     - br
+
+# A table row is one line however long it is; prose and code still wrap at 80.
+MD013:
+  tables: false
