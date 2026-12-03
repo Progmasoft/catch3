@@ -49,6 +49,7 @@ set(IMPL_HEADERS
   ${SOURCES_DIR}/AssertionInfo.hpp
   ${SOURCES_DIR}/AssertionResult.hpp
   ${SOURCES_DIR}/CaseSensitive.hpp
+  ${SOURCES_DIR}/Comparisons.hpp
   ${SOURCES_DIR}/Config.hpp
   ${SOURCES_DIR}/GetRandomSeed.hpp
   ${SOURCES_DIR}/Message.hpp
@@ -345,6 +346,7 @@ set(PROGMASOFT_RUNNER_FILES
 # Property testing and snapshots.
 set(PROGMASOFT_LIBRARY_FILES
   "${CATCH_DIR}/src/Progmasoft/ChoiceShrinker.cpp"
+  "${CATCH_DIR}/src/Progmasoft/Death.cpp"
   "${CATCH_DIR}/src/Progmasoft/Mock.cpp"
   "${CATCH_DIR}/src/Progmasoft/StrategyContext.cpp"
   "${CATCH_DIR}/src/Progmasoft/PropertyEngine.cpp"

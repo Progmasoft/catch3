@@ -167,6 +167,7 @@ internal_headers = [
   'AssertionInfo.hpp',
   'AssertionResult.hpp',
   'CaseSensitive.hpp',
+  'Comparisons.hpp',
   'Config.hpp',
   'GetRandomSeed.hpp',
   'Message.hpp',
@@ -311,6 +312,7 @@ runner_sources = files(
 # Property testing and snapshots.
 property_sources = files(
   '../ChoiceShrinker.cpp',
+  '../Death.cpp',
   '../StrategyContext.cpp',
   '../Mock.cpp',
   '../PropertyEngine.cpp',

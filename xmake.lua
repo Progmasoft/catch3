@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: LGPL-3.0-or-later
 
 set_project("Catch3")
-set_version("0.4.0")
+set_version("0.5.0")
 set_languages("cxx17")
 set_warnings("all")
 
@@ -38,7 +38,8 @@ target("catch3")
         "src/Progmasoft/Mock.cpp",
         "src/Progmasoft/StrategyContext.cpp",
         "src/Progmasoft/PropertyEngine.cpp",
-        "src/Progmasoft/Snapshot.cpp"
+        "src/Progmasoft/Snapshot.cpp",
+        "src/Progmasoft/Death.cpp"
     )
     add_includedirs("src", {public = true})
     add_headerfiles("src/(Progmasoft/**.hpp)")
@@ -70,6 +71,7 @@ target("ProgmasoftPropertyTests")
         "tests/Progmasoft/RunnerCoverage.tests.cpp",
         "tests/Progmasoft/RunnerOutput.tests.cpp",
         "tests/Progmasoft/Snapshot.tests.cpp",
+        "tests/Progmasoft/Death.tests.cpp",
         "tests/Progmasoft/Stateful.tests.cpp",
         "tests/Progmasoft/Strategy.tests.cpp",
         "src/Progmasoft/Catch3/Internal/Main.cpp"

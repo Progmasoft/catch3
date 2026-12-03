@@ -62,6 +62,12 @@ namespace Progmasoft::Catch3::Tools
         constexpr std::string_view kUserConfig
             = "Progmasoft/Catch3/UserConfig.hpp";
 
+        /// Progmasoft's own header that an engine header includes: it is put
+        /// in place of its include like an engine header, since the
+        /// amalgamation has no other copy of it.
+        constexpr std::string_view kComparisons
+            = "Progmasoft/Catch3/Comparisons.hpp";
+
         const std::map<std::string, std::string> &
         ThirdPartyFiles()
         {
@@ -176,6 +182,8 @@ namespace Progmasoft::Catch3::Tools
                 // Mocks are Progmasoft's own, and tests use them through
                 // this header.
                 Concatenate(out, source / "Progmasoft/Catch3/Mock.hpp", true);
+                // Death tests too: they rest on the runner's processes.
+                Concatenate(out, source / "Progmasoft/Catch3/Death.hpp", true);
                 out += "#endif // CATCH_AMALGAMATED_HPP_INCLUDED\n";
                 return out;
             }
@@ -219,6 +227,7 @@ namespace Progmasoft::Catch3::Tools
                     }
                 }
                 std::vector<std::string> files{
+                    "src/Progmasoft/Death.cpp",
                     "src/Progmasoft/Mock.cpp",
                     "src/Progmasoft/Results.cpp",
                     "src/Progmasoft/XmlWriter.cpp"
@@ -323,7 +332,8 @@ namespace Progmasoft::Catch3::Tools
                     return std::nullopt;
                 }
                 if (upstream.count("src/" + include->Name) != 0
-                    || include->Name == kUserConfig)
+                    || include->Name == kUserConfig
+                    || include->Name == kComparisons)
                 {
                     return include->Name;
                 }

@@ -6,7 +6,7 @@
 
 // SPDX-License-Identifier: BSL-1.0
 
-//  Catch3 v0.4.0, on the Catch2 v3.16.1 engine
+//  Catch3 v0.5.0, on the Catch2 v3.16.1 engine
 //  ----------------------------------------------------------
 //  This file is an amalgamation of multiple different files.
 //  You probably shouldn't edit it directly.
@@ -1076,6 +1076,11 @@ namespace Progmasoft::Catch3::Runner
         Selection selection = Selection::kAll;
         std::string changesSince;
         bool incremental = false;
+        /// Files and directories the tests read: an incremental run keeps
+        /// a result only while their contents are unchanged.
+        std::vector<std::string> incrementalInputs;
+        /// Variables whose values an incremental run treats as inputs.
+        std::vector<std::string> incrementalEnvironment;
         Shard shard;
         std::string shardDurations;
         bool filenamesAsTags = false;
@@ -1234,6 +1239,9 @@ namespace Progmasoft::Catch3::Runner
         const Changes *changes = nullptr;
         /// A digest of the test binary.
         std::string binaryFingerprint;
+        /// A digest of the declared inputs, DeclaredInputsDigest; empty when
+        /// none are declared.
+        std::string inputsFingerprint;
     };
 
     [[nodiscard]] Expected<Plan>
@@ -1485,6 +1493,7 @@ namespace Progmasoft::Catch3::Runner
 #include <filesystem>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1532,6 +1541,17 @@ namespace Progmasoft::Catch3::Runner
     /// A name for a temporary file that no other process or thread uses.
     [[nodiscard]] std::string
     UniqueName();
+
+    /// A digest of the inputs of the tests besides their binary: the
+    /// contents of every regular file under `paths`, a file or a directory
+    /// each, and the values of the variables `names`. A missing path, an
+    /// unreadable file and an unset variable each count as a value of their
+    /// own, so that a change between any two states changes the digest.
+    /// Empty when both lists are, so that fingerprints without declared
+    /// inputs stay as they were.
+    [[nodiscard]] std::string
+    DeclaredInputsDigest(std::vector<std::string> paths,
+                         std::vector<std::string> names);
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
@@ -2391,7 +2411,7 @@ namespace Progmasoft::Catch3
 namespace Progmasoft::Catch3
 {
     /// The version of Catch3: of its runner, its tools and its formats.
-    inline constexpr const char *kVersion = "0.4.0";
+    inline constexpr const char *kVersion = "0.5.0";
 } // namespace Progmasoft::Catch3
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
@@ -3077,7 +3097,12 @@ namespace Catch {
                     sum_cubes += cube;
                 }
 
-                double accel = sum_cubes / ( 6 * std::pow( sum_squares, 1.5 ) );
+                // With no spread in the jackknife estimates there is nothing
+                // to estimate the acceleration from (and 0 / 0 would be NaN)
+                double accel =
+                    sum_squares > 0
+                        ? sum_cubes / ( 6 * std::pow( sum_squares, 1.5 ) )
+                        : 0.;
                 long n = static_cast<long>( resample.size() );
                 double prob_n = static_cast<double>(
                     std::count_if( resample.begin(),
@@ -3092,9 +3117,16 @@ namespace Catch {
                 double bias = normal_quantile( prob_n );
                 double z1 = normal_quantile( ( 1. - confidence_level ) / 2. );
 
-                auto cumn = [n]( double x ) -> long {
-                    return std::lround( normal_cdf( x ) *
-                                        static_cast<double>( n ) );
+                // a1 and a2 can still end up NaN or infinite for degenerate
+                // inputs, so make sure the index always stays inside resample
+                auto cumn = [n]( double x, long fallback ) -> size_t {
+                    if ( std::isnan( x ) ) {
+                        return static_cast<size_t>( fallback );
+                    }
+                    long idx = std::lround( normal_cdf( x ) *
+                                            static_cast<double>( n ) );
+                    return static_cast<size_t>(
+                        (std::min)( (std::max)( idx, 0l ), n - 1 ) );
                 };
                 auto a = [bias, accel]( double b ) {
                     return bias + b / ( 1. - accel * b );
@@ -3103,9 +3135,8 @@ namespace Catch {
                 double b2 = bias - z1;
                 double a1 = a( b1 );
                 double a2 = a( b2 );
-                auto lo = static_cast<size_t>( (std::max)( cumn( a1 ), 0l ) );
-                auto hi =
-                    static_cast<size_t>( (std::min)( cumn( a2 ), n - 1 ) );
+                auto lo = cumn( a1, 0 );
+                auto hi = cumn( a2, n - 1 );
 
                 return { point, resample[lo], resample[hi], confidence_level };
             }
@@ -6140,12 +6171,11 @@ namespace Catch {
         std::size_t start = 0;
         for(std::size_t pos = 0; pos < str.size(); ++pos ) {
             if( str[pos] == delimiter ) {
-                if( pos - start > 1 )
-                    subStrings.push_back( str.substr( start, pos-start ) );
+                subStrings.push_back( str.substr( start, pos-start ) );
                 start = pos+1;
             }
         }
-        if( start < str.size() )
+        if( !str.empty() )
             subStrings.push_back( str.substr( start, str.size()-start ) );
         return subStrings;
     }
@@ -8912,6 +8942,334 @@ namespace Catch {
         }
     } // namespace Detail
 } // namespace Catch
+// Copyright (c) 2026 Progmasoft.
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+
+#include <array>
+#include <cctype>
+#include <csignal>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <exception>
+#include <string_view>
+#include <utility>
+
+namespace Progmasoft::Catch3 {
+
+    namespace {
+
+        /// The variable that turns a run of the test binary into the child of
+        /// one death statement; its value names the statement.
+        constexpr const char* kStatementVariable = "CATCH3_DEATH_STATEMENT";
+
+        // What the child writes to standard error around the statement. Each
+        // starts a line, so text the statement wrote before cannot join it.
+        constexpr std::string_view kReached = "\n[catch3-death:reached]\n";
+        constexpr std::string_view kReturned = "\n[catch3-death:returned]\n";
+        constexpr std::string_view kThrew = "\n[catch3-death:threw]\n";
+
+        /// The status the child ends with when the statement returned or
+        /// threw; the markers above, not this number, say what happened.
+        constexpr int kChildSurvived = 0;
+
+        /// Names each death statement of the current test by its place and
+        /// by how often the test has reached that place, so that a statement
+        /// in a loop or a section gets the same name in the child as in the
+        /// parent.
+        std::string NameStatement( const char* file, int line ) {
+            // How often the current test reached each place, by a hash of the
+            // place. The table holds plain numbers, so it needs no destructor
+            // at exit; a test with more death statements than it has rows
+            // counts the extra ones from the last row, which still names each
+            // one the same way in the child as in the parent.
+            struct Seen final {
+                std::uint64_t place;
+                unsigned count;
+            };
+            static thread_local std::uint64_t test = 0;
+            static thread_local std::array<Seen, 64> seen{};
+            static thread_local std::size_t used = 0;
+
+            const std::uint64_t current = Runner::Fnv1a64(
+                ::Catch::getResultCapture().getCurrentTestName() );
+            if ( current != test ) {
+                test = current;
+                used = 0;
+            }
+            std::string place =
+                std::string( file ) + ":" + std::to_string( line );
+            const std::uint64_t key = Runner::Fnv1a64( place );
+            std::size_t row = 0;
+            while ( row < used && seen[row].place != key ) {
+                ++row;
+            }
+            if ( row == used ) {
+                if ( used < seen.size() ) {
+                    ++used;
+                } else {
+                    row = seen.size() - 1;
+                }
+                seen[row] = Seen{ key, 0 };
+            }
+            const unsigned count = ++seen[row].count;
+            return place + "#" + std::to_string( count );
+        }
+
+        /// A test spec that matches exactly this name: every character
+        /// that is not a letter or a digit is escaped with a backslash.
+        std::string ExactSpec( const std::string& name ) {
+            std::string spec;
+            spec.reserve( name.size() * 2 );
+            for ( const char character : name ) {
+                if ( !std::isalnum( static_cast<unsigned char>( character ) ) ) {
+                    spec += '\\';
+                }
+                spec += character;
+            }
+            return spec;
+        }
+
+        void WriteError( std::string_view text ) {
+            std::fwrite( text.data(), 1, text.size(), stderr );
+            std::fflush( stderr );
+        }
+
+        /// Gives the fatal signals back their default actions. The test
+        /// runner reports a crash from a handler of its own; in the child the
+        /// statement must end the process the way it would outside a test,
+        /// and nothing may write after it.
+        void RestoreDefaultEndings() {
+#if defined( _WIN32 )
+#    if defined( _MSC_VER )
+            // abort() ends the process without a dialog or a report.
+            _set_abort_behavior( 0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT );
+#    endif
+#else
+            for ( const int signal : { SIGABRT, SIGBUS, SIGFPE, SIGILL,
+                                       SIGINT, SIGSEGV, SIGTERM } ) {
+                std::signal( signal, SIG_DFL );
+            }
+#endif
+        }
+
+        /// The child's side: run the statement and end the process.
+        [[noreturn]] void RunInChild( const std::function<void()>& statement ) {
+            RestoreDefaultEndings();
+            std::fflush( stdout );
+            WriteError( kReached );
+            // Reaching the end means the statement did not end the process.
+            bool threw = false;
+            CATCH_TRY {
+                statement();
+            } CATCH_CATCH_ALL {
+                threw = true;
+            }
+            WriteError( threw ? kThrew : kReturned );
+            std::_Exit( kChildSurvived );
+        }
+
+        DeathResult::Ending EndingOf( const Runner::ExitStatus& status ) {
+            switch ( status.kind ) {
+            case Runner::ExitStatus::Kind::kSignaled:
+                return DeathResult::Ending::kSignaled;
+            case Runner::ExitStatus::Kind::kException:
+                return DeathResult::Ending::kException;
+            case Runner::ExitStatus::Kind::kExited:
+                break;
+            }
+            return DeathResult::Ending::kExited;
+        }
+
+        /// What the child wrote, with every CR LF as LF: on Windows the
+        /// standard error of the child is in text mode, so each LF it wrote
+        /// arrives as CR LF, and neither the markers nor a matcher would
+        /// find the text the statement wrote.
+        std::string WithLineFeeds( const std::string& text ) {
+            std::string result;
+            result.reserve( text.size() );
+            for ( std::size_t i = 0; i < text.size(); ++i ) {
+                if ( text[i] == '\r' && i + 1 < text.size() &&
+                     text[i + 1] == '\n' ) {
+                    continue;
+                }
+                result.push_back( text[i] );
+            }
+            return result;
+        }
+
+        /// The parent's side: read what the child wrote and how it ended.
+        DeathResult Interpret( const Runner::CapturedRun& run ) {
+            DeathResult result;
+            const std::string errors = WithLineFeeds( run.errors );
+            const std::size_t reached = errors.find( kReached );
+            if ( reached == std::string::npos ) {
+                result.kind = DeathResult::Kind::kNotReached;
+                result.errors = errors;
+                return result;
+            }
+            std::string after = errors.substr( reached + kReached.size() );
+            const auto endsWith = [&after]( std::string_view marker ) {
+                return after.size() >= marker.size() &&
+                       std::string_view( after ).substr(
+                           after.size() - marker.size() ) == marker;
+            };
+            if ( endsWith( kReturned ) ) {
+                result.kind = DeathResult::Kind::kReturned;
+                after.resize( after.size() - kReturned.size() );
+            } else if ( endsWith( kThrew ) ) {
+                result.kind = DeathResult::Kind::kThrew;
+                after.resize( after.size() - kThrew.size() );
+            } else {
+                result.kind = DeathResult::Kind::kEnded;
+                result.ending = EndingOf( run.status );
+                result.code = run.status.code;
+            }
+            result.errors = std::move( after );
+            return result;
+        }
+
+    } // namespace
+
+    bool DeathResult::Died() const noexcept {
+        if ( kind == Kind::kSkipped ) {
+            return true;
+        }
+        return kind == Kind::kEnded &&
+               !( ending == Ending::kExited && code == 0 );
+    }
+
+    namespace {
+
+        //! `text`, and what the child wrote to standard error after `lead`
+        //! when it wrote anything.
+        std::string WithErrors( std::string text,
+                                const char* lead,
+                                const std::string& errors ) {
+            if ( !errors.empty() ) {
+                text += lead;
+                text += errors;
+            }
+            return text;
+        }
+
+        //! How the runner names the way a child ended.
+        Runner::ExitStatus::Kind StatusKind( DeathResult::Ending ending ) {
+            switch ( ending ) {
+            case DeathResult::Ending::kSignaled:
+                return Runner::ExitStatus::Kind::kSignaled;
+            case DeathResult::Ending::kException:
+                return Runner::ExitStatus::Kind::kException;
+            case DeathResult::Ending::kExited:
+                break;
+            }
+            return Runner::ExitStatus::Kind::kExited;
+        }
+
+    } // namespace
+
+    std::string DeathResult::Describe() const {
+        switch ( kind ) {
+        case Kind::kEnded: {
+            Runner::ExitStatus status;
+            status.kind = StatusKind( ending );
+            status.code = code;
+            return WithErrors( "the statement ended the process with " +
+                                   status.Describe(),
+                               "; it wrote to standard error:\n",
+                               errors );
+        }
+        case Kind::kReturned:
+            return WithErrors(
+                "the statement returned instead of ending the process",
+                "; it wrote to standard error:\n",
+                errors );
+        case Kind::kThrew:
+            return "the statement threw an exception instead of ending the "
+                   "process";
+        case Kind::kNotReached:
+            return WithErrors(
+                "the child process ran the test but did not reach the "
+                "statement; the test must reach it the same way every time",
+                "; standard error:\n",
+                errors );
+        case Kind::kNotStarted:
+            return "the child process could not be started: " + errors;
+        case Kind::kSkipped:
+            return "not run in the child of another death statement";
+        }
+        return {};
+    }
+
+    bool ExitedWith::operator()( const DeathResult& result ) const {
+        return result.kind == DeathResult::Kind::kEnded &&
+               result.ending == DeathResult::Ending::kExited &&
+               result.code == code;
+    }
+
+    std::string ExitedWith::Describe() const {
+        return "exit code " + std::to_string( code );
+    }
+
+    bool KilledBySignal::operator()( const DeathResult& result ) const {
+        return result.kind == DeathResult::Kind::kEnded &&
+               result.ending == DeathResult::Ending::kSignaled &&
+               result.code == signal;
+    }
+
+    std::string KilledBySignal::Describe() const {
+        return "signal " + std::to_string( signal );
+    }
+
+    namespace Detail {
+
+        DeathResult RunDeathStatement( const char* file,
+                                       int line,
+                                       const std::function<void()>& statement ) {
+            const std::string name = NameStatement( file, line );
+            if ( Runner::HasEnvironment( kStatementVariable ) ) {
+                if ( Runner::ReadEnvironment( kStatementVariable ) == name ) {
+                    RunInChild( statement );
+                }
+                DeathResult skipped;
+                skipped.kind = DeathResult::Kind::kSkipped;
+                return skipped;
+            }
+
+            Runner::ChildOptions child;
+            child.arguments = {
+                Runner::CurrentExecutable( nullptr ).string(),
+                "--in-process",
+                "--no-config",
+                "--no-history",
+                "--allow-no-tests",
+                ExactSpec( ::Catch::getResultCapture().getCurrentTestName() ),
+            };
+            child.environment = {
+                { kStatementVariable, name },
+                // What Bazel hands a test is for the parent only: the child
+                // writes no report, reads no filter and joins no shard.
+                { "XML_OUTPUT_FILE", "" },
+                { "TESTBRIDGE_TEST_ONLY", "" },
+                { "TEST_SHARD_INDEX", "" },
+                { "TEST_TOTAL_SHARDS", "" },
+                { "TEST_SHARD_STATUS_FILE", "" },
+                { "TEST_PREMATURE_EXIT_FILE", "" },
+            };
+            auto run = Runner::RunAndCapture( child );
+            if ( !run ) {
+                DeathResult failed;
+                failed.kind = DeathResult::Kind::kNotStarted;
+                failed.errors = run.GetError().Message();
+                return failed;
+            }
+            return Interpret( *run );
+        }
+
+    } // namespace Detail
+
+} // namespace Progmasoft::Catch3
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
@@ -12228,6 +12586,7 @@ namespace Progmasoft::Catch3::Runner
 #    include <unistd.h>
 #endif
 
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <fstream>
@@ -12413,6 +12772,120 @@ namespace Progmasoft::Catch3::Runner
              << std::chrono::steady_clock::now().time_since_epoch().count()
              << '-' << std::this_thread::get_id() << '-' << ++counter;
         return ToHex(Fnv1a64(text.str()));
+    }
+
+    namespace
+    {
+        /// Sorts the list and keeps each entry once.
+        void
+        SortUnique(std::vector<std::string> &list)
+        {
+            std::sort(list.begin(), list.end());
+            list.erase(std::unique(list.begin(), list.end()), list.end());
+        }
+
+        /// Adds one file, under the name it is listed by, to the digest.
+        void
+        DigestFile(Sha256 &digest,
+                   const std::string &label,
+                   const std::filesystem::path &path)
+        {
+            const auto contents = Sha256File(path);
+            digest.Update("file\n" + label + "\n"
+                          + (contents ? *contents : std::string{ "unreadable" })
+                          + "\n");
+        }
+
+        /// Adds every regular file below a directory, in a fixed order, by
+        /// its path relative to the directory. Links to directories are not
+        /// followed, so a loop cannot make the walk endless.
+        void
+        DigestDirectory(Sha256 &digest,
+                        const std::string &path,
+                        const std::filesystem::path &root)
+        {
+            std::error_code error;
+            std::vector<std::filesystem::path> found;
+            std::filesystem::recursive_directory_iterator walk{
+                root,
+                std::filesystem::directory_options::skip_permission_denied,
+                error
+            };
+            for (const std::filesystem::recursive_directory_iterator end;
+                 !error && walk != end;
+                 walk.increment(error))
+            {
+                if (walk->is_regular_file(error))
+                {
+                    found.push_back(walk->path());
+                }
+            }
+            std::sort(found.begin(), found.end());
+            digest.Update("directory\n" + path + "\n");
+            for (const auto &entry : found)
+            {
+                DigestFile(
+                    digest, entry.lexically_relative(root).generic_string(), entry);
+            }
+            if (error)
+            {
+                digest.Update("incomplete\n");
+            }
+        }
+
+        /// Adds a declared path: a file, a directory, or its absence.
+        void
+        DigestPath(Sha256 &digest, const std::string &path)
+        {
+            std::error_code error;
+            const std::filesystem::path root{ path };
+            if (std::filesystem::is_regular_file(root, error))
+            {
+                DigestFile(digest, path, root);
+            }
+            else if (std::filesystem::is_directory(root, error))
+            {
+                DigestDirectory(digest, path, root);
+            }
+            else
+            {
+                digest.Update("missing\n" + path + "\n");
+            }
+        }
+
+        /// Adds a declared variable: its value's digest, or that it is unset.
+        void
+        DigestVariable(Sha256 &digest, const std::string &name)
+        {
+            digest.Update(HasEnvironment(name.c_str())
+                              ? "variable\n" + name + "\n"
+                                    + Sha256Hex(ReadEnvironment(name.c_str()))
+                                    + "\n"
+                              : "unset\n" + name + "\n");
+        }
+    } // namespace
+
+    std::string
+    DeclaredInputsDigest(std::vector<std::string> paths,
+                         std::vector<std::string> names)
+    {
+        if (paths.empty() && names.empty())
+        {
+            return {};
+        }
+        SortUnique(paths);
+        SortUnique(names);
+
+        Sha256 digest;
+        for (const std::string &path : paths)
+        {
+            DigestPath(digest, path);
+        }
+        for (const std::string &name : names)
+        {
+            DigestVariable(digest, name);
+        }
+        return digest.HexDigest();
     }
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
@@ -14088,6 +14561,28 @@ namespace Progmasoft::Catch3::Runner
                      options.incremental = true;
                      return Status::Ok();
                  }},
+                {"incremental-input",
+                 '\0',
+                 Takes::kValue,
+                 "PATH",
+                 "Selecting tests",
+                 "a file or directory the tests read; --incremental reruns "
+                 "every test when its contents change (repeatable)",
+                 [](Options &options, const std::optional<std::string> &value) {
+                     options.incrementalInputs.push_back(*value);
+                     return Status::Ok();
+                 }},
+                {"incremental-env",
+                 '\0',
+                 Takes::kValue,
+                 "NAME",
+                 "Selecting tests",
+                 "a variable the tests read; --incremental reruns every test "
+                 "when its value changes (repeatable)",
+                 [](Options &options, const std::optional<std::string> &value) {
+                     options.incrementalEnvironment.push_back(*value);
+                     return Status::Ok();
+                 }},
                 {"shard",
                  '\0',
                  Takes::kValue,
@@ -15471,8 +15966,16 @@ namespace Progmasoft::Catch3::Runner
                 continue;
             }
             const TestEntry &entry = tests[index];
+            // The binary holds the test, Catch3 and everything linked
+            // statically; declared files and variables come next. Without
+            // declared inputs the fingerprint is the one of earlier releases,
+            // so their history keeps its results.
             const std::string fingerprint =
-                Sha256Hex(inputs.binaryFingerprint + "\n" + entry.key);
+                inputs.inputsFingerprint.empty()
+                    ? Sha256Hex(inputs.binaryFingerprint + "\n" + entry.key)
+                    : Sha256Hex(inputs.binaryFingerprint + "\n"
+                                + inputs.inputsFingerprint + "\n"
+                                + entry.key);
             plan.fingerprints[entry.key] = fingerprint;
             if (!options.incremental || options.replayFailures)
             {
@@ -17117,6 +17620,9 @@ namespace Progmasoft::Catch3::Runner
             kNumber,
             /// An array of strings, each given to the option.
             kWords,
+            /// An array of files or directories, each relative to the
+            /// file's directory and given to the option.
+            kPaths,
             /// A directory, or false for none.
             kPathOrFalse,
             /// "quiet", "normal" or "verbose".
@@ -17142,6 +17648,8 @@ namespace Progmasoft::Catch3::Runner
                 { "select", ValueKind::kWord },
                 { "changes-since", ValueKind::kWord },
                 { "incremental", ValueKind::kFlag },
+                { "incremental-input", ValueKind::kPaths },
+                { "incremental-env", ValueKind::kWords },
                 { "shard-durations", ValueKind::kPath },
                 { "filenames-as-tags", ValueKind::kFlag },
                 // Running.
@@ -17392,6 +17900,24 @@ namespace Progmasoft::Catch3::Runner
                             return wrong("an array of strings");
                         }
                         arguments.push_back(option + "=" + item.AsString());
+                    }
+                    return arguments;
+                }
+                case ValueKind::kPaths:
+                {
+                    if (!value.IsArray())
+                    {
+                        return wrong("an array of paths");
+                    }
+                    std::vector<std::string> arguments;
+                    for (const auto &item : value.Items())
+                    {
+                        if (!item.IsString() || item.AsString().empty())
+                        {
+                            return wrong("an array of paths");
+                        }
+                        arguments.push_back(
+                            option + "=" + PathText(item.AsString(), directory));
                     }
                     return arguments;
                 }
@@ -20411,6 +20937,18 @@ namespace Progmasoft::Catch3
             inputs.history = options.historyEnabled ? &history : nullptr;
             inputs.changes = changes ? &*changes : nullptr;
             inputs.binaryFingerprint = binaryFingerprint;
+            if (options.historyEnabled || options.incremental)
+            {
+                // The variables handed to the tests on purpose are inputs
+                // whether or not they were declared.
+                std::vector<std::string> variables =
+                    options.incrementalEnvironment;
+                variables.insert(variables.end(),
+                                 options.passedEnvironment.begin(),
+                                 options.passedEnvironment.end());
+                inputs.inputsFingerprint = Runner::DeclaredInputsDigest(
+                    options.incrementalInputs, std::move(variables));
+            }
             auto plan = Runner::MakePlan(options, inputs);
             if (!plan)
             {

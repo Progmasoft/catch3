@@ -72,6 +72,7 @@ test('SelfTest', self_test, args: ['--no-history'])
 progmasoft_property_tests = executable(
   'ProgmasoftPropertyTests',
   [
+    'Progmasoft/Comparisons.tests.cpp',
     'Progmasoft/Generators.tests.cpp',
     'Progmasoft/Mock.tests.cpp',
     'Progmasoft/Property.tests.cpp',
@@ -87,6 +88,7 @@ progmasoft_property_tests = executable(
     'Progmasoft/RunnerCoverage.tests.cpp',
     'Progmasoft/RunnerOutput.tests.cpp',
     'Progmasoft/Snapshot.tests.cpp',
+    'Progmasoft/Death.tests.cpp',
     'Progmasoft/Stateful.tests.cpp',
     'Progmasoft/Strategy.tests.cpp',
   ],

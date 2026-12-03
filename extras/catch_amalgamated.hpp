@@ -6,7 +6,7 @@
 
 // SPDX-License-Identifier: BSL-1.0
 
-//  Catch3 v0.4.0, on the Catch2 v3.16.1 engine
+//  Catch3 v0.5.0, on the Catch2 v3.16.1 engine
 //  ----------------------------------------------------------
 //  This file is an amalgamation of multiple different files.
 //  You probably shouldn't edit it directly.
@@ -3273,6 +3273,7 @@ namespace Catch {
 
 
 
+#include <new>
 #include <type_traits>
 
 namespace Catch {
@@ -3495,6 +3496,7 @@ namespace Catch {
 
 
 #include <cassert>
+#include <new>
 
 namespace Catch {
 
@@ -11556,6 +11558,230 @@ namespace Catch {
 
 // end of user facing macros
 
+// Progmasoft Catch3: CHECK_EQ, REQUIRE_EQ and the other assertions that
+// compare two values.
+// Copyright (c) 2026 Progmasoft.
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+/// @file
+/// Assertions that compare two values: `CHECK_EQ( a, b )` and `REQUIRE_EQ( a, b
+/// )` with `NE`, `LT`, `LE`, `GT` and `GE` beside `EQ`. Each one is `CHECK( a
+/// == b )` or `REQUIRE( a == b )` with the operator named by the macro: both
+/// values are shown when it fails, and the assertion is reported as written,
+/// `REQUIRE_EQ( a, b )`. An argument that holds a comma outside parentheses,
+/// such as `std::pair<int, int>{ 1, 2 }`, goes in parentheses.
+///
+/// They follow the configuration of `CHECK` and `REQUIRE`: with
+/// `CATCH_CONFIG_PREFIX_ALL` they are `CATCH_CHECK_EQ` and the like, and with
+/// `CATCH_CONFIG_DISABLE` they do nothing.
+
+
+/// The assertion `macroName( lhs, rhs )`: decomposes `(lhs) op (rhs)` as
+/// `REQUIRE` decomposes its expression, so that both values are captured, and
+/// reports the text the user wrote.
+#define CATCH3_INTERNAL_COMPARE(macroName, resultDisposition, op, lhs, rhs)    \
+    do                                                                         \
+    { /* NOLINT(bugprone-infinite-loop) */                                     \
+        CATCH_INTERNAL_IGNORE_BUT_WARN((lhs)op(rhs));                          \
+        Catch::AssertionHandler catchAssertionHandler(                         \
+            macroName##_catch_sr,                                              \
+            CATCH_INTERNAL_LINEINFO,                                           \
+            CATCH_INTERNAL_STRINGIFY(lhs) ", " CATCH_INTERNAL_STRINGIFY(rhs),  \
+            resultDisposition);                                                \
+        INTERNAL_CATCH_TRY                                                     \
+        {                                                                      \
+            CATCH_INTERNAL_START_WARNINGS_SUPPRESSION                          \
+            CATCH_INTERNAL_SUPPRESS_PARENTHESES_WARNINGS                       \
+            catchAssertionHandler.handleExpr(                                  \
+                Catch::Decomposer()                                            \
+                <= (lhs)op(rhs)); /* NOLINT(bugprone-chained-comparison) */    \
+            CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION                           \
+        }                                                                      \
+        INTERNAL_CATCH_CATCH(catchAssertionHandler)                            \
+        catchAssertionHandler.complete();                                      \
+    } while (INTERNAL_CATCH_TEST_LOOP_CONDITION((lhs)op(rhs)))
+
+#if defined(CATCH_CONFIG_PREFIX_ALL) && !defined(CATCH_CONFIG_DISABLE)
+
+#    define CATCH_CHECK_EQ(lhs, rhs)                                           \
+        CATCH3_INTERNAL_COMPARE("CATCH_CHECK_EQ",                              \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                ==,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_CHECK_NE(lhs, rhs)                                           \
+        CATCH3_INTERNAL_COMPARE("CATCH_CHECK_NE",                              \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                !=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_CHECK_LT(lhs, rhs)                                           \
+        CATCH3_INTERNAL_COMPARE("CATCH_CHECK_LT",                              \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                <,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_CHECK_LE(lhs, rhs)                                           \
+        CATCH3_INTERNAL_COMPARE("CATCH_CHECK_LE",                              \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                <=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_CHECK_GT(lhs, rhs)                                           \
+        CATCH3_INTERNAL_COMPARE("CATCH_CHECK_GT",                              \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                >,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_CHECK_GE(lhs, rhs)                                           \
+        CATCH3_INTERNAL_COMPARE("CATCH_CHECK_GE",                              \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                >=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_REQUIRE_EQ(lhs, rhs)                                         \
+        CATCH3_INTERNAL_COMPARE("CATCH_REQUIRE_EQ",                            \
+                                Catch::ResultDisposition::Normal,              \
+                                ==,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_REQUIRE_NE(lhs, rhs)                                         \
+        CATCH3_INTERNAL_COMPARE("CATCH_REQUIRE_NE",                            \
+                                Catch::ResultDisposition::Normal,              \
+                                !=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_REQUIRE_LT(lhs, rhs)                                         \
+        CATCH3_INTERNAL_COMPARE("CATCH_REQUIRE_LT",                            \
+                                Catch::ResultDisposition::Normal,              \
+                                <,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_REQUIRE_LE(lhs, rhs)                                         \
+        CATCH3_INTERNAL_COMPARE("CATCH_REQUIRE_LE",                            \
+                                Catch::ResultDisposition::Normal,              \
+                                <=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_REQUIRE_GT(lhs, rhs)                                         \
+        CATCH3_INTERNAL_COMPARE("CATCH_REQUIRE_GT",                            \
+                                Catch::ResultDisposition::Normal,              \
+                                >,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define CATCH_REQUIRE_GE(lhs, rhs)                                         \
+        CATCH3_INTERNAL_COMPARE("CATCH_REQUIRE_GE",                            \
+                                Catch::ResultDisposition::Normal,              \
+                                >=,                                            \
+                                lhs,                                           \
+                                rhs)
+
+#elif defined(CATCH_CONFIG_PREFIX_ALL) && defined(CATCH_CONFIG_DISABLE)
+
+#    define CATCH_CHECK_EQ(lhs, rhs) (void)(0)
+#    define CATCH_CHECK_NE(lhs, rhs) (void)(0)
+#    define CATCH_CHECK_LT(lhs, rhs) (void)(0)
+#    define CATCH_CHECK_LE(lhs, rhs) (void)(0)
+#    define CATCH_CHECK_GT(lhs, rhs) (void)(0)
+#    define CATCH_CHECK_GE(lhs, rhs) (void)(0)
+#    define CATCH_REQUIRE_EQ(lhs, rhs) (void)(0)
+#    define CATCH_REQUIRE_NE(lhs, rhs) (void)(0)
+#    define CATCH_REQUIRE_LT(lhs, rhs) (void)(0)
+#    define CATCH_REQUIRE_LE(lhs, rhs) (void)(0)
+#    define CATCH_REQUIRE_GT(lhs, rhs) (void)(0)
+#    define CATCH_REQUIRE_GE(lhs, rhs) (void)(0)
+
+#elif !defined(CATCH_CONFIG_PREFIX_ALL) && !defined(CATCH_CONFIG_DISABLE)
+
+#    define CHECK_EQ(lhs, rhs)                                                 \
+        CATCH3_INTERNAL_COMPARE("CHECK_EQ",                                    \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                ==,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CHECK_NE(lhs, rhs)                                                 \
+        CATCH3_INTERNAL_COMPARE("CHECK_NE",                                    \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                !=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CHECK_LT(lhs, rhs)                                                 \
+        CATCH3_INTERNAL_COMPARE("CHECK_LT",                                    \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                <,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define CHECK_LE(lhs, rhs)                                                 \
+        CATCH3_INTERNAL_COMPARE("CHECK_LE",                                    \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                <=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define CHECK_GT(lhs, rhs)                                                 \
+        CATCH3_INTERNAL_COMPARE("CHECK_GT",                                    \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                >,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define CHECK_GE(lhs, rhs)                                                 \
+        CATCH3_INTERNAL_COMPARE("CHECK_GE",                                    \
+                                Catch::ResultDisposition::ContinueOnFailure,   \
+                                >=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define REQUIRE_EQ(lhs, rhs)                                               \
+        CATCH3_INTERNAL_COMPARE("REQUIRE_EQ",                                  \
+                                Catch::ResultDisposition::Normal,              \
+                                ==,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define REQUIRE_NE(lhs, rhs)                                               \
+        CATCH3_INTERNAL_COMPARE("REQUIRE_NE",                                  \
+                                Catch::ResultDisposition::Normal,              \
+                                !=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define REQUIRE_LT(lhs, rhs)                                               \
+        CATCH3_INTERNAL_COMPARE("REQUIRE_LT",                                  \
+                                Catch::ResultDisposition::Normal,              \
+                                <,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define REQUIRE_LE(lhs, rhs)                                               \
+        CATCH3_INTERNAL_COMPARE("REQUIRE_LE",                                  \
+                                Catch::ResultDisposition::Normal,              \
+                                <=,                                            \
+                                lhs,                                           \
+                                rhs)
+#    define REQUIRE_GT(lhs, rhs)                                               \
+        CATCH3_INTERNAL_COMPARE("REQUIRE_GT",                                  \
+                                Catch::ResultDisposition::Normal,              \
+                                >,                                             \
+                                lhs,                                           \
+                                rhs)
+#    define REQUIRE_GE(lhs, rhs)                                               \
+        CATCH3_INTERNAL_COMPARE("REQUIRE_GE",                                  \
+                                Catch::ResultDisposition::Normal,              \
+                                >=,                                            \
+                                lhs,                                           \
+                                rhs)
+
+#elif !defined(CATCH_CONFIG_PREFIX_ALL) && defined(CATCH_CONFIG_DISABLE)
+
+#    define CHECK_EQ(lhs, rhs) (void)(0)
+#    define CHECK_NE(lhs, rhs) (void)(0)
+#    define CHECK_LT(lhs, rhs) (void)(0)
+#    define CHECK_LE(lhs, rhs) (void)(0)
+#    define CHECK_GT(lhs, rhs) (void)(0)
+#    define CHECK_GE(lhs, rhs) (void)(0)
+#    define REQUIRE_EQ(lhs, rhs) (void)(0)
+#    define REQUIRE_NE(lhs, rhs) (void)(0)
+#    define REQUIRE_LT(lhs, rhs) (void)(0)
+#    define REQUIRE_LE(lhs, rhs) (void)(0)
+#    define REQUIRE_GT(lhs, rhs) (void)(0)
+#    define REQUIRE_GE(lhs, rhs) (void)(0)
+
+#endif
 
 
 #if defined(CATCH_CONFIG_PREFIX_ALL) && !defined(CATCH_CONFIG_DISABLE)
@@ -12759,4 +12985,154 @@ namespace Progmasoft::Catch3
 /// have to match: values, Catch matchers, `Any` or `Where`, or nothing to
 /// accept any. Failures of the expectation point at this line.
 #define CATCH3_EXPECT_CALL(mock) (mock).Expect(CATCH_INTERNAL_LINEINFO)
+// Copyright (c) 2026 Progmasoft.
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+
+#include <cstdint>
+#include <functional>
+#include <string>
+
+namespace Progmasoft::Catch3 {
+
+    /// How the statement of a death test ended, as the parent saw it.
+    struct DeathResult final {
+        enum class Kind : std::uint8_t {
+            /// The process ended inside the statement; `status` says how.
+            kEnded,
+            /// The statement returned, so the process did not die.
+            kReturned,
+            /// The statement threw, so the process did not die.
+            kThrew,
+            /// The child ran the test but never reached the statement.
+            kNotReached,
+            /// The child could not be started; `errors` says why.
+            kNotStarted,
+            /// In the child of another death test: not run.
+            kSkipped,
+        };
+
+        /// How a process ended.
+        enum class Ending : std::uint8_t {
+            /// It called exit or returned from main; `code` is the status.
+            kExited,
+            /// A signal ended it (POSIX); `code` is the signal number.
+            kSignaled,
+            /// A structured exception ended it (Windows); `code` is the
+            /// exception code.
+            kException,
+        };
+
+        Kind kind = Kind::kNotStarted;
+        Ending ending = Ending::kExited;
+        std::int64_t code = 0;
+        /// What the statement wrote to standard error.
+        std::string errors;
+
+        /// Whether the process died in the statement: it exited with a
+        /// status other than 0, or a signal or an exception ended it.
+        [[nodiscard]] bool Died() const noexcept;
+
+        /// A sentence for the report, such as "the statement ended the
+        /// process with signal 6 (SIGABRT)".
+        [[nodiscard]] std::string Describe() const;
+    };
+
+    /// Expects the process to exit with `code`.
+    struct ExitedWith final {
+        std::int64_t code;
+
+        [[nodiscard]] bool operator()( const DeathResult& result ) const;
+        [[nodiscard]] std::string Describe() const;
+    };
+
+    /// Expects a signal to end the process (POSIX), such as SIGABRT.
+    struct KilledBySignal final {
+        int signal;
+
+        [[nodiscard]] bool operator()( const DeathResult& result ) const;
+        [[nodiscard]] std::string Describe() const;
+    };
+
+    namespace Detail {
+        /// Runs `statement` in a child: the test binary runs the current test
+        /// again in a process of its own and stops it at this statement. In
+        /// that child, this runs the statement and ends the process; another
+        /// death statement of the same test is skipped there.
+        [[nodiscard]] DeathResult RunDeathStatement(
+            const char* file,
+            int line,
+            const std::function<void()>& statement );
+    } // namespace Detail
+
+} // namespace Progmasoft::Catch3
+
+#define CATCH3_INTERNAL_DEATH( result, ... )                                 \
+    const ::Progmasoft::Catch3::DeathResult result =                         \
+        ::Progmasoft::Catch3::Detail::RunDeathStatement(                     \
+            __FILE__, __LINE__, [&]() { __VA_ARGS__; } );                    \
+    INFO( result.Describe() )
+
+/// Checks that `statement` ends the process: it exits with a status other
+/// than 0, or a signal or an exception ends it. The statement runs in a child
+/// process, so the test goes on either way.
+#define CATCH3_CHECK_DEATH( ... )                                            \
+    do {                                                                     \
+        CATCH3_INTERNAL_DEATH( catch3Death, __VA_ARGS__ );                   \
+        CHECK( catch3Death.Died() );                                         \
+    } while ( false )
+
+/// As CATCH3_CHECK_DEATH, but ends the test case on failure.
+#define CATCH3_REQUIRE_DEATH( ... )                                          \
+    do {                                                                     \
+        CATCH3_INTERNAL_DEATH( catch3Death, __VA_ARGS__ );                   \
+        REQUIRE( catch3Death.Died() );                                       \
+    } while ( false )
+
+/// As CATCH3_CHECK_DEATH, and what the statement wrote to standard error
+/// matches `matcher`, such as ContainsSubstring( "out of range" ).
+#define CATCH3_CHECK_DEATH_THAT( statement, matcher )                        \
+    do {                                                                     \
+        CATCH3_INTERNAL_DEATH( catch3Death, statement );                     \
+        CHECK( catch3Death.Died() );                                         \
+        if ( catch3Death.kind !=                                             \
+             ::Progmasoft::Catch3::DeathResult::Kind::kSkipped ) {           \
+            CHECK_THAT( catch3Death.errors, matcher );                       \
+        }                                                                    \
+    } while ( false )
+
+/// As CATCH3_CHECK_DEATH_THAT, but ends the test case on failure.
+#define CATCH3_REQUIRE_DEATH_THAT( statement, matcher )                      \
+    do {                                                                     \
+        CATCH3_INTERNAL_DEATH( catch3Death, statement );                     \
+        REQUIRE( catch3Death.Died() );                                       \
+        if ( catch3Death.kind !=                                             \
+             ::Progmasoft::Catch3::DeathResult::Kind::kSkipped ) {           \
+            REQUIRE_THAT( catch3Death.errors, matcher );                     \
+        }                                                                    \
+    } while ( false )
+
+/// Checks how `statement` ends the process: `ending` is ExitedWith( code )
+/// or KilledBySignal( signal ), or any callable that takes a DeathResult.
+/// Unlike CATCH3_CHECK_DEATH, an exit with status 0 can be expected.
+#define CATCH3_CHECK_EXIT( statement, ending )                               \
+    do {                                                                     \
+        CATCH3_INTERNAL_DEATH( catch3Death, statement );                     \
+        CHECK( ( catch3Death.kind ==                                         \
+                     ::Progmasoft::Catch3::DeathResult::Kind::kSkipped ||    \
+                 ( catch3Death.kind ==                                       \
+                       ::Progmasoft::Catch3::DeathResult::Kind::kEnded &&    \
+                   ( ending )( catch3Death ) ) ) );                          \
+    } while ( false )
+
+/// As CATCH3_CHECK_EXIT, but ends the test case on failure.
+#define CATCH3_REQUIRE_EXIT( statement, ending )                             \
+    do {                                                                     \
+        CATCH3_INTERNAL_DEATH( catch3Death, statement );                     \
+        REQUIRE( ( catch3Death.kind ==                                       \
+                       ::Progmasoft::Catch3::DeathResult::Kind::kSkipped ||  \
+                   ( catch3Death.kind ==                                     \
+                         ::Progmasoft::Catch3::DeathResult::Kind::kEnded &&  \
+                     ( ending )( catch3Death ) ) ) );                        \
+    } while ( false )
 #endif // CATCH_AMALGAMATED_HPP_INCLUDED

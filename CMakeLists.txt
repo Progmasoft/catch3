@@ -37,7 +37,7 @@ endif()
 # The version is Catch3's; the Catch2 engine it is built on keeps its own in
 # CATCH_VERSION_MAJOR and the other macros of Progmasoft/Catch3/EngineVersionMacros.hpp.
 project(Catch3
-  VERSION 0.4.0
+  VERSION 0.5.0
   LANGUAGES CXX
   HOMEPAGE_URL "https://catch3.uk"
   DESCRIPTION "A C++ test framework with a Catch2-compatible API, a parallel runner, property testing and snapshots."
