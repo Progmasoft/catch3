@@ -83,11 +83,36 @@ The result of `CATCH3_EXPECT_CALL` takes these, in any order:
 
 | Member | Meaning |
 | --- | --- |
-| `Times(n)`, `Between(a, b)`, `AtLeast(n)`, `AtMost(n)`, `AnyTimes()`, `Never()` | how many calls it wants; one by default |
+| `Times(n)`, `Between(a, b)`, `AtLeast(n)`, `AtMost(n)`, `AnyTimes()`, `Never()` | how many calls it wants; one by default, or as `WillOnce` and `WillRepeatedly` say |
 | `Returns(value)` | the result of each call; a type that cannot be copied moves out on the first one, and a reference result refers to `value` |
-| `Does(function)` | runs `function` with the arguments, and returns what it returns; it keeps its state between calls |
+| `Does(action)` | runs `action` with the arguments, and returns what it returns; it keeps its state between calls |
 | `Throws(exception)` | throws `exception` from each call |
+| `WillOnce(action)` | answers the next call with `action`: the first `WillOnce` the first call, and so on |
+| `WillRepeatedly(action)` | answers every call after the `WillOnce` ones; the same as `Does` |
+| `RetiresOnSaturation()` | once it has all its calls, it takes no more and lets them go on to other expectations |
 | `InSequence(sequence)` | see below |
+
+An action is a function of the call's arguments, or one of the
+[composable actions](#actions). Without `Times` or its siblings, n `WillOnce`
+want exactly n calls, and with `WillRepeatedly` at least n; `WillRepeatedly`
+alone wants any number. A `Times` given explicitly wins, in whatever order it
+is written, and a call past the `WillOnce` actions takes `WillRepeatedly`, then
+the default action.
+
+Calls go to the first expectation, in declaration order, that accepts them
+and can take another call, so a saturated expectation already lets calls go on
+to the ones after it; declare the particular expectation before the general
+one:
+
+```cpp
+CATCH3_EXPECT_CALL(store.GetMock)("ada").WillOnce(Return(41)).RetiresOnSaturation();
+CATCH3_EXPECT_CALL(store.GetMock)(Any).WillRepeatedly(Return(0));
+```
+
+What `RetiresOnSaturation` changes is a call that nothing after it takes: from
+a saturated expectation that is one too many calls; from a retired one it is an
+unexpected call, as if the expectation were not there. (GoogleMock tries the
+newest expectation first, which is why retiring matters more there.)
 
 A call goes to the first expectation, in the order they were declared, that
 accepts its arguments and can take another call. A call none of them accepts
@@ -107,7 +132,8 @@ a function nothing was expected of.
 
 `CATCH3_ON_CALL(mock)(arguments...)` sets what the mock does for calls whose
 arguments match, when nothing more particular says. The arguments are written
-as for `CATCH3_EXPECT_CALL`, and it takes `Returns`, `Does` or `Throws`:
+as for `CATCH3_EXPECT_CALL`, and it takes `Returns`, `Does`, `Throws` or
+`WillByDefault(action)`:
 
 ```cpp
 CATCH3_ON_CALL(store.GetMock)(Any).Returns(0);
@@ -120,6 +146,44 @@ call of a nice or naggy mock that no expectation is set for. Of the defaults
 that match a call, the one declared last wins. A default expects nothing and is
 never verified, and `Verify()` keeps the defaults while it forgets the
 expectations.
+
+## Actions
+
+`<Progmasoft/Catch3/MockActions.hpp>`, which `Mock.hpp` includes, holds actions
+in `Progmasoft::Catch3::Actions` that compose. Each takes the arguments of the
+call it answers, and each fits `WillOnce`, `WillRepeatedly`, `Does` and
+`WillByDefault`:
+
+| Action | Does |
+| --- | --- |
+| `Return(value)` | returns `value`, converted to the result; a type that cannot be copied moves out once |
+| `ReturnRef(object)` | returns a reference to `object`, which has to outlive the mock |
+| `ReturnArg<N>()` | returns a copy of argument `N` |
+| `ReturnPointee(pointer)` | returns what `pointer` points to when the call comes |
+| `ReturnNew<T>(arguments...)` | returns `new T(arguments...)`, a new object each call |
+| `Invoke(function)`, `Invoke(object, &Class::Method)` | calls it with the arguments and returns what it returns |
+| `InvokeWithoutArgs(function)` | calls it with no arguments |
+| `Throw(exception)` | throws `exception` |
+| `SetArgPointee<N>(value)` | sets what argument `N`, a pointer, points to |
+| `SetArgReferee<N>(value)` | sets argument `N`, a non-const reference |
+| `SaveArg<N>(pointer)`, `SaveArgPointee<N>(pointer)` | stores argument `N`, or what it points to, in `*pointer` |
+| `Assign(pointer, value)` | sets `*pointer` to `value` |
+| `DoAll(action..., last)` | runs every action in order and returns what `last` returns |
+| `IgnoreResult(action)` | runs `action` and drops its result |
+| `WithArg<N>(action)`, `WithArgs<N...>(action)`, `WithoutArgs(action)` | runs `action` with only those arguments, in that order, or none |
+
+```cpp
+using namespace Progmasoft::Catch3::Actions;
+
+CATCH3_EXPECT_CALL(file.ReadMock)(Any, Any)
+    .WillOnce(DoAll(SetArgReferee<1>(Bytes{ 1, 2 }), Return(true)))
+    .WillOnce(Throw(IoError("disk gone")));
+```
+
+A mock that returns a reference needs an action that returns one, such as
+`ReturnRef`; anything else is refused when it compiles. A mock of a void
+function drops what its action returns. Steps of `DoAll` before the last see
+the arguments as they are; the last may move them.
 
 ## Nice, naggy and strict mocks
 

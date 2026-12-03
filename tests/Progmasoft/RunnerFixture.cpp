@@ -278,6 +278,25 @@ TEST_CASE("fixture mock nice unexpected arguments", "[fixture][mock]")
     CHECK(counter.Next(5) == 0);
 }
 
+TEST_CASE("fixture mock fewer calls than WillOnce", "[fixture][mock]")
+{
+    FixtureCounter counter;
+    CATCH3_EXPECT_CALL(counter.NextMock)(Progmasoft::Catch3::Any)
+        .WillOnce(Progmasoft::Catch3::Actions::Return(1))
+        .WillOnce(Progmasoft::Catch3::Actions::Return(2));
+    CHECK(counter.Next(0) == 1);
+}
+
+TEST_CASE("fixture mock call after retirement", "[fixture][mock]")
+{
+    FixtureCounter counter;
+    CATCH3_EXPECT_CALL(counter.NextMock)(Progmasoft::Catch3::Any)
+        .WillOnce(Progmasoft::Catch3::Actions::Return(1))
+        .RetiresOnSaturation();
+    CHECK(counter.Next(0) == 1);
+    CHECK(counter.Next(9) == 0);
+}
+
 TEST_CASE("fixture mock naggy uninteresting call", "[fixture][mock-naggy]")
 {
     Progmasoft::Catch3::NaggyMock<FixtureCounter> counter;

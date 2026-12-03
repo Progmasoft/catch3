@@ -455,6 +455,12 @@ TEST_CASE("Failures of mocks fail the test case that owns them",
                                  "sequence has passed"));
     CHECK_THAT(message("fixture mock with nothing to return"),
                ContainsSubstring("nothing to return from name"));
+    CHECK_THAT(message("fixture mock fewer calls than WillOnce"),
+               ContainsSubstring("unmet expectation: Next(any) needs exactly 2 "
+                                 "calls, called once"));
+    CHECK_THAT(message("fixture mock call after retirement"),
+               ContainsSubstring("unexpected call: Next(9), expected\n"
+                                 "  Next(any)"));
     CHECK_THAT(message("fixture mock strict uninteresting call"),
                ContainsSubstring("unexpected call: Next(1), nothing was "
                                  "expected of this mock"));

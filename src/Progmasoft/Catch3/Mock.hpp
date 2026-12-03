@@ -9,6 +9,7 @@
 #include <Progmasoft/Catch3/Matchers/Vector.hpp>
 #include <Progmasoft/Catch3/ToString.hpp>
 #include <cstddef>
+#include <cstdlib>
 #include <exception>
 #include <functional>
 #include <limits>
@@ -58,6 +59,12 @@ namespace Progmasoft::Catch3
             std::size_t Maximum = 1;
             std::size_t Calls = 0;
             bool Retired = false;
+            // Set by Times and its siblings; until then WillOnce and
+            // WillRepeatedly decide how many calls are wanted.
+            bool CallsGiven = false;
+            // Once it has all the calls it wants, it takes no more and the
+            // calls go on to the other expectations.
+            bool RetiresOnSaturation = false;
             std::vector<std::shared_ptr<MockSequence>> Sequences;
 
             MockExpectationState(std::string description,
@@ -410,6 +417,50 @@ namespace Progmasoft::Catch3
 
     namespace Detail
     {
+        template<typename Action, typename = void>
+        struct NeverReturns: std::false_type
+        {};
+
+        template<typename Action>
+        struct NeverReturns<Action,
+                            std::void_t<typename Action::Catch3NeverReturns>>
+            : std::true_type
+        {};
+
+        /// `work`, an action that takes the arguments of a call, as the
+        /// function a mock of `Result(Arguments...)` calls: its result is
+        /// converted, or dropped for a void mock.
+        template<typename Result, typename... Arguments, typename Work>
+        [[nodiscard]] std::function<Result(Arguments...)>
+        AdaptAction(Work &&work)
+        {
+            using Held = std::decay_t<Work>;
+            return [held = Held(std::forward<Work>(work))](
+                       Arguments... arguments) mutable -> Result {
+                if constexpr (std::is_void_v<Result>)
+                {
+                    static_cast<void>(
+                        held(static_cast<Arguments &&>(arguments)...));
+                }
+                else if constexpr (NeverReturns<Held>::value)
+                {
+                    held(static_cast<Arguments &&>(arguments)...);
+                    // Not reached: the action throws.
+                    std::abort();
+                }
+                else
+                {
+                    using Produced = decltype(held(
+                        static_cast<Arguments &&>(arguments)...));
+                    static_assert(!std::is_reference_v<Result>
+                                      || std::is_reference_v<Produced>,
+                                  "A mock that returns a reference needs an "
+                                  "action that returns one: use ReturnRef.");
+                    return held(static_cast<Arguments &&>(arguments)...);
+                }
+            };
+        }
+
         /// What a call does, set the same way on an expectation and on a
         /// default action: `Returns`, `Does` or `Throws`.
         template<typename Derived, typename Result, typename... Arguments>
@@ -460,9 +511,12 @@ namespace Progmasoft::Catch3
             Derived &
             Does(Work &&work)
             {
+                auto adapted
+                    = std::make_shared<std::function<Result(Arguments...)>>(
+                        AdaptAction<Result, Arguments...>(
+                            std::forward<Work>(work)));
                 const auto lock = LockMocks();
-                action = std::make_shared<std::function<Result(Arguments...)>>(
-                    std::forward<Work>(work));
+                action = std::move(adapted);
                 return static_cast<Derived &>(*this);
             }
 
@@ -555,6 +609,7 @@ namespace Progmasoft::Catch3
             const auto lock = Detail::LockMocks();
             state->Minimum = minimum;
             state->Maximum = maximum;
+            state->CallsGiven = true;
             return *this;
         }
 
@@ -568,6 +623,48 @@ namespace Progmasoft::Catch3
             return *this;
         }
 
+        /// Answers the next call with `action`: the first WillOnce the first
+        /// call, the second the second, and so on. Without Times and its
+        /// siblings, n of them want exactly n calls, or at least n with
+        /// WillRepeatedly.
+        template<typename Action>
+        MockExpectation &
+        WillOnce(Action &&work)
+        {
+            auto adapted
+                = std::make_shared<std::function<Result(Arguments...)>>(
+                    Detail::AdaptAction<Result, Arguments...>(
+                        std::forward<Action>(work)));
+            const auto lock = Detail::LockMocks();
+            once.push_back(std::move(adapted));
+            InferCalls();
+            return *this;
+        }
+
+        /// Answers every call after the WillOnce ones with `action`. Without
+        /// Times and its siblings, it wants any number of calls after them.
+        template<typename Action>
+        MockExpectation &
+        WillRepeatedly(Action &&work)
+        {
+            this->Does(std::forward<Action>(work));
+            const auto lock = Detail::LockMocks();
+            repeated = true;
+            InferCalls();
+            return *this;
+        }
+
+        /// Once the expectation has all the calls it wants, it is retired:
+        /// it takes no more, and a call goes on to the other expectations
+        /// instead of being one too many.
+        MockExpectation &
+        RetiresOnSaturation()
+        {
+            const auto lock = Detail::LockMocks();
+            state->RetiresOnSaturation = true;
+            return *this;
+        }
+
         /// What the arguments of a call have to match.
         using Matchers
             = std::tuple<Detail::ArgumentMatcher<std::decay_t<Arguments>>...>;
@@ -575,6 +672,25 @@ namespace Progmasoft::Catch3
     private:
         template<typename Signature>
         friend class MockFunction;
+
+        void
+        InferCalls()
+        {
+            if (state->CallsGiven)
+            {
+                return;
+            }
+            state->Minimum = once.size();
+            state->Maximum = repeated ? Detail::kUnlimitedCalls : once.size();
+        }
+
+        /// Whether a call can no longer reach this expectation at all.
+        [[nodiscard]] bool
+        Saturated() const noexcept
+        {
+            return state->RetiresOnSaturation
+                   && state->Calls >= state->Maximum;
+        }
 
         MockExpectation(std::string description,
                         const Catch::SourceLineInfo &line,
@@ -595,6 +711,9 @@ namespace Progmasoft::Catch3
         std::shared_ptr<Detail::MockExpectationState> state;
         // Empty when any arguments will do.
         std::unique_ptr<Matchers> matchers;
+        // The actions of WillOnce, one per call, in order.
+        std::vector<std::shared_ptr<std::function<Result(Arguments...)>>> once;
+        bool repeated = false;
     };
 
     /// What a mock does for calls whose arguments match, when nothing more
@@ -609,6 +728,14 @@ namespace Progmasoft::Catch3
                                      Arguments...>
     {
     public:
+        /// What the calls this default covers do: the same as Does.
+        template<typename Action>
+        MockDefault &
+        WillByDefault(Action &&work)
+        {
+            return this->Does(std::forward<Action>(work));
+        }
+
         using Matchers
             = std::tuple<Detail::ArgumentMatcher<std::decay_t<Arguments>>...>;
 
@@ -929,7 +1056,7 @@ namespace Progmasoft::Catch3
             const Expectation *used = nullptr;
             for (const auto &expectation : expectations)
             {
-                if (!expectation->Accepts(values))
+                if (expectation->Saturated() || !expectation->Accepts(values))
                 {
                     continue;
                 }
@@ -965,10 +1092,12 @@ namespace Progmasoft::Catch3
              const std::tuple<const std::decay_t<Arguments> &...> &values)
         {
             auto &state = *expectation.state;
-            ++state.Calls;
+            const auto index = state.Calls++;
             Decision decision;
             decision.line = state.Line;
-            decision.action = expectation.action != nullptr
+            decision.action = index < expectation.once.size()
+                                  ? expectation.once[index]
+                              : expectation.action != nullptr
                                   ? expectation.action
                                   : DefaultFor(values);
             for (const auto &sequence : state.Sequences)
@@ -1309,3 +1438,6 @@ namespace Progmasoft::Catch3
 /// matchers, `Any` or `Where`, or nothing to accept any. It takes `Returns`,
 /// `Does` or `Throws`, expects nothing and is never verified.
 #define CATCH3_ON_CALL(mock) (mock).OnCall()
+
+// The actions to compose come with the mocks.
+#include <Progmasoft/Catch3/MockActions.hpp>

@@ -157,6 +157,7 @@ add_executable(ProgmasoftSelfTest
   Progmasoft/Comparisons.tests.cpp
   Progmasoft/Generators.tests.cpp
   Progmasoft/Mock.tests.cpp
+  Progmasoft/MockActions.tests.cpp
   Progmasoft/Property.tests.cpp
   Progmasoft/ForAll.tests.cpp
   Progmasoft/Results.tests.cpp
