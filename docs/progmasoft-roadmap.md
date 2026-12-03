@@ -73,9 +73,11 @@ Catch3 runner replaced Catch2's in every test binary:
 ## 3. Mocking
 
 Mocks report through Catch2's assertion path: expectations with call counts,
-argument matchers built on Catch2's matchers, sequences, and actions, for
-virtual interfaces and for free functions behind a seam. Unexpected calls and
-unmet expectations fail the test case that owns the mock. See
+argument matchers built on Catch2's matchers, sequences, actions and default
+actions (`CATCH3_ON_CALL`), for virtual interfaces, for non-virtual functions
+reached through a template parameter, and for free functions behind a seam.
+Unexpected calls and unmet expectations fail the test case that owns the mock;
+`NiceMock` and `NaggyMock` allow calls nothing was expected of. See
 [Mocking](progmasoft-mocking.md#top).
 
 ## 4. Per-test code coverage

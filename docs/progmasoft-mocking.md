@@ -92,13 +92,106 @@ The result of `CATCH3_EXPECT_CALL` takes these, in any order:
 A call goes to the first expectation, in the order they were declared, that
 accepts its arguments and can take another call. A call none of them accepts
 fails the test case and returns a value-initialized result. So does a call they
-accept when all of them are used up. When the result cannot be made that way, a
-reference for example, the test case ends there; the same happens to an
-expectation with no `Returns` or `Does`. A `noexcept` function cannot leave the
-test case that way, so such a call ends the process.
+accept when all of them are used up. An expectation with no `Returns`, `Does` or
+`Throws` takes the mock's [default action](#default-actions) for the call, and
+without one returns a value-initialized result. When the result cannot be made
+that way, a reference for example, the test case ends there. A `noexcept`
+function cannot leave the test case that way, so such a call ends the process.
 
-A mock with no expectation for a call treats it as a failure. An expectation
-with `AnyTimes()` is how to allow calls that do not matter to the test.
+A mock with no expectation at all is strict: a call of it fails the test case.
+An expectation with `AnyTimes()` allows calls that do not matter to the test,
+and a [nice or naggy mock](#nice-naggy-and-strict-mocks) allows every call of
+a function nothing was expected of.
+
+## Default actions
+
+`CATCH3_ON_CALL(mock)(arguments...)` sets what the mock does for calls whose
+arguments match, when nothing more particular says. The arguments are written
+as for `CATCH3_EXPECT_CALL`, and it takes `Returns`, `Does` or `Throws`:
+
+```cpp
+CATCH3_ON_CALL(store.GetMock)(Any).Returns(0);
+CATCH3_ON_CALL(store.GetMock)(StartsWith("admin")).Throws(Denied{});
+CATCH3_EXPECT_CALL(store.GetMock)("ada").Times(2);   // returns 0 twice
+```
+
+A default is used by an expectation without an action of its own, and by a
+call of a nice or naggy mock that no expectation is set for. Of the defaults
+that match a call, the one declared last wins. A default expects nothing and is
+never verified, and `Verify()` keeps the defaults while it forgets the
+expectations.
+
+## Nice, naggy and strict mocks
+
+A call of a function nothing was expected of, one with no expectation at all,
+is an uninteresting call. How a mock takes it is its strictness:
+
+| Mock | An uninteresting call |
+| --- | --- |
+| `StrictMock<MockStore>`, and every mock not wrapped | fails the test case, as described above |
+| `NaggyMock<MockStore>` | warns, then answers with the default action |
+| `NiceMock<MockStore>` | answers with the default action, silently |
+
+```cpp
+NiceMock<MockStore> store;
+CATCH3_ON_CALL(store.GetMock)(Any).Returns(1);
+CATCH3_EXPECT_CALL(store.PutMock)("ada", 2);
+
+AddPoint(store, "ada");   // Get is uninteresting: allowed, returns 1
+```
+
+Strictness covers uninteresting calls only. A call of a function that has
+expectations, none of which takes it, fails whatever the strictness, and so do
+unmet expectations and calls out of order. Without a default an allowed call
+returns a value-initialized result; one whose result cannot be made that way
+ends the test case, which says to give it a `CATCH3_ON_CALL`.
+
+The wrappers derive from the mock class, so it cannot be `final`, and they take
+its constructor arguments. They apply to the mocks the class holds as it is
+constructed; mocks made elsewhere stay strict. A naggy warning is a passed
+result: the runner records it with `--success`, like Catch's `WARN`. A
+`MockFunction` on its own, such as one of `CATCH3_MOCK_FUNCTION`, takes
+`SetStrictness(MockStrictness::Nice)`, `Naggy` or `Strict`.
+
+## Non-virtual functions
+
+A mock overrides nothing that is not virtual, so code that calls a non-virtual
+function reaches the mock only if it is written against the type it calls. Code
+under test that takes its dependency as a template parameter gets the real
+type in production and the mock in the test; the mock declares the same
+functions without `override`:
+
+```cpp
+class Clock
+{
+public:
+    long Now() const;   // not virtual
+};
+
+class MockClock
+{
+public:
+    CATCH3_MOCK_METHOD(long, Now, (), const);
+};
+
+template<typename AnyClock>
+long Elapsed(const AnyClock &clock, long start)
+{
+    return clock.Now() - start;
+}
+
+TEST_CASE("Elapsed time")
+{
+    MockClock clock;
+    CATCH3_EXPECT_CALL(clock.NowMock)().Returns(50L);
+    CHECK(Elapsed(clock, 20) == 30);
+}
+```
+
+Everything else is the same as for virtual functions: expectations, defaults,
+sequences and strictness. The mock class has no base, so nothing follows its
+parameters but `const` or `noexcept`. A free function or a static member
+function is reached through a [seam](#free-functions) instead.
 
 ## Sequences
 

@@ -9423,6 +9423,54 @@ namespace Progmasoft::Catch3::Detail
         }
     }
 
+    void
+    ReportMockWarning(const Catch::SourceLineInfo &line,
+                      const std::string &mock,
+                      std::string message)
+    {
+        if (!InTestCase())
+        {
+            WriteToStandardError(line, mock, message);
+            return;
+        }
+        CATCH_TRY
+        {
+            Report(line,
+                   mock,
+                   Catch::ResultWas::Warning,
+                   std::move(message),
+                   Catch::ResultDisposition::ContinueOnFailure);
+        }
+        CATCH_CATCH_ALL
+        {}
+    }
+
+    namespace
+    {
+        // Trivially destructible, so no thread has anything to tear down.
+        thread_local MockStrictness currentStrictness = MockStrictness::Strict;
+    } // namespace
+
+    MockStrictness
+    CurrentMockStrictness() noexcept
+    {
+        return currentStrictness;
+    }
+
+    MockStrictness
+    BeginMockStrictness(MockStrictness strictness) noexcept
+    {
+        const auto previous = currentStrictness;
+        currentStrictness = strictness;
+        return previous;
+    }
+
+    void
+    EndMockStrictness(MockStrictness previous) noexcept
+    {
+        currentStrictness = previous;
+    }
+
     std::string
     DescribeCalls(std::size_t minimum, std::size_t maximum)
     {
