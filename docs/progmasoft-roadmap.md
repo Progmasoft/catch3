@@ -27,13 +27,13 @@ The steps are ordered by what each one builds on.
 | 6 | Mutation testing | planned |
 | 7 | Coverage-, mutation- and history-guided test generation | planned |
 | 8 | Micro-benchmarking | planned, after steps 4 to 7 |
-| 9 | Test environment: fixture lifecycle extensions, a virtual clock, isolated filesystems | planned, next after step 4 |
-| 10 | Output comparison: structured snapshots, approval testing, golden master testing | planned, after step 9 |
-| 11 | Asynchrony and concurrency: async testing, concurrency testing | planned, after steps 5 to 7 |
-| 12 | Faults and networks: fault injection, network simulation | planned, after step 11 |
-| 13 | Property extensions: combinatorial and pairwise testing, statistical testing, parallel property trials, native fuzzing | planned, after step 12 |
-| 14 | Compile-time and contracts: compile-time testing, negative compilation testing, contract testing | planned, after step 13 |
-| 15 | Resources and performance: memory leak testing, resource usage testing, performance regression testing | planned, with step 8 |
+| 9 | [Test environment](#9-test-environment) | planned, next after step 4 |
+| 10 | [Output comparison](#10-output-comparison) | planned, after step 9 |
+| 11 | [Asynchrony and concurrency](#11-asynchrony-and-concurrency) | planned |
+| 12 | [Faults and networks](#12-faults-and-networks) | planned |
+| 13 | [Property extensions](#13-property-extensions) | planned |
+| 14 | [Compile-time and contracts](#14-compile-time-and-contracts) | planned |
+| 15 | [Resources and performance](#15-resources-and-performance) | planned |
 
 Steps are numbered in the order they were planned; the order of work is 4,
 9, 10, 5, 6, 7, 11, 12, 13, 14, then 8 and 15 together. Steps 9 and 10 are
