@@ -148,6 +148,45 @@ const Progmasoft::Catch3::SnapshotOptions options{
 CATCH3_CHECK_SNAPSHOT("rendered-report", RenderReport(), options);
 ```
 
+## Virtual clock
+
+`<Progmasoft/Catch3/VirtualClock.hpp>` provides `VirtualClock`, a clock whose
+time moves only when the test moves it. It meets the Clock requirements of
+`<chrono>` (steady, nanoseconds), so code that takes its clock as a template
+parameter, or as a function returning `now()`, runs against it unchanged, and
+a test of a timeout or an expiry takes no real time.
+
+```cpp
+using Progmasoft::Catch3::VirtualClock;
+using namespace std::chrono_literals;
+
+VirtualClock::Scope time;                 // the clock at zero, no timers
+Cache<VirtualClock> cache(30s);
+cache.Put("key", 1);
+VirtualClock::Advance(31s);
+CHECK_FALSE(cache.Get("key"));
+```
+
+* `Advance(step)` and `AdvanceTo(time)` move the clock forward and refuse to
+  move it back. `SleepFor(step)` is `Advance` under the name code under test
+  would use in place of `std::this_thread::sleep_for`.
+* `After(delay, action)` sets a timer and returns its id for `Cancel(id)`.
+  Timers run when an advance passes their time, in time order and, at the same
+  time, in the order they were set; each sees `now()` at its own time. A timer
+  may set others, which run in the same advance when they fall within it. A
+  zero delay runs at the next advance, even `Advance(0s)`.
+* `RunUntilIdle(limit)` advances from timer to timer until none is left and
+  returns how many ran; more than `limit` (100000 by default) is an error,
+  since timers that keep setting each other would never end.
+* `Pending()` counts the timers that wait; `Reset()` sets the clock to zero and
+  drops them. A `VirtualClock::Scope` resets when it is made and when it is
+  destroyed, so a test neither sees nor leaves time or timers of another.
+
+The clock is one per process. One thread advances it, and timers run on that
+thread; any thread may read `now()`. Tests that use it in parallel worker
+processes of the Catch3 runner are independent, but two tests of one process
+must not use it at the same time (`--in-process` runs them one after another).
+
 ## Structured results and XML
 
 `<Progmasoft/Catch3/Results.hpp>` defines the model the runner's reports are

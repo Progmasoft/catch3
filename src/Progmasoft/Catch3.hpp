@@ -27,4 +27,5 @@
 #include <Progmasoft/Catch3/Strategy/Context.hpp>
 #include <Progmasoft/Catch3/Strategy/Numeric.hpp>
 #include <Progmasoft/Catch3/Strategy/Strategy.hpp>
+#include <Progmasoft/Catch3/VirtualClock.hpp>
 #include <Progmasoft/Catch3/XmlWriter.hpp>
