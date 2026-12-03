@@ -27,7 +27,7 @@ The steps are ordered by what each one builds on.
 | 6 | Mutation testing | planned |
 | 7 | Coverage-, mutation- and history-guided test generation | planned |
 | 8 | Micro-benchmarking | planned, after steps 4 to 7 |
-| 9 | [Test environment](#9-test-environment) | planned, next after step 4 |
+| 9 | [Test environment](#9-test-environment) | in progress: the virtual clock is done, see [Virtual clock](progmasoft-catch3.md#virtual-clock); fixture lifecycle and isolated filesystems are next |
 | 10 | [Output comparison](#10-output-comparison) | planned, after step 9 |
 | 11 | [Asynchrony and concurrency](#11-asynchrony-and-concurrency) | planned |
 | 12 | [Faults and networks](#12-faults-and-networks) | planned |
