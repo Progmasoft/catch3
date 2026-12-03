@@ -1,9 +1,13 @@
 name: Mac Builds
 
 # macOS runners are few and shared by every Progmasoft repository, so macOS
-# gets one job: the newest macOS on Apple Silicon,
+# gets one job: macOS 15 on Apple Silicon,
 # with AddressSanitizer and UndefinedBehaviorSanitizer. The other build
 # systems, the C++ standards and ThreadSanitizer run on Linux and Windows.
+#
+# Not macos-26: since 2026-12-03 its hosted pool has not taken a single job,
+# each run waits about 20 minutes and is cancelled, while macos-15 runs
+# Tazel's jobs as usual. Go back to it once the pool takes jobs again.
 
 on:
   push:
@@ -19,8 +23,8 @@ env:
 
 jobs:
   build:
-    name: macOS 26, C++17, AddressSanitizer and UBSan
-    runs-on: macos-26
+    name: macOS 15, C++17, AddressSanitizer and UBSan
+    runs-on: macos-15
     timeout-minutes: 60
 
     steps:
