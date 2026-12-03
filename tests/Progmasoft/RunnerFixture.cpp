@@ -251,6 +251,59 @@ TEST_CASE("fixture mock left by a failure", "[fixture][mock]")
     FAIL("the test's own failure");
 }
 
+namespace
+{
+    /// A mock class for the strictness fixtures; not final, so that
+    /// NiceMock and its siblings can wrap it.
+    class FixtureCounter
+    {
+    public:
+        CATCH3_MOCK_METHOD(int, Next, (int));
+    };
+} // namespace
+
+TEST_CASE("fixture mock strict uninteresting call", "[fixture][mock]")
+{
+    Progmasoft::Catch3::StrictMock<FixtureCounter> counter;
+    CHECK(counter.Next(1) == 0);
+}
+
+TEST_CASE("fixture mock nice unexpected arguments", "[fixture][mock]")
+{
+    // Nice allows calls of a function nothing was expected of, not calls an
+    // expectation of that function refuses.
+    Progmasoft::Catch3::NiceMock<FixtureCounter> counter;
+    CATCH3_EXPECT_CALL(counter.NextMock)(1).Returns(2);
+    CHECK(counter.Next(1) == 2);
+    CHECK(counter.Next(5) == 0);
+}
+
+TEST_CASE("fixture mock fewer calls than WillOnce", "[fixture][mock]")
+{
+    FixtureCounter counter;
+    CATCH3_EXPECT_CALL(counter.NextMock)(Progmasoft::Catch3::Any)
+        .WillOnce(Progmasoft::Catch3::Actions::Return(1))
+        .WillOnce(Progmasoft::Catch3::Actions::Return(2));
+    CHECK(counter.Next(0) == 1);
+}
+
+TEST_CASE("fixture mock call after retirement", "[fixture][mock]")
+{
+    FixtureCounter counter;
+    CATCH3_EXPECT_CALL(counter.NextMock)(Progmasoft::Catch3::Any)
+        .WillOnce(Progmasoft::Catch3::Actions::Return(1))
+        .RetiresOnSaturation();
+    CHECK(counter.Next(0) == 1);
+    CHECK(counter.Next(9) == 0);
+}
+
+TEST_CASE("fixture mock naggy uninteresting call", "[fixture][mock-naggy]")
+{
+    Progmasoft::Catch3::NaggyMock<FixtureCounter> counter;
+    CATCH3_ON_CALL(counter.NextMock)(Progmasoft::Catch3::Any).Returns(7);
+    CHECK(counter.Next(3) == 7);
+}
+
 TEST_CASE("fixture mock outlives the run", "[fixture][mock-exit]")
 {
     static auto *mock = new Progmasoft::Catch3::MockFunction<void()>{ "late" };

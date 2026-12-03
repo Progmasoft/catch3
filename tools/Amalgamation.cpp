@@ -68,6 +68,12 @@ namespace Progmasoft::Catch3::Tools
         constexpr std::string_view kComparisons
             = "Progmasoft/Catch3/Comparisons.hpp";
 
+        /// The mocks, and the actions Mock.hpp includes at its end, which
+        /// include it back: each is put in place of its include once.
+        constexpr std::string_view kMock = "Progmasoft/Catch3/Mock.hpp";
+        constexpr std::string_view kMockActions
+            = "Progmasoft/Catch3/MockActions.hpp";
+
         const std::map<std::string, std::string> &
         ThirdPartyFiles()
         {
@@ -180,8 +186,10 @@ namespace Progmasoft::Catch3::Tools
                 out += "#define CATCH_AMALGAMATED_HPP_INCLUDED\n";
                 Concatenate(out, source / "Progmasoft/Catch3/All.hpp", true);
                 // Mocks are Progmasoft's own, and tests use them through
-                // this header.
-                Concatenate(out, source / "Progmasoft/Catch3/Mock.hpp", true);
+                // this header. Marked first, so that the include of it in
+                // MockActions.hpp is not expanded a second time.
+                concatenatedHeaders.insert(std::string{ kMock });
+                Concatenate(out, source / kMock, true);
                 // Death tests too: they rest on the runner's processes.
                 Concatenate(out, source / "Progmasoft/Catch3/Death.hpp", true);
                 out += "#endif // CATCH_AMALGAMATED_HPP_INCLUDED\n";
@@ -333,7 +341,8 @@ namespace Progmasoft::Catch3::Tools
                 }
                 if (upstream.count("src/" + include->Name) != 0
                     || include->Name == kUserConfig
-                    || include->Name == kComparisons)
+                    || include->Name == kComparisons
+                    || include->Name == kMock || include->Name == kMockActions)
                 {
                     return include->Name;
                 }

@@ -25,6 +25,10 @@ namespace
     using FixtureClient::Scratch;
     using Progmasoft::Catch3::Any;
     using Progmasoft::Catch3::MockFunction;
+    using Progmasoft::Catch3::MockStrictness;
+    using Progmasoft::Catch3::NaggyMock;
+    using Progmasoft::Catch3::NiceMock;
+    using Progmasoft::Catch3::StrictMock;
     using Progmasoft::Catch3::ScopedSeam;
     using Progmasoft::Catch3::Sequence;
     using Progmasoft::Catch3::Where;
@@ -75,6 +79,59 @@ namespace
     {
     public:
         CATCH3_MOCK_METHOD(int, Twice, (int));
+    };
+
+    /// A dependency with no virtual functions, as code that takes it as a
+    /// template parameter sees it.
+    class Clock
+    {
+    public:
+        [[nodiscard]] long
+        Now() const
+        {
+            return 0;
+        }
+    };
+
+    /// The same functions, not virtual: a mock of a non-virtual interface.
+    class MockClock
+    {
+    public:
+        CATCH3_MOCK_METHOD(long, Now, (), const);
+    };
+
+    /// Code under test that takes its dependency as a template parameter, so
+    /// that a test can give it a mock without virtual functions.
+    template<typename AnyClock>
+    [[nodiscard]] long
+    Elapsed(const AnyClock &clock, long start)
+    {
+        return clock.Now() - start;
+    }
+
+    /// A mock class whose constructor can throw, for the strictness that a
+    /// failed construction leaves.
+    class ThrowingCounter
+    {
+    public:
+        explicit ThrowingCounter(bool fail)
+        {
+            if (fail)
+            {
+                throw std::runtime_error("construction failed");
+            }
+        }
+
+        CATCH3_MOCK_METHOD(int, Twice, (int));
+    };
+
+    /// A mock class for the strictness tests; not final.
+    class Counter
+    {
+    public:
+        CATCH3_MOCK_METHOD(int, Twice, (int));
+        CATCH3_MOCK_METHOD(void, Reset, ());
+        CATCH3_MOCK_METHOD(std::string &, Label, ());
     };
 
     /// A seam production code calls a free function through.
@@ -398,8 +455,137 @@ TEST_CASE("Failures of mocks fail the test case that owns them",
                                  "sequence has passed"));
     CHECK_THAT(message("fixture mock with nothing to return"),
                ContainsSubstring("nothing to return from name"));
+    CHECK_THAT(message("fixture mock fewer calls than WillOnce"),
+               ContainsSubstring("unmet expectation: Next(any) needs exactly 2 "
+                                 "calls, called once"));
+    CHECK_THAT(message("fixture mock call after retirement"),
+               ContainsSubstring("unexpected call: Next(9), expected\n"
+                                 "  Next(any)"));
+    CHECK_THAT(message("fixture mock strict uninteresting call"),
+               ContainsSubstring("unexpected call: Next(1), nothing was "
+                                 "expected of this mock"));
+    CHECK_THAT(message("fixture mock nice unexpected arguments"),
+               ContainsSubstring("unexpected call: Next(5), expected\n"
+                                 "  Next(1)"));
 
     const auto leaving = message("fixture mock left by a failure");
     CHECK_THAT(leaving, ContainsSubstring("the test's own failure"));
     CHECK_FALSE(ContainsSubstring("unmet").match(leaving));
+}
+
+TEST_CASE("A default answers an expectation that has no action",
+          "[progmasoft][mock]")
+{
+    MockStore store;
+    CATCH3_ON_CALL(store.GetMock)(Any).Returns(1);
+    CATCH3_ON_CALL(store.GetMock)(StartsWith("a")).Returns(2);
+    // The last default that matches wins.
+    CATCH3_EXPECT_CALL(store.GetMock)(Any).Times(2);
+    // An action of the expectation wins over every default.
+    CATCH3_EXPECT_CALL(store.GetMock)("cid").Returns(9);
+    CHECK(store.Get("ada") == 2);
+    CHECK(store.Get("bob") == 1);
+    CHECK(store.Get("cid") == 9);
+}
+
+TEST_CASE("Defaults outlive Verify", "[progmasoft][mock]")
+{
+    MockCounter counter;
+    CATCH3_ON_CALL(counter.TwiceMock)(Any).Does([](int value) {
+        return value * 2;
+    });
+    CATCH3_EXPECT_CALL(counter.TwiceMock)(3);
+    CHECK(counter.Twice(3) == 6);
+    counter.TwiceMock.Verify();
+    CATCH3_EXPECT_CALL(counter.TwiceMock)(4);
+    CHECK(counter.Twice(4) == 8);
+}
+
+TEST_CASE("A nice mock answers uninteresting calls with its defaults",
+          "[progmasoft][mock]")
+{
+    NiceMock<Counter> counter;
+    std::string label = "kept";
+    CATCH3_ON_CALL(counter.TwiceMock)(Any).Does([](int value) {
+        return value * 2;
+    });
+    CATCH3_ON_CALL(counter.LabelMock)().Returns(label);
+    CHECK(counter.Twice(21) == 42);
+    counter.Reset();
+    CHECK(&counter.Label() == &label);
+    // Without a default, a value-initialized result.
+    NiceMock<Counter> plain;
+    CHECK(plain.Twice(5) == 0);
+}
+
+TEST_CASE("A nice mock still checks what it expects", "[progmasoft][mock]")
+{
+    NiceMock<Counter> counter;
+    CATCH3_EXPECT_CALL(counter.TwiceMock)(2).Returns(4);
+    CHECK(counter.Twice(2) == 4);
+    // Reset has no expectation: uninteresting, so allowed.
+    counter.Reset();
+}
+
+TEST_CASE("Strictness covers the mocks of the wrapped class only",
+          "[progmasoft][mock]")
+{
+    CHECK(Progmasoft::Catch3::Detail::CurrentMockStrictness()
+          == MockStrictness::Strict);
+    NiceMock<Counter> nice;
+    NaggyMock<Counter> naggy;
+    StrictMock<Counter> strict;
+    CHECK(Progmasoft::Catch3::Detail::CurrentMockStrictness()
+          == MockStrictness::Strict);
+    MockCounter later;
+    CATCH3_EXPECT_CALL(later.TwiceMock)(1).Returns(2);
+    CHECK(later.Twice(1) == 2);
+    CHECK_THROWS_AS(NiceMock<ThrowingCounter>(true), std::runtime_error);
+    CHECK(Progmasoft::Catch3::Detail::CurrentMockStrictness()
+          == MockStrictness::Strict);
+    NiceMock<ThrowingCounter> built(false);
+    CHECK(built.Twice(1) == 0);
+}
+
+TEST_CASE("A mock function can be made nice on its own", "[progmasoft][mock]")
+{
+    CATCH3_MOCK_FUNCTION(tick, int());
+    tick.SetStrictness(MockStrictness::Nice);
+    CATCH3_ON_CALL(tick)().Returns(3);
+    CHECK(tick() == 3);
+}
+
+TEST_CASE("A non-virtual function is mocked through a template parameter",
+          "[progmasoft][mock]")
+{
+    CHECK(Elapsed(Clock{}, 0) == 0);
+    MockClock clock;
+    CATCH3_EXPECT_CALL(clock.NowMock)().Returns(50L);
+    CHECK(Elapsed(clock, 20) == 30);
+
+    NiceMock<MockClock> quiet;
+    CATCH3_ON_CALL(quiet.NowMock)().Returns(7L);
+    CHECK(Elapsed(quiet, 0) == 7);
+}
+
+TEST_CASE("Nice, naggy and strict mocks report as they should",
+          "[progmasoft][mock]")
+{
+    const Scratch scratch;
+    // A warning is a passed result, recorded with --success.
+    const auto run
+        = RunFixture(scratch, { "--no-history", "--success", "[mock-naggy]" });
+    INFO(run.output);
+    CHECK(ExitCode(run) == 0);
+    const auto &naggy = run.Test("fixture mock naggy uninteresting call");
+    CHECK(naggy["outcome"].AsString() == "passed");
+    std::string text;
+    for (const auto &assertion :
+         naggy["attempts"].Items().front()["assertions"].Items())
+    {
+        text += assertion["message"].AsString() + "\n";
+    }
+    CHECK_THAT(text,
+               ContainsSubstring("uninteresting call: Next(3), nothing was "
+                                 "expected of this mock"));
 }

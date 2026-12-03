@@ -11,6 +11,7 @@ cc_test(
         "ForAll.tests.cpp",
         "Generators.tests.cpp",
         "Mock.tests.cpp",
+        "MockActions.tests.cpp",
         "Property.tests.cpp",
         "Results.tests.cpp",
         "Runner.tests.cpp",

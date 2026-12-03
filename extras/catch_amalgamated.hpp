@@ -11967,6 +11967,7 @@ namespace Catch {
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include <cstddef>
+#include <cstdlib>
 #include <exception>
 #include <functional>
 #include <limits>
@@ -11984,7 +11985,20 @@ namespace Progmasoft::Catch3
     template<typename Signature>
     class MockExpectation;
     template<typename Signature>
+    class MockDefault;
+    template<typename Signature>
     class MockFunction;
+
+    /// How a mock takes a call of a function nothing was expected of, an
+    /// uninteresting call: as a failure, with a warning, or silently. The
+    /// last two answer it with the default action. A call that expectations
+    /// exist for and none of them takes fails whatever the strictness.
+    enum class MockStrictness
+    {
+        Strict,
+        Naggy,
+        Nice,
+    };
 
     namespace Detail
     {
@@ -12003,6 +12017,12 @@ namespace Progmasoft::Catch3
             std::size_t Maximum = 1;
             std::size_t Calls = 0;
             bool Retired = false;
+            // Set by Times and its siblings; until then WillOnce and
+            // WillRepeatedly decide how many calls are wanted.
+            bool CallsGiven = false;
+            // Once it has all the calls it wants, it takes no more and the
+            // calls go on to the other expectations.
+            bool RetiresOnSaturation = false;
             std::vector<std::shared_ptr<MockSequence>> Sequences;
 
             MockExpectationState(std::string description,
@@ -12075,6 +12095,28 @@ namespace Progmasoft::Catch3
         /// "called once" and the like, for a report.
         [[nodiscard]] std::string
         DescribeCount(std::size_t calls);
+
+        /// Reports a warning in the running test case; outside of one, the
+        /// message goes to standard error. Never throws.
+        void
+        ReportMockWarning(const Catch::SourceLineInfo &line,
+                          const std::string &mock,
+                          std::string message);
+
+        /// The strictness mocks made on this thread start with: what the
+        /// innermost NiceMock, NaggyMock or StrictMock under construction
+        /// set, else strict.
+        [[nodiscard]] MockStrictness
+        CurrentMockStrictness() noexcept;
+
+        /// Sets the strictness of mocks made on this thread from now on, and
+        /// returns the one it replaces, for EndMockStrictness.
+        [[nodiscard]] MockStrictness
+        BeginMockStrictness(MockStrictness strictness) noexcept;
+
+        /// Puts back the strictness BeginMockStrictness returned.
+        void
+        EndMockStrictness(MockStrictness previous) noexcept;
 
         template<std::size_t Index, typename Signature>
         struct MockArgumentOf;
@@ -12331,10 +12373,159 @@ namespace Progmasoft::Catch3
         std::shared_ptr<Detail::MockSequence> state;
     };
 
+    namespace Detail
+    {
+        template<typename Action, typename = void>
+        struct NeverReturns: std::false_type
+        {};
+
+        template<typename Action>
+        struct NeverReturns<Action,
+                            std::void_t<typename Action::Catch3NeverReturns>>
+            : std::true_type
+        {};
+
+        /// `work`, an action that takes the arguments of a call, as the
+        /// function a mock of `Result(Arguments...)` calls: its result is
+        /// converted, or dropped for a void mock.
+        template<typename Result, typename... Arguments, typename Work>
+        [[nodiscard]] std::function<Result(Arguments...)>
+        AdaptAction(Work &&work)
+        {
+            using Held = std::decay_t<Work>;
+            return [held = Held(std::forward<Work>(work))](
+                       Arguments... arguments) mutable -> Result {
+                if constexpr (std::is_void_v<Result>)
+                {
+                    static_cast<void>(
+                        held(static_cast<Arguments &&>(arguments)...));
+                }
+                else if constexpr (NeverReturns<Held>::value)
+                {
+                    held(static_cast<Arguments &&>(arguments)...);
+                    // Not reached: the action throws.
+                    std::abort();
+                }
+                else
+                {
+                    using Produced = decltype(held(
+                        static_cast<Arguments &&>(arguments)...));
+                    static_assert(!std::is_reference_v<Result>
+                                      || std::is_reference_v<Produced>,
+                                  "A mock that returns a reference needs an "
+                                  "action that returns one: use ReturnRef.");
+                    return held(static_cast<Arguments &&>(arguments)...);
+                }
+            };
+        }
+
+        /// What a call does, set the same way on an expectation and on a
+        /// default action: `Returns`, `Does` or `Throws`.
+        template<typename Derived, typename Result, typename... Arguments>
+        class MockActions
+        {
+        public:
+            /// Returns `value`. A type that cannot be copied is moved out on
+            /// the first call; a reference result refers to `value`, which
+            /// has to outlive the mock.
+            template<typename Value>
+            Derived &
+            Returns(Value &&value)
+            {
+                static_assert(!std::is_void_v<Result>,
+                              "A mock of a void function returns nothing.");
+                if constexpr (std::is_reference_v<Result>)
+                {
+                    static_assert(std::is_lvalue_reference_v<Value>,
+                                  "A reference result needs an object that "
+                                  "outlives the mock.");
+                    auto *target = &value;
+                    return Does([target](Arguments...) -> Result {
+                        return static_cast<Result>(*target);
+                    });
+                }
+                else if constexpr (std::is_copy_constructible_v<Result>)
+                {
+                    return Does([held = static_cast<Result>(std::forward<Value>(
+                                     value))](Arguments...) -> Result {
+                        return held;
+                    });
+                }
+                else
+                {
+                    auto held
+                        = std::make_shared<Result>(std::forward<Value>(value));
+                    return Does([held](Arguments...) -> Result {
+                        // Calls can come from several threads.
+                        const auto lock = LockMocks();
+                        return std::move(*held);
+                    });
+                }
+            }
+
+            /// Runs `work` with the arguments of each call; what it returns
+            /// is what the call returns.
+            template<typename Work>
+            Derived &
+            Does(Work &&work)
+            {
+                auto adapted
+                    = std::make_shared<std::function<Result(Arguments...)>>(
+                        AdaptAction<Result, Arguments...>(
+                            std::forward<Work>(work)));
+                const auto lock = LockMocks();
+                action = std::move(adapted);
+                return static_cast<Derived &>(*this);
+            }
+
+            /// Throws `exception` from each call.
+            template<typename Exception>
+            Derived &
+            Throws(Exception exception)
+            {
+                return Does(
+                    [exception = std::move(exception)](Arguments...) -> Result {
+                        Catch::throw_exception(exception);
+                    });
+            }
+
+        protected:
+            MockActions() = default;
+
+            // Empty until Returns, Does or Throws.
+            std::shared_ptr<std::function<Result(Arguments...)>> action;
+        };
+
+        template<typename Matchers, typename Values, std::size_t... Indices>
+        [[nodiscard]] bool
+        AcceptsEach([[maybe_unused]] const Matchers &matchers,
+                    [[maybe_unused]] const Values &values,
+                    std::index_sequence<Indices...>)
+        {
+            return (std::get<Indices>(matchers).Test(std::get<Indices>(values))
+                    && ...);
+        }
+
+        /// Whether every argument of a call matches; no matchers accept any.
+        template<typename Matchers, typename Values>
+        [[nodiscard]] bool
+        AcceptsAll(const Matchers *matchers, const Values &values)
+        {
+            return matchers == nullptr
+                   || AcceptsEach(
+                       *matchers,
+                       values,
+                       std::make_index_sequence<std::tuple_size_v<Values>>{});
+        }
+    } // namespace Detail
+
     /// One expected kind of call of a mock. It expects one call until told
     /// otherwise.
     template<typename Result, typename... Arguments>
     class MockExpectation<Result(Arguments...)> final
+        : public Detail::MockActions<MockExpectation<Result(Arguments...)>,
+                                     Result,
+                                     Arguments...>
     {
     public:
         MockExpectation &
@@ -12376,6 +12567,7 @@ namespace Progmasoft::Catch3
             const auto lock = Detail::LockMocks();
             state->Minimum = minimum;
             state->Maximum = maximum;
+            state->CallsGiven = true;
             return *this;
         }
 
@@ -12389,65 +12581,46 @@ namespace Progmasoft::Catch3
             return *this;
         }
 
-        /// Returns `value`. A type that cannot be copied is moved out on the
-        /// first call; a reference result refers to `value`, which has to
-        /// outlive the mock.
-        template<typename Value>
-        MockExpectation &
-        Returns(Value &&value)
-        {
-            static_assert(!std::is_void_v<Result>,
-                          "A mock of a void function returns nothing.");
-            if constexpr (std::is_reference_v<Result>)
-            {
-                static_assert(std::is_lvalue_reference_v<Value>,
-                              "A reference result needs an object that "
-                              "outlives the mock.");
-                auto *target = &value;
-                return Does([target](Arguments...) -> Result {
-                    return static_cast<Result>(*target);
-                });
-            }
-            else if constexpr (std::is_copy_constructible_v<Result>)
-            {
-                return Does([held = static_cast<Result>(std::forward<Value>(
-                                 value))](Arguments...) -> Result {
-                    return held;
-                });
-            }
-            else
-            {
-                auto held
-                    = std::make_shared<Result>(std::forward<Value>(value));
-                return Does([held](Arguments...) -> Result {
-                    // Calls can come from several threads.
-                    const auto lock = Detail::LockMocks();
-                    return std::move(*held);
-                });
-            }
-        }
-
-        /// Runs `action` with the arguments of each call; what it returns is
-        /// what the call returns.
+        /// Answers the next call with `action`: the first WillOnce the first
+        /// call, the second the second, and so on. Without Times and its
+        /// siblings, n of them want exactly n calls, or at least n with
+        /// WillRepeatedly.
         template<typename Action>
         MockExpectation &
-        Does(Action &&work)
+        WillOnce(Action &&work)
         {
+            auto adapted
+                = std::make_shared<std::function<Result(Arguments...)>>(
+                    Detail::AdaptAction<Result, Arguments...>(
+                        std::forward<Action>(work)));
             const auto lock = Detail::LockMocks();
-            action = std::make_shared<std::function<Result(Arguments...)>>(
-                std::forward<Action>(work));
+            once.push_back(std::move(adapted));
+            InferCalls();
             return *this;
         }
 
-        /// Throws `exception` from each call.
-        template<typename Exception>
+        /// Answers every call after the WillOnce ones with `action`. Without
+        /// Times and its siblings, it wants any number of calls after them.
+        template<typename Action>
         MockExpectation &
-        Throws(Exception exception)
+        WillRepeatedly(Action &&work)
         {
-            return Does(
-                [exception = std::move(exception)](Arguments...) -> Result {
-                    Catch::throw_exception(exception);
-                });
+            this->Does(std::forward<Action>(work));
+            const auto lock = Detail::LockMocks();
+            repeated = true;
+            InferCalls();
+            return *this;
+        }
+
+        /// Once the expectation has all the calls it wants, it is retired:
+        /// it takes no more, and a call goes on to the other expectations
+        /// instead of being one too many.
+        MockExpectation &
+        RetiresOnSaturation()
+        {
+            const auto lock = Detail::LockMocks();
+            state->RetiresOnSaturation = true;
+            return *this;
         }
 
         /// What the arguments of a call have to match.
@@ -12458,6 +12631,25 @@ namespace Progmasoft::Catch3
         template<typename Signature>
         friend class MockFunction;
 
+        void
+        InferCalls()
+        {
+            if (state->CallsGiven)
+            {
+                return;
+            }
+            state->Minimum = once.size();
+            state->Maximum = repeated ? Detail::kUnlimitedCalls : once.size();
+        }
+
+        /// Whether a call can no longer reach this expectation at all.
+        [[nodiscard]] bool
+        Saturated() const noexcept
+        {
+            return state->RetiresOnSaturation
+                   && state->Calls >= state->Maximum;
+        }
+
         MockExpectation(std::string description,
                         const Catch::SourceLineInfo &line,
                         std::unique_ptr<Matchers> accepted)
@@ -12467,28 +12659,61 @@ namespace Progmasoft::Catch3
             , matchers(std::move(accepted))
         {}
 
-        template<std::size_t... Indices>
-        [[nodiscard]] bool
-        Accepts([[maybe_unused]] const std::tuple<
-                    const std::decay_t<Arguments> &...> &values,
-                std::index_sequence<Indices...>) const
-        {
-            return (std::get<Indices>(*matchers).Test(std::get<Indices>(values))
-                    && ...);
-        }
-
         [[nodiscard]] bool
         Accepts(
             const std::tuple<const std::decay_t<Arguments> &...> &values) const
         {
-            return matchers == nullptr
-                   || Accepts(values, std::index_sequence_for<Arguments...>{});
+            return Detail::AcceptsAll(matchers.get(), values);
         }
 
         std::shared_ptr<Detail::MockExpectationState> state;
         // Empty when any arguments will do.
         std::unique_ptr<Matchers> matchers;
-        std::shared_ptr<std::function<Result(Arguments...)>> action;
+        // The actions of WillOnce, one per call, in order.
+        std::vector<std::shared_ptr<std::function<Result(Arguments...)>>> once;
+        bool repeated = false;
+    };
+
+    /// What a mock does for calls whose arguments match, when nothing more
+    /// particular says: an expectation without Returns, Does or Throws, and
+    /// an uninteresting call of a nice or naggy mock. Set with
+    /// `CATCH3_ON_CALL`; of the defaults that match a call, the one declared
+    /// last wins. It expects nothing and is never verified.
+    template<typename Result, typename... Arguments>
+    class MockDefault<Result(Arguments...)> final
+        : public Detail::MockActions<MockDefault<Result(Arguments...)>,
+                                     Result,
+                                     Arguments...>
+    {
+    public:
+        /// What the calls this default covers do: the same as Does.
+        template<typename Action>
+        MockDefault &
+        WillByDefault(Action &&work)
+        {
+            return this->Does(std::forward<Action>(work));
+        }
+
+        using Matchers
+            = std::tuple<Detail::ArgumentMatcher<std::decay_t<Arguments>>...>;
+
+    private:
+        template<typename Signature>
+        friend class MockFunction;
+
+        explicit MockDefault(std::unique_ptr<Matchers> accepted)
+            : matchers(std::move(accepted))
+        {}
+
+        [[nodiscard]] bool
+        Accepts(
+            const std::tuple<const std::decay_t<Arguments> &...> &values) const
+        {
+            return Detail::AcceptsAll(matchers.get(), values);
+        }
+
+        // Empty when any arguments will do.
+        std::unique_ptr<Matchers> matchers;
     };
 
     /// A mock of one function: a callable that checks its calls against the
@@ -12500,6 +12725,30 @@ namespace Progmasoft::Catch3
     class MockFunction<Result(Arguments...)> final
     {
         using Expectation = MockExpectation<Result(Arguments...)>;
+        using Default = MockDefault<Result(Arguments...)>;
+        using Matchers = typename Expectation::Matchers;
+
+        /// The matchers of `expected`, or none when it is empty.
+        template<typename... Expected>
+        [[nodiscard]] static std::unique_ptr<Matchers>
+        MakeMatchers([[maybe_unused]] Expected &&...expected)
+        {
+            constexpr auto arguments = sizeof...(Arguments);
+            static_assert(sizeof...(Expected) == 0
+                              || sizeof...(Expected) == arguments,
+                          "Match every argument of the mock, or none to "
+                          "accept any.");
+            if constexpr (sizeof...(Expected) == arguments && arguments != 0)
+            {
+                return std::make_unique<Matchers>(
+                    Detail::MakeArgumentMatcher<std::decay_t<Arguments>>(
+                        std::forward<Expected>(expected))...);
+            }
+            else
+            {
+                return nullptr;
+            }
+        }
 
     public:
         /// Declares an expectation at `line`; called with what the arguments
@@ -12511,25 +12760,8 @@ namespace Progmasoft::Catch3
             Expectation &
             operator()(Expected &&...expected)
             {
-                constexpr auto arguments = sizeof...(Arguments);
-                static_assert(sizeof...(Expected) == 0
-                                  || sizeof...(Expected) == arguments,
-                              "Match every argument of the mock, or none to "
-                              "accept any.");
-                if constexpr (sizeof...(Expected) == arguments
-                              && arguments != 0)
-                {
-                    return mock.Add(
-                        line,
-                        std::make_unique<typename Expectation::Matchers>(
-                            Detail::MakeArgumentMatcher<
-                                std::decay_t<Arguments>>(
-                                std::forward<Expected>(expected))...));
-                }
-                else
-                {
-                    return mock.Add(line, nullptr);
-                }
+                return mock.Add(
+                    line, MakeMatchers(std::forward<Expected>(expected)...));
             }
 
         private:
@@ -12545,14 +12777,39 @@ namespace Progmasoft::Catch3
             Catch::SourceLineInfo line;
         };
 
+        /// Declares a default action; called with what the arguments have
+        /// to match. See `CATCH3_ON_CALL`.
+        class DefaultStart final
+        {
+        public:
+            template<typename... Expected>
+            Default &
+            operator()(Expected &&...expected)
+            {
+                return mock.AddDefault(
+                    MakeMatchers(std::forward<Expected>(expected)...));
+            }
+
+        private:
+            friend class MockFunction;
+
+            explicit DefaultStart(MockFunction &function)
+                : mock(function)
+            {}
+
+            MockFunction &mock;
+        };
+
         /// `place` is where a call no expectation takes is reported when the
-        /// mock has no expectations to point at.
+        /// mock has no expectations to point at. The mock is strict unless it
+        /// is made inside a NiceMock or a NaggyMock.
         explicit MockFunction(std::string mockName = "mock",
                               const Catch::SourceLineInfo &place
                               = CATCH_INTERNAL_LINEINFO)
             : name(std::move(mockName))
             , declared(place)
             , exceptions(std::uncaught_exceptions())
+            , strictness(Detail::CurrentMockStrictness())
         {}
 
         MockFunction(const MockFunction &) = delete;
@@ -12575,6 +12832,20 @@ namespace Progmasoft::Catch3
             return { *this, line };
         }
 
+        [[nodiscard]] DefaultStart
+        OnCall()
+        {
+            return DefaultStart{ *this };
+        }
+
+        /// How this mock takes calls nothing was expected of.
+        void
+        SetStrictness(MockStrictness value)
+        {
+            const auto lock = Detail::LockMocks();
+            strictness = value;
+        }
+
         /// Checks the expectations now and forgets them, so that a test case
         /// can go on with new ones.
         void
@@ -12594,9 +12865,18 @@ namespace Progmasoft::Catch3
             }
             if (!decision.message.empty())
             {
-                Detail::ReportMockFailure(*decision.line,
-                                          name,
-                                          decision.message);
+                if (decision.uninteresting)
+                {
+                    Detail::ReportMockWarning(*decision.line,
+                                              name,
+                                              decision.message);
+                }
+                else
+                {
+                    Detail::ReportMockFailure(*decision.line,
+                                              name,
+                                              decision.message);
+                }
             }
             if (decision.action != nullptr)
             {
@@ -12613,11 +12893,14 @@ namespace Progmasoft::Catch3
             }
             else
             {
-                Detail::AbortMockCall(*decision.line,
-                                      name,
-                                      "nothing to return from " + name
-                                          + ": give the expectation Returns "
-                                            "or Does");
+                Detail::AbortMockCall(
+                    *decision.line,
+                    name,
+                    "nothing to return from " + name
+                        + (decision.uninteresting
+                               ? ": give it a default with CATCH3_ON_CALL"
+                               : ": give the expectation Returns or Does, or "
+                                 "the mock a default with CATCH3_ON_CALL"));
             }
         }
 
@@ -12637,7 +12920,37 @@ namespace Progmasoft::Catch3
             std::optional<Catch::SourceLineInfo> line;
             std::shared_ptr<std::function<Result(Arguments...)>> action;
             std::string message;
+            // A call nothing was expected of, which the strictness allows:
+            // the message is a warning.
+            bool uninteresting = false;
         };
+
+        Default &
+        AddDefault(std::unique_ptr<Matchers> matchers)
+        {
+            const auto lock = Detail::LockMocks();
+            defaults.push_back(
+                std::unique_ptr<Default>(new Default(std::move(matchers))));
+            return *defaults.back();
+        }
+
+        /// The action of the last declared default that accepts the call and
+        /// has one; none when there is no such default.
+        [[nodiscard]] std::shared_ptr<std::function<Result(Arguments...)>>
+        DefaultFor(
+            const std::tuple<const std::decay_t<Arguments> &...> &values) const
+        {
+            for (auto candidate = defaults.rbegin(); candidate != defaults.rend();
+                 ++candidate)
+            {
+                if ((*candidate)->action != nullptr
+                    && (*candidate)->Accepts(values))
+                {
+                    return (*candidate)->action;
+                }
+            }
+            return nullptr;
+        }
 
         Expectation &
         Add(const Catch::SourceLineInfo &line,
@@ -12701,18 +13014,31 @@ namespace Progmasoft::Catch3
             const Expectation *used = nullptr;
             for (const auto &expectation : expectations)
             {
-                if (!expectation->Accepts(values))
+                if (expectation->Saturated() || !expectation->Accepts(values))
                 {
                     continue;
                 }
                 if (expectation->state->Available())
                 {
-                    return Take(*expectation);
+                    return Take(*expectation, values);
                 }
                 used = expectation.get();
             }
             const auto call
                 = DescribeCall(values, std::index_sequence_for<Arguments...>{});
+            if (expectations.empty() && strictness != MockStrictness::Strict)
+            {
+                Decision allowed;
+                allowed.line = declared;
+                allowed.action = DefaultFor(values);
+                allowed.uninteresting = true;
+                if (strictness == MockStrictness::Naggy)
+                {
+                    allowed.message = "uninteresting call: " + call
+                                      + ", nothing was expected of this mock";
+                }
+                return allowed;
+            }
             Decision refused;
             refused.message = used != nullptr ? DescribeUsed(call, *used->state)
                                               : DescribeUnexpected(call);
@@ -12720,13 +13046,18 @@ namespace Progmasoft::Catch3
         }
 
         [[nodiscard]] Decision
-        Take(const Expectation &expectation)
+        Take(const Expectation &expectation,
+             const std::tuple<const std::decay_t<Arguments> &...> &values)
         {
             auto &state = *expectation.state;
-            ++state.Calls;
+            const auto index = state.Calls++;
             Decision decision;
             decision.line = state.Line;
-            decision.action = expectation.action;
+            decision.action = index < expectation.once.size()
+                                  ? expectation.once[index]
+                              : expectation.action != nullptr
+                                  ? expectation.action
+                                  : DefaultFor(values);
             for (const auto &sequence : state.Sequences)
             {
                 decision.message += sequence->Enter(state);
@@ -12826,8 +13157,82 @@ namespace Progmasoft::Catch3
         std::string name;
         Catch::SourceLineInfo declared;
         int exceptions;
+        MockStrictness strictness;
         std::vector<std::unique_ptr<Expectation>> expectations;
+        // Kept by Verify: defaults are not expectations.
+        std::vector<std::unique_ptr<Default>> defaults;
     };
+
+    namespace Detail
+    {
+        /// Makes the mocks of a base class, constructed while it is open, of
+        /// one strictness. A NiceMock, NaggyMock or StrictMock closes it as
+        /// soon as its base is made; its destructor closes it when the base
+        /// throws instead.
+        template<MockStrictness Strictness>
+        class MockStrictnessScope
+        {
+        public:
+            MockStrictnessScope(const MockStrictnessScope &) = delete;
+            MockStrictnessScope &
+            operator=(const MockStrictnessScope &) = delete;
+
+        protected:
+            MockStrictnessScope() noexcept
+                : catch3PreviousStrictness(BeginMockStrictness(Strictness))
+            {}
+
+            ~MockStrictnessScope()
+            {
+                CloseCatch3MockStrictness();
+            }
+
+            void
+            CloseCatch3MockStrictness() noexcept
+            {
+                if (catch3StrictnessOpen)
+                {
+                    catch3StrictnessOpen = false;
+                    EndMockStrictness(catch3PreviousStrictness);
+                }
+            }
+
+        private:
+            MockStrictness catch3PreviousStrictness;
+            bool catch3StrictnessOpen = true;
+        };
+
+        /// `Base`, a mock class, with every mock it holds of `Strictness`.
+        template<MockStrictness Strictness, typename Base>
+        class MockWithStrictness final
+            : private MockStrictnessScope<Strictness>
+            , public Base
+        {
+        public:
+            template<typename... Parameters>
+            explicit MockWithStrictness(Parameters &&...parameters)
+                : MockStrictnessScope<Strictness>()
+                , Base(std::forward<Parameters>(parameters)...)
+            {
+                this->CloseCatch3MockStrictness();
+            }
+        };
+    } // namespace Detail
+
+    /// `Base`, a mock class, whose mocks take calls nothing was expected of
+    /// silently, with their default actions.
+    template<typename Base>
+    using NiceMock = Detail::MockWithStrictness<MockStrictness::Nice, Base>;
+
+    /// `Base`, a mock class, whose mocks take calls nothing was expected of
+    /// with a warning, and their default actions.
+    template<typename Base>
+    using NaggyMock = Detail::MockWithStrictness<MockStrictness::Naggy, Base>;
+
+    /// `Base`, a mock class, whose mocks fail calls nothing was expected of:
+    /// what every mock does unless it is made nice or naggy.
+    template<typename Base>
+    using StrictMock = Detail::MockWithStrictness<MockStrictness::Strict, Base>;
 
     /// Points a seam, a `std::function` or a function pointer that production
     /// code calls through, at `replacement` until the end of the scope.
@@ -12985,6 +13390,381 @@ namespace Progmasoft::Catch3
 /// have to match: values, Catch matchers, `Any` or `Where`, or nothing to
 /// accept any. Failures of the expectation point at this line.
 #define CATCH3_EXPECT_CALL(mock) (mock).Expect(CATCH_INTERNAL_LINEINFO)
+
+/// Sets the default action of `mock`, a `MockFunction`, for calls whose
+/// arguments match what follows, as `CATCH3_EXPECT_CALL` does: values, Catch
+/// matchers, `Any` or `Where`, or nothing to accept any. It takes `Returns`,
+/// `Does` or `Throws`, expects nothing and is never verified.
+#define CATCH3_ON_CALL(mock) (mock).OnCall()
+
+// The actions to compose come with the mocks.
+// Copyright (c) 2026 Progmasoft.
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+#include <cstddef>
+#include <functional>
+#include <memory>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+// Actions to pass to WillOnce, WillRepeatedly, WillByDefault and Does, and to
+// compose: each takes the arguments of the call it answers.
+//
+//     using namespace Progmasoft::Catch3::Actions;
+//     CATCH3_EXPECT_CALL(store.ReadMock)(Any, Any)
+//         .WillOnce(DoAll(SetArgReferee<1>(42), Return(true)))
+//         .WillOnce(Return(false));
+
+namespace Progmasoft::Catch3::Actions
+{
+    namespace Detail
+    {
+        /// The argument `Index` of a call, as the reference it was passed by.
+        template<std::size_t Index, typename... Values>
+        [[nodiscard]] decltype(auto)
+        Argument(Values &&...values)
+        {
+            static_assert(Index < sizeof...(Values),
+                          "The action names an argument the mock does not "
+                          "have.");
+            return std::get<Index>(
+                std::forward_as_tuple(std::forward<Values>(values)...));
+        }
+
+        template<typename Value>
+        class ReturnAction final
+        {
+        public:
+            explicit ReturnAction(Value value)
+                : held(std::make_shared<Value>(std::move(value)))
+            {}
+
+            template<typename... Values>
+            Value
+            operator()(Values &&...) const
+            {
+                if constexpr (std::is_copy_constructible_v<Value>)
+                {
+                    return *held;
+                }
+                else
+                {
+                    // Moved out on the first call; calls can come from
+                    // several threads.
+                    const auto lock = Catch3::Detail::LockMocks();
+                    return std::move(*held);
+                }
+            }
+
+        private:
+            std::shared_ptr<Value> held;
+        };
+
+        template<typename Exception>
+        class ThrowAction final
+        {
+        public:
+            using Catch3NeverReturns = void;
+
+            explicit ThrowAction(Exception thrown)
+                : exception(std::move(thrown))
+            {}
+
+            template<typename... Values>
+            [[noreturn]] void
+            operator()(Values &&...) const
+            {
+                Catch::throw_exception(exception);
+            }
+
+        private:
+            Exception exception;
+        };
+
+        template<typename Last, typename = void>
+        struct NeverReturnsTag
+        {};
+
+        template<typename Last>
+        struct NeverReturnsTag<Last, std::void_t<typename Last::Catch3NeverReturns>>
+        {
+            using Catch3NeverReturns = void;
+        };
+
+        template<typename Last, typename... First>
+        class DoAllAction final: public NeverReturnsTag<Last>
+        {
+        public:
+            DoAllAction(std::tuple<First...> first, Last last)
+                : steps(std::move(first))
+                , final(std::move(last))
+            {}
+
+            template<typename... Values>
+            decltype(auto)
+            operator()(Values &&...values)
+            {
+                // Every step but the last sees the arguments as they are; the
+                // last one may take them.
+                std::apply(
+                    [&values...](auto &...step) {
+                        (static_cast<void>(step(values...)), ...);
+                    },
+                    steps);
+                return final(std::forward<Values>(values)...);
+            }
+
+        private:
+            std::tuple<First...> steps;
+            Last final;
+        };
+
+        template<typename Inner, std::size_t... Indices>
+        class WithArgsAction final: public NeverReturnsTag<Inner>
+        {
+        public:
+            explicit WithArgsAction(Inner action)
+                : inner(std::move(action))
+            {}
+
+            template<typename... Values>
+            decltype(auto)
+            operator()(Values &&...values)
+            {
+                return inner(Argument<Indices>(values...)...);
+            }
+
+        private:
+            Inner inner;
+        };
+
+        /// The DoAll of the actions in `all`: every one but the last is a
+        /// step, the last one answers.
+        template<typename All, std::size_t... Indices>
+        [[nodiscard]] auto
+        MakeDoAll(All &&all, std::index_sequence<Indices...>)
+        {
+            constexpr auto count = std::tuple_size_v<std::decay_t<All>>;
+            using Last = std::tuple_element_t<count - 1, std::decay_t<All>>;
+            return DoAllAction<
+                Last,
+                std::tuple_element_t<Indices, std::decay_t<All>>...>(
+                std::make_tuple(std::get<Indices>(std::move(all))...),
+                std::get<count - 1>(std::move(all)));
+        }
+    } // namespace Detail
+
+    /// Returns `value`, converted to the mock's result. A value that cannot be
+    /// copied is moved out on the first call. For a reference result, use
+    /// ReturnRef.
+    template<typename Value>
+    [[nodiscard]] auto
+    Return(Value &&value)
+    {
+        return Detail::ReturnAction<std::decay_t<Value>>(
+            std::forward<Value>(value));
+    }
+
+    /// Returns a reference to `object`, which has to outlive the mock.
+    template<typename Object>
+    [[nodiscard]] auto
+    ReturnRef(Object &object)
+    {
+        return [target = &object](auto &&...) -> Object & {
+            return *target;
+        };
+    }
+
+    template<typename Object>
+    void
+    ReturnRef(const Object &&) = delete;
+
+    /// Returns the argument `Index` of the call, copied.
+    template<std::size_t Index>
+    [[nodiscard]] auto
+    ReturnArg()
+    {
+        return [](auto &&...values) {
+            return std::decay_t<decltype(Detail::Argument<Index>(values...))>(
+                Detail::Argument<Index>(values...));
+        };
+    }
+
+    /// Returns what `pointer` points to at the time of the call.
+    template<typename Object>
+    [[nodiscard]] auto
+    ReturnPointee(const Object *pointer)
+    {
+        return [pointer](auto &&...) {
+            return *pointer;
+        };
+    }
+
+    /// Returns `new Object(arguments...)`, a new object for every call.
+    template<typename Object, typename... Parameters>
+    [[nodiscard]] auto
+    ReturnNew(Parameters &&...parameters)
+    {
+        return [held = std::make_tuple(std::forward<Parameters>(parameters)...)](
+                   auto &&...) {
+            return std::apply(
+                [](const auto &...values) {
+                    return new Object(values...);
+                },
+                held);
+        };
+    }
+
+    /// Calls `function` with the arguments of the call and returns what it
+    /// returns.
+    template<typename Function>
+    [[nodiscard]] auto
+    Invoke(Function function)
+    {
+        return [function = std::move(function)](auto &&...values) mutable
+               -> decltype(auto) {
+            return std::invoke(function,
+                               std::forward<decltype(values)>(values)...);
+        };
+    }
+
+    /// Calls the member `method` of `object` with the arguments of the call.
+    template<typename Object, typename Method>
+    [[nodiscard]] auto
+    Invoke(Object *object, Method method)
+    {
+        return [object, method](auto &&...values) -> decltype(auto) {
+            return std::invoke(method,
+                               object,
+                               std::forward<decltype(values)>(values)...);
+        };
+    }
+
+    /// Calls `function` with no arguments and returns what it returns.
+    template<typename Function>
+    [[nodiscard]] auto
+    InvokeWithoutArgs(Function function)
+    {
+        return [function = std::move(function)](auto &&...) mutable
+               -> decltype(auto) {
+            return std::invoke(function);
+        };
+    }
+
+    /// Runs `action` with no arguments: InvokeWithoutArgs for any action.
+    template<typename Inner>
+    [[nodiscard]] auto
+    WithoutArgs(Inner action)
+    {
+        return Detail::WithArgsAction<Inner>(std::move(action));
+    }
+
+    /// Throws `exception` from the call.
+    template<typename Exception>
+    [[nodiscard]] auto
+    Throw(Exception exception)
+    {
+        return Detail::ThrowAction<Exception>(std::move(exception));
+    }
+
+    /// Runs every action in order with the arguments of the call, and returns
+    /// what the last one returns.
+    template<typename... Steps>
+    [[nodiscard]] auto
+    DoAll(Steps... steps)
+    {
+        static_assert(sizeof...(Steps) >= 1, "DoAll needs an action.");
+        return Detail::MakeDoAll(
+            std::make_tuple(std::move(steps)...),
+            std::make_index_sequence<sizeof...(Steps) - 1>{});
+    }
+
+    /// Sets what the argument `Index`, a pointer, points to.
+    template<std::size_t Index, typename Value>
+    [[nodiscard]] auto
+    SetArgPointee(Value value)
+    {
+        return [value = std::move(value)](auto &&...values) {
+            *Detail::Argument<Index>(values...) = value;
+        };
+    }
+
+    /// Sets the argument `Index`, a reference.
+    template<std::size_t Index, typename Value>
+    [[nodiscard]] auto
+    SetArgReferee(Value value)
+    {
+        return [value = std::move(value)](auto &&...values) {
+            auto &&target = Detail::Argument<Index>(values...);
+            static_assert(std::is_lvalue_reference_v<decltype(target)>
+                              && !std::is_const_v<std::remove_reference_t<
+                                  decltype(target)>>,
+                          "SetArgReferee needs a parameter that is a "
+                          "non-const reference.");
+            target = value;
+        };
+    }
+
+    /// Stores the argument `Index` in `*target`.
+    template<std::size_t Index, typename Target>
+    [[nodiscard]] auto
+    SaveArg(Target *target)
+    {
+        return [target](auto &&...values) {
+            *target = Detail::Argument<Index>(values...);
+        };
+    }
+
+    /// Stores what the argument `Index`, a pointer, points to in `*target`.
+    template<std::size_t Index, typename Target>
+    [[nodiscard]] auto
+    SaveArgPointee(Target *target)
+    {
+        return [target](auto &&...values) {
+            *target = *Detail::Argument<Index>(values...);
+        };
+    }
+
+    /// Sets `*target` to `value`.
+    template<typename Target, typename Value>
+    [[nodiscard]] auto
+    Assign(Target *target, Value value)
+    {
+        return [target, value = std::move(value)](auto &&...) {
+            *target = value;
+        };
+    }
+
+    /// Runs `action` and drops what it returns, for a step of DoAll or a
+    /// mock of a void function.
+    template<typename Inner>
+    [[nodiscard]] auto
+    IgnoreResult(Inner action)
+    {
+        return [action = std::move(action)](auto &&...values) mutable {
+            static_cast<void>(
+                action(std::forward<decltype(values)>(values)...));
+        };
+    }
+
+    /// Runs `action` with only the argument `Index` of the call.
+    template<std::size_t Index, typename Inner>
+    [[nodiscard]] auto
+    WithArg(Inner action)
+    {
+        return Detail::WithArgsAction<Inner, Index>(std::move(action));
+    }
+
+    /// Runs `action` with the arguments `Indices...` of the call, in that
+    /// order.
+    template<std::size_t... Indices, typename Inner>
+    [[nodiscard]] auto
+    WithArgs(Inner action)
+    {
+        return Detail::WithArgsAction<Inner, Indices...>(std::move(action));
+    }
+} // namespace Progmasoft::Catch3::Actions
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
