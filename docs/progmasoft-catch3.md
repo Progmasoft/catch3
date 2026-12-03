@@ -167,18 +167,18 @@ VirtualClock::Advance(31s);
 CHECK_FALSE(cache.Get("key"));
 ```
 
-* `Advance(step)` and `AdvanceTo(time)` move the clock forward and refuse to
+- `Advance(step)` and `AdvanceTo(time)` move the clock forward and refuse to
   move it back. `SleepFor(step)` is `Advance` under the name code under test
   would use in place of `std::this_thread::sleep_for`.
-* `After(delay, action)` sets a timer and returns its id for `Cancel(id)`.
+- `After(delay, action)` sets a timer and returns its id for `Cancel(id)`.
   Timers run when an advance passes their time, in time order and, at the same
   time, in the order they were set; each sees `now()` at its own time. A timer
   may set others, which run in the same advance when they fall within it. A
   zero delay runs at the next advance, even `Advance(0s)`.
-* `RunUntilIdle(limit)` advances from timer to timer until none is left and
+- `RunUntilIdle(limit)` advances from timer to timer until none is left and
   returns how many ran; more than `limit` (100000 by default) is an error,
   since timers that keep setting each other would never end.
-* `Pending()` counts the timers that wait; `Reset()` sets the clock to zero and
+- `Pending()` counts the timers that wait; `Reset()` sets the clock to zero and
   drops them. A `VirtualClock::Scope` resets when it is made and when it is
   destroyed, so a test neither sees nor leaves time or timers of another.
 
