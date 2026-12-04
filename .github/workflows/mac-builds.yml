@@ -1,14 +1,19 @@
 name: Mac Builds
 
-# macOS runners are few and shared by every Progmasoft repository, so macOS
-# gets one job: the newest macOS on Apple Silicon,
-# with AddressSanitizer and UndefinedBehaviorSanitizer. The other build
-# systems, the C++ standards and ThreadSanitizer run on Linux and Windows.
+# macOS on Apple Silicon, with AddressSanitizer and UndefinedBehaviorSanitizer.
+# The other build systems, the C++ standards and ThreadSanitizer run on Linux
+# and Windows.
+#
+# Never on pull requests or pushes (USER, 2026-12-04): hosted arm64 macOS
+# runners went unacquired for whole days, and every pull request waited about
+# 20 minutes for a job that was then cancelled. It runs every night when devel
+# got commits in the last day, and by hand from the Actions tab
+# (workflow_dispatch). It is not a required check.
 
 on:
-  push:
-    branches: [devel]
-  pull_request:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,9 +23,29 @@ env:
   CTEST_NO_TESTS_ACTION: error
 
 jobs:
+  changed:
+    name: Commits in the last day
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      any: ${{ steps.count.outputs.any }}
+    steps:
+      - id: count
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          count=$(gh api "repos/$REPOSITORY/commits?sha=$BRANCH&since=$since&per_page=1" --jq length)
+          echo "any=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   build:
-    name: macOS 26, C++17, AddressSanitizer and UBSan
-    runs-on: macos-26
+    name: macOS 15, C++17, AddressSanitizer and UBSan
+    needs: changed
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changed.outputs.any == 'true') }}
+    runs-on: macos-15
     timeout-minutes: 60
 
     steps:
