@@ -88,37 +88,55 @@ jobs:
       env:
         BUILD_TYPE: ${{matrix.build_type}}
 
-  thread-sanitizer:
-    name: Ubuntu 26.04, C++17, ThreadSanitizer and UBSan
+  # The whole suite under the sanitizers, on every pull request. Every
+  # report stops the test that caused it (-fno-sanitize-recover=all and
+  # halt_on_error), so a report fails CI instead of scrolling past.
+  # MemorySanitizer is not run: it needs every library, the C++ standard
+  # library included, built with it, or it reports false positives.
+  sanitizers:
+    name: Ubuntu 26.04, C++17, ${{matrix.name}}
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: AddressSanitizer and UBSan
+            sanitize: address,undefined
+          - name: ThreadSanitizer and UBSan
+            sanitize: thread,undefined
 
     steps:
     - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       with:
         persist-credentials: false
 
-    - name: Install Clang, LLVM's coverage tools, CMake and Ninja
+    - name: Install Clang, LLVM's coverage tools, CMake, Ninja and defusedxml
       run: |
         sudo apt-get update
-        sudo apt-get install -y clang llvm cmake ninja-build python3
+        sudo apt-get install -y clang llvm cmake ninja-build python3 python3-defusedxml
 
     - name: Configure with the sanitizers
       env:
-        CXXFLAGS: -fsanitize=thread,undefined
-        LDFLAGS: -fsanitize=thread,undefined
+        CXXFLAGS: -fsanitize=${{matrix.sanitize}} -fno-sanitize-recover=all -fno-omit-frame-pointer
+        LDFLAGS: -fsanitize=${{matrix.sanitize}}
       run: |
-        cmake --preset basic-tests -GNinja \
+        cmake --preset most-tests -GNinja \
               -DCMAKE_BUILD_TYPE=Debug \
               -DCMAKE_CXX_COMPILER=clang++ \
               -DCMAKE_CXX_STANDARD=17 \
+              -DCATCH3_BUILD_EXAMPLES=ON \
               -DCATCH3_BUILD_EXTRA_TESTS=ON
 
     - name: Build
       run: cmake --build build
 
     - name: Test
-      run: ctest --test-dir build -R ThreadSafetyTests
+      run: ctest --test-dir build -j
+      env:
+        ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1:detect_stack_use_after_return=1:check_initialization_order=1:abort_on_error=1
+        TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+        UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
 
   fedora:
     name: Fedora 43, C++${{matrix.std}}, ${{matrix.build_type}}
