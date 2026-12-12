@@ -787,6 +787,8 @@ namespace Progmasoft::Catch3::Runner
         return child;
     }
 
+    // Non-const: it ends the process this object stands for.
+    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {
@@ -1085,6 +1087,8 @@ namespace Progmasoft::Catch3::Runner
         }
         std::vector<char *> environment;
         environment.reserve(environmentStorage.size() + 1);
+        // data() of a non-const string gives the char * that exec needs.
+        // cppcheck-suppress constVariableReference
         for (auto &entry : environmentStorage)
         {
             environment.push_back(entry.data());
@@ -1094,6 +1098,7 @@ namespace Progmasoft::Catch3::Runner
         std::vector<std::string> argumentStorage = options.arguments;
         std::vector<char *> arguments;
         arguments.reserve(argumentStorage.size() + 1);
+        // cppcheck-suppress constVariableReference
         for (auto &argument : argumentStorage)
         {
             arguments.push_back(argument.data());
@@ -1162,6 +1167,8 @@ namespace Progmasoft::Catch3::Runner
         return child;
     }
 
+    // Non-const: it ends the process this object stands for.
+    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {

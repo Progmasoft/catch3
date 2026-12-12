@@ -38,6 +38,8 @@ namespace Progmasoft::Catch3::Runner
         };
 
         JsonValue() = default;
+        // Implicit on purpose: a value converts to JSON where JSON is expected.
+        // cppcheck-suppress-begin noExplicitConstructor
         JsonValue(std::nullptr_t) {}
         JsonValue(bool value);
         JsonValue(double value);
@@ -50,6 +52,7 @@ namespace Progmasoft::Catch3::Runner
         JsonValue(const char *value);
         JsonValue(std::string value);
         JsonValue(std::string_view value);
+        // cppcheck-suppress-end noExplicitConstructor
 
         JsonValue(const JsonValue &other);
         JsonValue(JsonValue &&other) noexcept;

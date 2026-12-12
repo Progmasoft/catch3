@@ -18,7 +18,7 @@ namespace Catch {
         struct Timing {
             IDuration elapsed;
             Result result;
-            int iterations;
+            int iterations = 0;
         };
         template <typename Func, typename... Args>
         using TimingOf = Timing<Detail::CompleteType_t<FunctionReturnType<Func, Args...>>>;

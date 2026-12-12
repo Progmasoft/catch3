@@ -29,6 +29,8 @@ namespace Catch {
         Detail::Mutex m_mutex;
 
         auto add() -> std::pair<std::size_t, std::ostringstream*> {
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard _( m_mutex );
             if( m_unused.empty() ) {
                 m_streams.push_back( Detail::make_unique<std::ostringstream>() );
@@ -45,6 +47,8 @@ namespace Catch {
             assert( originalPtr );
             originalPtr->copyfmt( m_referenceStream );  // Restore initial flags and other state
 
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard _( m_mutex );
             assert( originalPtr == m_streams[index].get() && "Mismatch between release index and stream ptr" );
             m_unused.push_back( index );

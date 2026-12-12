@@ -80,15 +80,20 @@ namespace Progmasoft::Catch3::Runner
     };
 
     /// A value, or the error that prevented it.
+    // Cppcheck does not parse the attribute before the name.
+    // cppcheck-suppress class_X_Y
     template<typename Value>
     class [[nodiscard]] Expected final
     {
     public:
+        // Implicit on purpose: `return value;` and `return error;`.
+        // cppcheck-suppress noExplicitConstructor
         Expected(Value value)
             : state_{std::in_place_index<0>, std::move(value)}
         {
         }
 
+        // cppcheck-suppress noExplicitConstructor
         Expected(Error error)
             : state_{std::in_place_index<1>, std::move(error)}
         {
@@ -147,11 +152,14 @@ namespace Progmasoft::Catch3::Runner
     };
 
     /// Success, or the error that happened instead.
+    // cppcheck-suppress class_X_Y
     class [[nodiscard]] Status final
     {
     public:
         Status() = default;
 
+        // Implicit on purpose: `return error;`.
+        // cppcheck-suppress noExplicitConstructor
         Status(Error error)
             : error_{std::move(error)}
         {
@@ -531,6 +539,8 @@ namespace Progmasoft::Catch3::Runner
         };
 
         JsonValue() = default;
+        // Implicit on purpose: a value converts to JSON where JSON is expected.
+        // cppcheck-suppress-begin noExplicitConstructor
         JsonValue(std::nullptr_t) {}
         JsonValue(bool value);
         JsonValue(double value);
@@ -543,6 +553,7 @@ namespace Progmasoft::Catch3::Runner
         JsonValue(const char *value);
         JsonValue(std::string value);
         JsonValue(std::string_view value);
+        // cppcheck-suppress-end noExplicitConstructor
 
         JsonValue(const JsonValue &other);
         JsonValue(JsonValue &&other) noexcept;
@@ -2745,11 +2756,11 @@ namespace Catch {
                     return out;
                 }
 
-                static double outlier_variance( Estimate<double> mean,
-                                                Estimate<double> stddev,
+                static double outlier_variance( Estimate<double> const& sample_mean,
+                                                Estimate<double> const& sample_stddev,
                                                 int n ) {
-                    double sb = stddev.point;
-                    double mn = mean.point / n;
+                    double sb = sample_stddev.point;
+                    double mn = sample_mean.point / n;
                     double mg_min = mn / 2.;
                     double sg = (std::min)( mg_min / 4., sb / std::sqrt( n ) );
                     double sg2 = sg * sg;
@@ -3049,8 +3060,8 @@ namespace Catch {
                                                unsigned int n_resamples,
                                                double* first,
                                                double* last) {
-                auto mean = &Detail::mean;
-                auto stddev = &standard_deviation;
+                auto mean_of = &Detail::mean;
+                auto stddev_of = &standard_deviation;
 
 #if defined(CATCH_CONFIG_USE_ASYNC)
                 auto Estimate = [=](double(*f)(double const*, double const*)) {
@@ -3063,8 +3074,8 @@ namespace Catch {
                     });
                 };
 
-                auto mean_future = Estimate(mean);
-                auto stddev_future = Estimate(stddev);
+                auto mean_future = Estimate(mean_of);
+                auto stddev_future = Estimate(stddev_of);
 
                 auto mean_estimate = mean_future.get();
                 auto stddev_estimate = stddev_future.get();
@@ -3077,8 +3088,8 @@ namespace Catch {
                     return bootstrap(confidence_level, first, last, resampled, f);
                 };
 
-                auto mean_estimate = Estimate(mean);
-                auto stddev_estimate = Estimate(stddev);
+                auto mean_estimate = Estimate(mean_of);
+                auto stddev_estimate = Estimate(stddev_of);
 #endif // CATCH_USE_ASYNC
 
                 auto n = static_cast<int>(last - first); // seriously, one can't use integral types without hell in C++
@@ -4826,6 +4837,8 @@ namespace Catch {
         Detail::Mutex m_mutex;
 
         auto add() -> std::pair<std::size_t, std::ostringstream*> {
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard _( m_mutex );
             if( m_unused.empty() ) {
                 m_streams.push_back( Detail::make_unique<std::ostringstream>() );
@@ -4842,6 +4855,8 @@ namespace Catch {
             assert( originalPtr );
             originalPtr->copyfmt( m_referenceStream );  // Restore initial flags and other state
 
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard _( m_mutex );
             assert( originalPtr == m_streams[index].get() && "Mismatch between release index and stream ptr" );
             m_unused.push_back( index );
@@ -7974,6 +7989,8 @@ namespace Catch {
     }
 #endif
 
+    // Non-const as in Catch2; running the tests is not a read.
+    // cppcheck-suppress functionConst
     int Session::run() {
         return Progmasoft::Catch3::RunTests( m_arguments );
     }
@@ -11284,6 +11301,8 @@ namespace Progmasoft::Catch3::Runner
                 if (auto run = RunAndCapture(options);
                     run && run->status.Succeeded())
                 {
+                    // candidate is a reference, so the move is not redundant.
+                    // cppcheck-suppress returnStdMoveLocal
                     return std::move(candidate);
                 }
             }
@@ -14056,7 +14075,11 @@ namespace Progmasoft::Catch3::Runner
     const JsonMembers &
     JsonValue::Members() const noexcept
     {
-        return kind_ == Kind::kObject && members_ ? *members_ : EmptyMembers();
+        if (kind_ == Kind::kObject && members_)
+        {
+            return *members_;
+        }
+        return EmptyMembers();
     }
 
     JsonMembers &
@@ -16812,6 +16835,8 @@ namespace Progmasoft::Catch3::Runner
         return child;
     }
 
+    // Non-const: it ends the process this object stands for.
+    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {
@@ -17110,6 +17135,8 @@ namespace Progmasoft::Catch3::Runner
         }
         std::vector<char *> environment;
         environment.reserve(environmentStorage.size() + 1);
+        // data() of a non-const string gives the char * that exec needs.
+        // cppcheck-suppress constVariableReference
         for (auto &entry : environmentStorage)
         {
             environment.push_back(entry.data());
@@ -17119,6 +17146,7 @@ namespace Progmasoft::Catch3::Runner
         std::vector<std::string> argumentStorage = options.arguments;
         std::vector<char *> arguments;
         arguments.reserve(argumentStorage.size() + 1);
+        // cppcheck-suppress constVariableReference
         for (auto &argument : argumentStorage)
         {
             arguments.push_back(argument.data());
@@ -17187,6 +17215,8 @@ namespace Progmasoft::Catch3::Runner
         return child;
     }
 
+    // Non-const: it ends the process this object stands for.
+    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {
@@ -17483,7 +17513,7 @@ namespace Progmasoft::Catch3::Runner
         struct ConfigKey final
         {
             std::string_view name;
-            ValueKind kind;
+            ValueKind kind{};
             /// The option it stands for, when it is not spelled like the key.
             std::string_view option = {}; // NOLINT(readability-redundant-member-init): lets aggregate initialization leave it out under -Wmissing-field-initializers
         };
@@ -18036,8 +18066,8 @@ namespace Progmasoft::Catch3::Runner
                     return std::nullopt;
                 }
                 // A last line without its end still counts.
-                std::string line = std::move(buffer_);
-                buffer_.clear();
+                std::string line;
+                line.swap(buffer_);
                 scanned_ = 0;
                 return line;
             }
@@ -19425,10 +19455,10 @@ namespace Progmasoft::Catch3::Runner
             return loaded.GetError();
         }
         const pugi::xml_node root = document.document_element();
-        std::vector<TestResult> tests;
         if (ImportXml::NameIs(root, "testsuites")
             || ImportXml::NameIs(root, "testsuite"))
         {
+            std::vector<TestResult> tests;
             ImportXml::ReadJUnitSuite(root, tests);
             return tests;
         }

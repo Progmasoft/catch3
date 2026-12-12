@@ -49,6 +49,8 @@ namespace Catch {
         template<typename CharT>
         int run(int argc, CharT const * const argv[]) {
             int returnCode = applyCommandLine(argc, argv);
+            // applyCommandLine returns 0 today; the check keeps Catch2's contract.
+            // cppcheck-suppress knownConditionTrueFalse
             if (returnCode == 0)
                 returnCode = run();
             return returnCode;

@@ -51,7 +51,7 @@ namespace Progmasoft::Catch3::Runner
         struct ConfigKey final
         {
             std::string_view name;
-            ValueKind kind;
+            ValueKind kind{};
             /// The option it stands for, when it is not spelled like the key.
             std::string_view option = {}; // NOLINT(readability-redundant-member-init): lets aggregate initialization leave it out under -Wmissing-field-initializers
         };

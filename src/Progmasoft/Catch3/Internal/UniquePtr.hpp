@@ -30,6 +30,8 @@ namespace Detail {
             m_ptr(ptr)
         {}
 
+        // Implicit, as std::unique_ptr's converting constructor.
+        // cppcheck-suppress noExplicitConstructor
         template <typename U, typename = std::enable_if_t<std::is_base_of<T, U>::value>>
         unique_ptr(unique_ptr<U>&& from):
             m_ptr(from.release())

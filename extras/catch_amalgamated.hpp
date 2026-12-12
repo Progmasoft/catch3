@@ -1944,6 +1944,8 @@ namespace Detail {
             m_ptr(ptr)
         {}
 
+        // Implicit, as std::unique_ptr's converting constructor.
+        // cppcheck-suppress noExplicitConstructor
         template <typename U, typename = std::enable_if_t<std::is_base_of<T, U>::value>>
         unique_ptr(unique_ptr<U>&& from):
             m_ptr(from.release())
@@ -2609,8 +2611,8 @@ namespace Catch {
                 };
                 template <typename Fun>
                 struct model final : public callable {
-                    model(Fun&& fun_) : fun(CATCH_MOVE(fun_)) {}
-                    model(Fun const& fun_) : fun(fun_) {}
+                    explicit model(Fun&& fun_) : fun(CATCH_MOVE(fun_)) {}
+                    explicit model(Fun const& fun_) : fun(fun_) {}
 
                     void call(Chronometer meter) const override {
                         call(meter, is_callable<Fun(Chronometer)>());
@@ -2628,10 +2630,16 @@ namespace Catch {
             public:
                 BenchmarkFunction();
 
+                // Implicit on purpose: a BENCHMARK body is assigned to a
+                // benchmark as a plain lambda.
+                // cppcheck-suppress noExplicitConstructor
                 template <typename Fun,
                     std::enable_if_t<!is_related_v<Fun, BenchmarkFunction>, int> = 0>
                     BenchmarkFunction(Fun&& fun)
                     : f(new model<std::decay_t<Fun>>(CATCH_FORWARD(fun))) {}
+
+                BenchmarkFunction( BenchmarkFunction const& ) = delete;
+                BenchmarkFunction& operator=( BenchmarkFunction const& ) = delete;
 
                 BenchmarkFunction( BenchmarkFunction&& that ) noexcept:
                     f( CATCH_MOVE( that.f ) ) {}
@@ -2747,7 +2755,7 @@ namespace Catch {
         struct Timing {
             IDuration elapsed;
             Result result;
-            int iterations;
+            int iterations = 0;
         };
         template <typename Func, typename... Args>
         using TimingOf = Timing<Detail::CompleteType_t<FunctionReturnType<Func, Args...>>>;
@@ -4445,7 +4453,7 @@ namespace Catch {
         const char* const m_msg = "";
 
     public:
-        GeneratorException(const char* msg):
+        explicit GeneratorException(const char* msg):
             m_msg(msg)
         {}
 
@@ -4774,6 +4782,8 @@ class uniform_integer_distribution {
         return transposeTo(b) - transposeTo(a) + 1;
     }
 
+    // An unsigned integer, so by value.
+    // cppcheck-suppress passedByValue
     static constexpr UnsignedIntegerType computeRejectionThreshold(UnsignedIntegerType ab_distance) {
         // distance == 0 means that we will return all possible values from
         // the type's range, and that we shouldn't reject anything.
@@ -6767,7 +6777,10 @@ namespace Catch {
         static constexpr FP positive_zero{};
 
         // We want to ensure that +/- 0 is always represented as positive zero
+        // -0.0 compares equal to +0.0; the assignment turns it into +0.0.
+        // cppcheck-suppress [duplicateConditionalAssign, redundantAssignment]
         if ( lhs == positive_zero ) { lhs = positive_zero; }
+        // cppcheck-suppress [duplicateConditionalAssign, redundantAssignment]
         if ( rhs == positive_zero ) { rhs = positive_zero; }
 
         // If arguments have different signs, we can handle them by summing
@@ -8210,13 +8223,16 @@ namespace Catch {
 #else // ^^ Use actual mutex, lock and atomics
       // vv Dummy implementations for single-thread performance
 
+        // Stand-ins with std::mutex's interface, so members stay members.
         struct Mutex {
+            // cppcheck-suppress functionStatic
             void lock() {}
+            // cppcheck-suppress functionStatic
             void unlock() {}
         };
 
         struct LockGuard {
-            LockGuard( Mutex ) {}
+            explicit LockGuard( Mutex ) {}
         };
 
         using AtomicCounts = Counts;
@@ -11228,6 +11244,8 @@ namespace Catch {
         template<typename CharT>
         int run(int argc, CharT const * const argv[]) {
             int returnCode = applyCommandLine(argc, argv);
+            // applyCommandLine returns 0 today; the check keeps Catch2's contract.
+            // cppcheck-suppress knownConditionTrueFalse
             if (returnCode == 0)
                 returnCode = run();
             return returnCode;
@@ -11890,7 +11908,7 @@ namespace Catch {
         class ExceptionTranslator final : public IExceptionTranslator {
         public:
 
-            constexpr ExceptionTranslator( std::string(*translateFunction)( T const& ) )
+            explicit constexpr ExceptionTranslator( std::string(*translateFunction)( T const& ) )
             : m_translateFunction( translateFunction )
             {}
 

@@ -18,7 +18,7 @@ namespace Catch {
         const char* const m_msg = "";
 
     public:
-        GeneratorException(const char* msg):
+        explicit GeneratorException(const char* msg):
             m_msg(msg)
         {}
 

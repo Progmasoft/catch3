@@ -41,8 +41,8 @@ namespace Catch {
                 };
                 template <typename Fun>
                 struct model final : public callable {
-                    model(Fun&& fun_) : fun(CATCH_MOVE(fun_)) {}
-                    model(Fun const& fun_) : fun(fun_) {}
+                    explicit model(Fun&& fun_) : fun(CATCH_MOVE(fun_)) {}
+                    explicit model(Fun const& fun_) : fun(fun_) {}
 
                     void call(Chronometer meter) const override {
                         call(meter, is_callable<Fun(Chronometer)>());
@@ -60,10 +60,16 @@ namespace Catch {
             public:
                 BenchmarkFunction();
 
+                // Implicit on purpose: a BENCHMARK body is assigned to a
+                // benchmark as a plain lambda.
+                // cppcheck-suppress noExplicitConstructor
                 template <typename Fun,
                     std::enable_if_t<!is_related_v<Fun, BenchmarkFunction>, int> = 0>
                     BenchmarkFunction(Fun&& fun)
                     : f(new model<std::decay_t<Fun>>(CATCH_FORWARD(fun))) {}
+
+                BenchmarkFunction( BenchmarkFunction const& ) = delete;
+                BenchmarkFunction& operator=( BenchmarkFunction const& ) = delete;
 
                 BenchmarkFunction( BenchmarkFunction&& that ) noexcept:
                     f( CATCH_MOVE( that.f ) ) {}

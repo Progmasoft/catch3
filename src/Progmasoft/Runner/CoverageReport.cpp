@@ -83,6 +83,8 @@ namespace Progmasoft::Catch3::Runner
                 if (auto run = RunAndCapture(options);
                     run && run->status.Succeeded())
                 {
+                    // candidate is a reference, so the move is not redundant.
+                    // cppcheck-suppress returnStdMoveLocal
                     return std::move(candidate);
                 }
             }

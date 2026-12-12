@@ -29,8 +29,8 @@ namespace Progmasoft::Catch3::Runner
                     return std::nullopt;
                 }
                 // A last line without its end still counts.
-                std::string line = std::move(buffer_);
-                buffer_.clear();
+                std::string line;
+                line.swap(buffer_);
                 scanned_ = 0;
                 return line;
             }
