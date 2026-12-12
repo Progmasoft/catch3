@@ -8,11 +8,11 @@
 #pragma once
 
 #include <Progmasoft/Catch3/Matchers/Internal/Impl.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/LifetimeBound.hpp>
 
 #include <string>
 #include <vector>
+#include <utility>
 
 namespace Catch {
 namespace Matchers {
@@ -83,13 +83,13 @@ namespace Matchers {
                                           MatcherBase<ArgT> const& rhs
                                               CATCH_ATTR_LIFETIMEBOUND ) {
                 lhs.m_matchers.push_back(&rhs);
-                return CATCH_MOVE(lhs);
+                return std::move( lhs );
             }
             friend MatchAllOf
             operator&&( MatcherBase<ArgT> const& lhs CATCH_ATTR_LIFETIMEBOUND,
                         MatchAllOf&& rhs ) {
                 rhs.m_matchers.insert(rhs.m_matchers.begin(), &lhs);
-                return CATCH_MOVE(rhs);
+                return std::move( rhs );
             }
         };
 
@@ -139,13 +139,13 @@ namespace Matchers {
                                           MatcherBase<ArgT> const& rhs
                                               CATCH_ATTR_LIFETIMEBOUND ) {
                 lhs.m_matchers.push_back(&rhs);
-                return CATCH_MOVE(lhs);
+                return std::move( lhs );
             }
             friend MatchAnyOf
             operator||( MatcherBase<ArgT> const& lhs CATCH_ATTR_LIFETIMEBOUND,
                         MatchAnyOf&& rhs ) {
                 rhs.m_matchers.insert(rhs.m_matchers.begin(), &lhs);
-                return CATCH_MOVE(rhs);
+                return std::move( rhs );
             }
         };
 

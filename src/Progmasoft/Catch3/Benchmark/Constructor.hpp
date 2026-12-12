@@ -9,10 +9,10 @@
 
 #pragma once
 
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <new>
 #include <type_traits>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -30,7 +30,7 @@ namespace Catch {
                 ObjectStorage(ObjectStorage&& other) noexcept(
                     std::is_nothrow_move_constructible<T>::value )
                 {
-                    new(data) T(CATCH_MOVE(other.stored_object()));
+                    new(data) T(std::move( other.stored_object() ));
                 }
 
                 ~ObjectStorage() { destruct_on_exit<T>(); }
@@ -38,7 +38,7 @@ namespace Catch {
                 template <typename... Args>
                 void construct(Args&&... args)
                 {
-                    new (data) T(CATCH_FORWARD(args)...);
+                    new (data) T(std::forward<decltype(args)>( args )...);
                 }
 
                 template <bool AllowManualDestruction = !Destruct>

@@ -13,9 +13,9 @@
 #   include <atomic> // atomic_thread_fence
 #endif
 
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <type_traits>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -66,12 +66,12 @@ namespace Catch {
 
         template <typename Fn, typename... Args>
         inline auto invoke_deoptimized(Fn&& fn, Args&&... args) -> std::enable_if_t<!std::is_same<void, decltype(fn(args...))>::value> {
-            deoptimize_value(CATCH_FORWARD(fn) (CATCH_FORWARD(args)...));
+            deoptimize_value(std::forward<decltype(fn)>( fn ) (std::forward<decltype(args)>( args )...));
         }
 
         template <typename Fn, typename... Args>
         inline auto invoke_deoptimized(Fn&& fn, Args&&... args) -> std::enable_if_t<std::is_same<void, decltype(fn(args...))>::value> {
-            CATCH_FORWARD((fn)) (CATCH_FORWARD(args)...);
+            fn( std::forward<Args>( args )... );
             // In the non-void case, we pass the result through `deoptimize_value`
             // to force the compiler to keep it. We have no return value here,
             // but add an optimizer barrier (ideally a memory clobber) to force

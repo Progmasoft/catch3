@@ -12,10 +12,10 @@
 #include <Progmasoft/Catch3/Interfaces/IRegistryHub.hpp>
 #include <Progmasoft/Catch3/TestCaseInfo.hpp>
 #include <Progmasoft/Catch3/TestSpec.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/TestCaseInfoHasher.hpp>
 
 #include <algorithm>
+#include <utility>
 
 namespace Catch {
 
@@ -153,8 +153,8 @@ namespace Catch {
 
     void TestRegistry::registerTest(std::unique_ptr<TestCaseInfo> testInfo, std::unique_ptr<ITestInvoker> testInvoker) {
         m_handles.emplace_back(testInfo.get(), testInvoker.get());
-        m_test_infos.push_back(CATCH_MOVE(testInfo));
-        m_invokers.push_back(CATCH_MOVE(testInvoker));
+        m_test_infos.push_back(std::move( testInfo ));
+        m_invokers.push_back(std::move( testInvoker ));
     }
 
     void TestRegistry::enableFilenameTags() {

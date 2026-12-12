@@ -12,7 +12,6 @@
 #include <Progmasoft/Catch3/UserConfig.hpp>
 #include <Progmasoft/Catch3/Internal/CompilerCapabilities.hpp>
 #include <Progmasoft/Catch3/Internal/Context.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/TestFailureException.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
 #include <Progmasoft/Catch3/Interfaces/IResultCapture.hpp>
@@ -33,6 +32,7 @@
 #include <string>
 #include <cmath>
 #include <type_traits>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -54,7 +54,7 @@ namespace Catch {
                 return { new_iters,
                          test.elapsed / test.iterations * new_iters *
                              cfg.benchmarkSamples(),
-                         CATCH_MOVE( fun ),
+                         std::move( fun ),
                          std::chrono::duration_cast<FDuration>(
                              cfg.benchmarkWarmupTime() ),
                          Detail::warmup_iterations };
@@ -108,7 +108,7 @@ namespace Catch {
             prepareDispatch( const IConfig& cfg,
                              Environment env,
                              BenchmarkFunction&& fun ) {
-                return prepare_default( cfg, env, CATCH_MOVE( fun ) );
+                return prepare_default( cfg, env, std::move( fun ) );
             }
             template <typename Clock>
             std::enable_if_t<!std::is_same<Clock, default_clock>::value,
@@ -116,17 +116,17 @@ namespace Catch {
             prepareDispatch( const IConfig& cfg,
                              Environment env,
                              BenchmarkFunction&& fun ) {
-                return prepare<Clock>( cfg, env, CATCH_MOVE( fun ) );
+                return prepare<Clock>( cfg, env, std::move( fun ) );
             }
         } // namespace Detail
 
         struct Benchmark {
             Benchmark(std::string&& benchmarkName)
-                : name(CATCH_MOVE(benchmarkName)) {}
+                : name(std::move( benchmarkName )) {}
 
             template <class FUN>
             Benchmark(std::string&& benchmarkName , FUN &&func)
-                : fun(CATCH_MOVE(func)), name(CATCH_MOVE(benchmarkName)) {}
+                : fun(std::forward<FUN>( func )), name(std::move( benchmarkName )) {}
 
             template <typename Clock = default_clock>
             void run() {
@@ -139,11 +139,11 @@ namespace Catch {
                 getResultCapture().benchmarkPreparing(name);
                 CATCH_TRY{
                     auto plan = user_code([&] {
-                        return Detail::prepareDispatch<Clock>( *cfg, env, CATCH_MOVE(fun) );
+                        return Detail::prepareDispatch<Clock>( *cfg, env, std::move( fun ) );
                     });
 
                     BenchmarkInfo info {
-                        CATCH_MOVE(name),
+                        std::move( name ),
                         plan.estimated_duration.count(),
                         plan.iterations_per_sample,
                         cfg->benchmarkSamples(),
@@ -159,7 +159,7 @@ namespace Catch {
                     });
 
                     auto analysis = Detail::analyse(*cfg, samples.data(), samples.data() + samples.size());
-                    BenchmarkStats<> stats{ CATCH_MOVE(info), CATCH_MOVE(analysis.samples), analysis.mean, analysis.standard_deviation, analysis.outliers, analysis.outlier_variance };
+                    BenchmarkStats<> stats{ std::move( info ), std::move( analysis.samples ), analysis.mean, analysis.standard_deviation, analysis.outliers, analysis.outlier_variance };
                     getResultCapture().benchmarkEnded(stats);
                 } CATCH_CATCH_ALL {
                     getResultCapture().benchmarkFailed(translateActiveException());

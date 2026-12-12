@@ -7,12 +7,12 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/SourceLineInfo.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 #include <Progmasoft/Catch3/Totals.hpp>
 
 #include <string>
+#include <utility>
 
 namespace Catch {
 
@@ -22,7 +22,7 @@ namespace Catch {
         // still use the `-c` flag comfortably.
         SectionInfo( SourceLineInfo const& _lineInfo, std::string _name,
                     const char* const = nullptr ):
-            name(CATCH_MOVE(_name)),
+            name(std::move( _name )),
             lineInfo(_lineInfo)
             {}
 

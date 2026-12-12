@@ -9,7 +9,7 @@
 
 #include <Progmasoft/Catch3/Matchers/Templated.hpp>
 #include <Progmasoft/Catch3/Internal/ContainerNonMembers.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Matchers {
@@ -54,7 +54,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr explicit SizeMatchesMatcher(Matcher m):
-                m_matcher(CATCH_MOVE(m))
+                m_matcher(std::move( m ))
             {}
 
             template <typename RangeLike>
@@ -82,7 +82,7 @@ namespace Catch {
         template <typename Matcher>
         constexpr std::enable_if_t<Detail::is_matcher_v<Matcher>,
         SizeMatchesMatcher<Matcher>> SizeIs(Matcher&& m) {
-            return SizeMatchesMatcher<Matcher>{CATCH_FORWARD(m)};
+            return SizeMatchesMatcher<Matcher>{std::forward<decltype(m)>( m )};
         }
 
     } // end namespace Matchers

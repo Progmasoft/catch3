@@ -11,7 +11,7 @@
 
 #include <Progmasoft/Catch3/Benchmark/Detail/CompleteInvoke.hpp>
 #include <Progmasoft/Catch3/Benchmark/Detail/Timing.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -19,10 +19,10 @@ namespace Catch {
             template <typename Clock, typename Fun, typename... Args>
             TimingOf<Fun, Args...> measure(Fun&& fun, Args&&... args) {
                 auto start = Clock::now();
-                auto&& r = Detail::complete_invoke(CATCH_FORWARD(fun), CATCH_FORWARD(args)...);
+                auto&& r = Detail::complete_invoke(std::forward<decltype(fun)>( fun ), std::forward<decltype(args)>( args )...);
                 auto end = Clock::now();
                 auto delta = end - start;
-                return { delta, CATCH_FORWARD(r), 1 };
+                return { delta, std::forward<decltype(r)>( r ), 1 };
             }
         } // namespace Detail
     } // namespace Benchmark

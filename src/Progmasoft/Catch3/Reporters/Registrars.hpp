@@ -12,7 +12,6 @@
 #include <Progmasoft/Catch3/Internal/StartupExceptionRegistry.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
 #include <memory>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/VoidType.hpp>
 
 #include <type_traits>

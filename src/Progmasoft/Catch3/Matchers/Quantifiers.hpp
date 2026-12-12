@@ -8,7 +8,7 @@
 #pragma once
 
 #include <Progmasoft/Catch3/Matchers/Templated.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Matchers {
@@ -18,7 +18,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr AllMatchMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             std::string describe() const override {
@@ -42,7 +42,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr NoneMatchMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             std::string describe() const override {
@@ -66,7 +66,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr AnyMatchMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             std::string describe() const override {
@@ -135,19 +135,19 @@ namespace Catch {
         //! Creates a matcher that checks whether all elements in a range match a matcher
         template <typename Matcher>
         constexpr AllMatchMatcher<Matcher> AllMatch(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         //! Creates a matcher that checks whether no element in a range matches a matcher.
         template <typename Matcher>
         constexpr NoneMatchMatcher<Matcher> NoneMatch(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         //! Creates a matcher that checks whether any element in a range matches a matcher.
         template <typename Matcher>
         constexpr AnyMatchMatcher<Matcher> AnyMatch(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         //! Creates a matcher that checks whether all elements in a range are true

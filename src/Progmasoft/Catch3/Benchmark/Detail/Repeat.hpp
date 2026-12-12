@@ -10,7 +10,7 @@
 #pragma once
 
 #include <type_traits>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -26,7 +26,7 @@ namespace Catch {
             };
             template <typename Fun>
             repeater<std::decay_t<Fun>> repeat(Fun&& fun) {
-                return { CATCH_FORWARD(fun) };
+                return { std::forward<decltype(fun)>( fun ) };
             }
         } // namespace Detail
     } // namespace Benchmark

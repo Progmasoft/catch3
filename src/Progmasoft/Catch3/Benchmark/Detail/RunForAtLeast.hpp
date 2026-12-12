@@ -15,9 +15,9 @@
 #include <Progmasoft/Catch3/Benchmark/Detail/CompleteInvoke.hpp>
 #include <Progmasoft/Catch3/Benchmark/Detail/Timing.hpp>
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <type_traits>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -31,7 +31,7 @@ namespace Catch {
                 Detail::ChronometerModel<Clock> meter;
                 auto&& result = Detail::complete_invoke(fun, Chronometer(meter, iters));
 
-                return { meter.elapsed(), CATCH_MOVE(result), iters };
+                return { meter.elapsed(), std::move( result ), iters };
             }
 
             template <typename Clock, typename Fun>
@@ -51,7 +51,7 @@ namespace Catch {
                     auto&& Timing = measure_one<Clock>(fun, iters, is_callable<Fun(Chronometer)>());
 
                     if (Timing.elapsed >= how_long) {
-                        return { Timing.elapsed, CATCH_MOVE(Timing.result), iters };
+                        return { Timing.elapsed, std::move( Timing.result ), iters };
                     }
                     iters *= 2;
                 }

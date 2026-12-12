@@ -8,10 +8,10 @@
 #include <Progmasoft/Catch3/Matchers/String.hpp>
 #include <Progmasoft/Catch3/Internal/StringManip.hpp>
 #include <Progmasoft/Catch3/ToString.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/CaseInsensitiveComparisons.hpp>
 
 #include <regex>
+#include <utility>
 
 namespace Catch {
 
@@ -28,7 +28,7 @@ namespace Matchers {
     StringMatcherBase::StringMatcherBase( std::string target,
                                           StringRef operation,
                                           CaseSensitive caseSensitivity ):
-        m_target( CATCH_MOVE( target ) ),
+        m_target( std::move( target ) ),
         m_operation( operation ),
         m_caseSensitivity( caseSensitivity ) {}
 
@@ -47,7 +47,7 @@ namespace Matchers {
 
 
     StringEqualsMatcher::StringEqualsMatcher( std::string comparator, CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "equals"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "equals"_sr, caseSensitivity ) {}
 
     bool StringEqualsMatcher::match( std::string const& source ) const {
         if (m_caseSensitivity == CaseSensitive::Yes) {
@@ -61,7 +61,7 @@ namespace Matchers {
 
     StringContainsMatcher::StringContainsMatcher(
         std::string comparator, CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "contains"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "contains"_sr, caseSensitivity ) {}
 
     bool StringContainsMatcher::match( std::string const& source ) const {
         if ( m_caseSensitivity == CaseSensitive::Yes ) {
@@ -84,7 +84,7 @@ namespace Matchers {
 
     StartsWithMatcher::StartsWithMatcher( std::string comparator,
                                           CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "starts with"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "starts with"_sr, caseSensitivity ) {}
 
     bool StartsWithMatcher::match( std::string const& source ) const {
         if ( m_caseSensitivity == CaseSensitive::Yes ) {
@@ -99,7 +99,7 @@ namespace Matchers {
 
     EndsWithMatcher::EndsWithMatcher( std::string comparator,
                                       CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "ends with"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "ends with"_sr, caseSensitivity ) {}
 
     bool EndsWithMatcher::match( std::string const& source ) const {
         if ( m_caseSensitivity == CaseSensitive::Yes ) {
@@ -113,7 +113,7 @@ namespace Matchers {
 
 
 
-    RegexMatcher::RegexMatcher(std::string regex, CaseSensitive caseSensitivity): m_regex(CATCH_MOVE(regex)), m_caseSensitivity(caseSensitivity) {}
+    RegexMatcher::RegexMatcher(std::string regex, CaseSensitive caseSensitivity): m_regex(std::move( regex )), m_caseSensitivity(caseSensitivity) {}
 
     bool RegexMatcher::match(std::string const& matchee) const {
         auto flags = std::regex::ECMAScript; // ECMAScript is the default syntax option anyway
@@ -130,20 +130,20 @@ namespace Matchers {
 
 
     StringEqualsMatcher Equals( std::string str, CaseSensitive caseSensitivity ) {
-        return StringEqualsMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return StringEqualsMatcher( std::move( str ), caseSensitivity );
     }
     StringContainsMatcher ContainsSubstring( std::string str, CaseSensitive caseSensitivity ) {
-        return StringContainsMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return StringContainsMatcher( std::move( str ), caseSensitivity );
     }
     EndsWithMatcher EndsWith( std::string str, CaseSensitive caseSensitivity ) {
-        return EndsWithMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return EndsWithMatcher( std::move( str ), caseSensitivity );
     }
     StartsWithMatcher StartsWith( std::string str, CaseSensitive caseSensitivity ) {
-        return StartsWithMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return StartsWithMatcher( std::move( str ), caseSensitivity );
     }
 
     RegexMatcher Matches(std::string regex, CaseSensitive caseSensitivity) {
-        return RegexMatcher( CATCH_MOVE( regex ), caseSensitivity );
+        return RegexMatcher( std::move( regex ), caseSensitivity );
     }
 
 } // namespace Matchers

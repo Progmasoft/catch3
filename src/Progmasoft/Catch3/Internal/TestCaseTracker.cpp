@@ -8,12 +8,12 @@
 #include <Progmasoft/Catch3/Internal/TestCaseTracker.hpp>
 
 #include <Progmasoft/Catch3/Internal/Enforce.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/PathFilter.hpp>
 #include <Progmasoft/Catch3/Internal/StringManip.hpp>
 
 #include <algorithm>
 #include <cassert>
+#include <utility>
 
 #if defined(__clang__)
 #    pragma clang diagnostic push
@@ -24,12 +24,12 @@ namespace Catch {
 namespace TestCaseTracking {
 
     NameAndLocation::NameAndLocation( std::string&& _name, SourceLineInfo const& _location )
-    :   name( CATCH_MOVE(_name) ),
+    :   name( std::move( _name ) ),
         location( _location )
     {}
 
     ITracker::ITracker( NameAndLocation&& nameAndLoc, ITracker* parent ):
-        m_nameAndLocation( CATCH_MOVE( nameAndLoc ) ), m_parent( parent ) {
+        m_nameAndLocation( std::move( nameAndLoc ) ), m_parent( parent ) {
         if ( m_parent ) {
             m_allTrackerDepth = m_parent->m_allTrackerDepth + 1;
             // We leave section trackers to bump themselves up, as
@@ -47,7 +47,7 @@ namespace TestCaseTracking {
     }
 
     void ITracker::addChild( ITrackerPtr&& child ) {
-        m_children.push_back( CATCH_MOVE(child) );
+        m_children.push_back( std::move( child ) );
     }
 
     ITracker* ITracker::findChild( NameAndLocationRef const& nameAndLocation ) {
@@ -107,7 +107,7 @@ namespace TestCaseTracking {
 
 
     TrackerBase::TrackerBase( NameAndLocation&& nameAndLocation, TrackerContext& ctx, ITracker* parent ):
-        ITracker(CATCH_MOVE(nameAndLocation), parent),
+        ITracker(std::move( nameAndLocation ), parent),
         m_ctx( ctx )
     {}
 
@@ -190,7 +190,7 @@ namespace TestCaseTracking {
     }
 
     SectionTracker::SectionTracker( NameAndLocation&& nameAndLocation, TrackerContext& ctx, ITracker* parent )
-    :   TrackerBase( CATCH_MOVE(nameAndLocation), ctx, parent ),
+    :   TrackerBase( std::move( nameAndLocation ), ctx, parent ),
         m_trimmed_name(trim(StringRef(ITracker::nameAndLocation().name)))
     {
         if( m_parent ) {
@@ -239,7 +239,7 @@ namespace TestCaseTracking {
                 ctx,
                 &currentTracker );
             tracker = newTracker.get();
-            currentTracker.addChild( CATCH_MOVE( newTracker ) );
+            currentTracker.addChild( std::move( newTracker ) );
         }
 
         if ( !ctx.completedCycle() ) {

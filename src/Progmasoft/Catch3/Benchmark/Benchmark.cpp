@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -37,7 +38,7 @@ namespace Catch {
                 return { new_iters,
                          test.elapsed / test.iterations * new_iters *
                              cfg.benchmarkSamples(),
-                         CATCH_MOVE( fun ),
+                         std::move( fun ),
                          std::chrono::duration_cast<FDuration>(
                              cfg.benchmarkWarmupTime() ),
                          Detail::warmup_iterations };

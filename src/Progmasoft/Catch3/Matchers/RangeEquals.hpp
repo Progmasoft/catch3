@@ -11,6 +11,7 @@
 #include <Progmasoft/Catch3/Matchers/Templated.hpp>
 
 #include <functional>
+#include <utility>
 
 namespace Catch {
     namespace Matchers {
@@ -29,8 +30,8 @@ namespace Catch {
             constexpr
             RangeEqualsMatcher( TargetRangeLike2&& range,
                                 Equality2&& predicate ):
-                m_desired( CATCH_FORWARD( range ) ),
-                m_predicate( CATCH_FORWARD( predicate ) ) {}
+                m_desired( std::forward<decltype(range)>( range ) ),
+                m_predicate( std::forward<decltype(predicate)>( predicate ) ) {}
 
             template <typename RangeLike>
             constexpr
@@ -69,8 +70,8 @@ namespace Catch {
             constexpr
             UnorderedRangeEqualsMatcher( TargetRangeLike2&& range,
                                          Equality2&& predicate ):
-                m_desired( CATCH_FORWARD( range ) ),
-                m_predicate( CATCH_FORWARD( predicate ) ) {}
+                m_desired( std::forward<decltype(range)>( range ) ),
+                m_predicate( std::forward<decltype(predicate)>( predicate ) ) {}
 
             template <typename RangeLike>
             constexpr
@@ -103,7 +104,7 @@ namespace Catch {
         RangeEqualsMatcher<RangeLike, Equality>
         RangeEquals( RangeLike&& range,
                      Equality&& predicate = std::equal_to<>{} ) {
-            return { CATCH_FORWARD( range ), CATCH_FORWARD( predicate ) };
+            return { std::forward<decltype(range)>( range ), std::forward<decltype(predicate)>( predicate ) };
         }
 
         /**
@@ -119,7 +120,7 @@ namespace Catch {
         RangeEqualsMatcher<std::initializer_list<T>, Equality>
         RangeEquals( std::initializer_list<T> range,
                      Equality&& predicate = std::equal_to<>{} ) {
-            return { range, CATCH_FORWARD( predicate ) };
+            return { range, std::forward<decltype(predicate)>( predicate ) };
         }
 
         /**
@@ -135,7 +136,7 @@ namespace Catch {
         UnorderedRangeEqualsMatcher<RangeLike, Equality>
         UnorderedRangeEquals( RangeLike&& range,
                               Equality&& predicate = std::equal_to<>{} ) {
-            return { CATCH_FORWARD( range ), CATCH_FORWARD( predicate ) };
+            return { std::forward<decltype(range)>( range ), std::forward<decltype(predicate)>( predicate ) };
         }
 
         /**
@@ -151,7 +152,7 @@ namespace Catch {
         UnorderedRangeEqualsMatcher<std::initializer_list<T>, Equality>
         UnorderedRangeEquals( std::initializer_list<T> range,
                               Equality&& predicate = std::equal_to<>{} ) {
-            return { range, CATCH_FORWARD( predicate ) };
+            return { range, std::forward<decltype(predicate)>( predicate ) };
         }
     } // namespace Matchers
 } // namespace Catch

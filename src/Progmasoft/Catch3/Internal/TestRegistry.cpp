@@ -11,10 +11,10 @@
 #include <Progmasoft/Catch3/TestCaseInfo.hpp>
 #include <Progmasoft/Catch3/Interfaces/IRegistryHub.hpp>
 #include <Progmasoft/Catch3/Internal/StringManip.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <algorithm>
 #include <iterator>
+#include <utility>
 
 namespace Catch {
     void ITestInvoker::prepareTestCase() {}
@@ -76,7 +76,7 @@ namespace Catch {
             CATCH_TRY {
                 auto info = makeTestCaseInfo(
                     extractClassName( classOrMethod ), nameAndTags, lineInfo );
-                getMutableRegistryHub().registerTest( CATCH_MOVE( info ),
+                getMutableRegistryHub().registerTest( std::move( info ),
                                                       makeInvoker() );
             } CATCH_CATCH_ALL {
                 // Do not throw when constructing global objects, instead register the exception to be processed later
@@ -104,7 +104,7 @@ namespace Catch {
     }
 
     AutoReg::AutoReg( std::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
-        registerTestOrRecord( [&invoker] { return CATCH_MOVE( invoker ); },
+        registerTestOrRecord( [&invoker] { return std::move( invoker ); },
                               lineInfo,
                               classOrMethod,
                               nameAndTags );

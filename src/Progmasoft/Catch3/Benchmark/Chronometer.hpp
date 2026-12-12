@@ -12,7 +12,7 @@
 #include <Progmasoft/Catch3/Benchmark/Clock.hpp>
 #include <Progmasoft/Catch3/Benchmark/Optimizer.hpp>
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -44,7 +44,7 @@ namespace Catch {
         struct Chronometer {
         public:
             template <typename Fun>
-            void measure(Fun&& fun) { measure(CATCH_FORWARD(fun), is_callable<Fun(int)>()); }
+            void measure(Fun&& fun) { measure(std::forward<decltype(fun)>( fun ), is_callable<Fun(int)>()); }
 
             int runs() const { return repeats; }
 

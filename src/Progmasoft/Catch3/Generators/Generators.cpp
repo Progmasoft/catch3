@@ -8,6 +8,7 @@
 
 #include <Progmasoft/Catch3/Generators/Generators.hpp>
 #include <Progmasoft/Catch3/Interfaces/IResultCapture.hpp>
+#include <utility>
 
 namespace Catch {
 
@@ -25,7 +26,7 @@ namespace Generators {
                                  SourceLineInfo lineInfo,
                                  GeneratorBasePtr&& generator ) {
         return getResultCapture().createGeneratorTracker(
-            generatorName, lineInfo, CATCH_MOVE( generator ) );
+            generatorName, lineInfo, std::move( generator ) );
     }
 
 } // namespace Generators

@@ -10,12 +10,13 @@
 
 #include <Progmasoft/Catch3/Interfaces/IRegistryHub.hpp>
 #include <Progmasoft/Catch3/Internal/CompilerCapabilities.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Detail {
 
         void registerListenerImpl( std::unique_ptr<EventListenerFactory> listenerFactory ) {
-            getMutableRegistryHub().registerListener( CATCH_MOVE(listenerFactory) );
+            getMutableRegistryHub().registerListener( std::move( listenerFactory ) );
         }
 
 

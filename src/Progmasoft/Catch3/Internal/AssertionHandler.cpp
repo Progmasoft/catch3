@@ -14,6 +14,7 @@
 #include <Progmasoft/Catch3/Internal/RunContext.hpp>
 #include <Progmasoft/Catch3/Internal/TestFailureException.hpp>
 #include <Progmasoft/Catch3/Matchers/String.hpp>
+#include <utility>
 
 namespace Catch {
 
@@ -36,7 +37,7 @@ namespace Catch {
         m_resultCapture.handleExpr( m_assertionInfo, expr, m_reaction );
     }
     void AssertionHandler::handleMessage(ResultWas::OfType resultType, std::string&& message) {
-        m_resultCapture.handleMessage( m_assertionInfo, resultType, CATCH_MOVE(message), m_reaction );
+        m_resultCapture.handleMessage( m_assertionInfo, resultType, std::move( message ), m_reaction );
     }
 
     auto AssertionHandler::allowThrows() const -> bool {

@@ -12,9 +12,9 @@
 #include <Progmasoft/Catch3/Benchmark/Chronometer.hpp>
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
 #include <memory>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <type_traits>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -41,7 +41,7 @@ namespace Catch {
                 };
                 template <typename Fun>
                 struct model final : public callable {
-                    explicit model(Fun&& fun_) : fun(CATCH_MOVE(fun_)) {}
+                    explicit model(Fun&& fun_) : fun(std::move( fun_ )) {}
                     explicit model(Fun const& fun_) : fun(fun_) {}
 
                     void call(Chronometer meter) const override {
@@ -65,17 +65,17 @@ namespace Catch {
                 template <typename Fun,
                     std::enable_if_t<!is_related_v<Fun, BenchmarkFunction>, int> = 0>
                     BenchmarkFunction(Fun&& fun)
-                    : f(new model<std::decay_t<Fun>>(CATCH_FORWARD(fun))) {}
+                    : f(new model<std::decay_t<Fun>>(std::forward<decltype(fun)>( fun ))) {}
 
                 BenchmarkFunction( BenchmarkFunction const& ) = delete;
                 BenchmarkFunction& operator=( BenchmarkFunction const& ) = delete;
 
                 BenchmarkFunction( BenchmarkFunction&& that ) noexcept:
-                    f( CATCH_MOVE( that.f ) ) {}
+                    f( std::move( that.f ) ) {}
 
                 BenchmarkFunction&
                 operator=( BenchmarkFunction&& that ) noexcept {
-                    f = CATCH_MOVE( that.f );
+                    f = std::move( that.f );
                     return *this;
                 }
 

@@ -30,6 +30,7 @@
 
 #include <cassert>
 #include <algorithm>
+#include <utility>
 
 namespace Catch {
 
@@ -47,8 +48,8 @@ namespace Catch {
                     TrackerContext& ctx,
                     ITracker* parent,
                     GeneratorBasePtr&& generator ):
-                    TrackerBase( CATCH_MOVE( nameAndLocation ), ctx, parent ),
-                    m_generator( CATCH_MOVE( generator ) ) {
+                    TrackerBase( std::move( nameAndLocation ), ctx, parent ),
+                    m_generator( std::move( generator ) ) {
                     assert( m_generator &&
                             "Cannot create tracker without generator" );
 
@@ -254,17 +255,17 @@ namespace Catch {
             void addUnscopedMessage( MessageInfo&& info ) {
                 repairUnscopedMessageInvariant();
                 unscoped_ids.push_back( info.sequence );
-                messages.push_back( CATCH_MOVE( info ) );
+                messages.push_back( std::move( info ) );
             }
 
             void addUnscopedMessage(MessageBuilder&& builder) {
-                MessageInfo info( CATCH_MOVE( builder.m_info ) );
+                MessageInfo info( std::move( builder.m_info ) );
                 info.message = builder.m_stream.str();
-                addUnscopedMessage( CATCH_MOVE( info ) );
+                addUnscopedMessage( std::move( info ) );
             }
 
             void addScopedMessage(MessageInfo&& info) {
-                messages.push_back( CATCH_MOVE( info ) );
+                messages.push_back( std::move( info ) );
             }
 
             std::vector<MessageInfo> const& getMessages() const {
@@ -313,7 +314,7 @@ namespace Catch {
 
 
         void pushScopedMessage( MessageInfo&& message ) {
-            Detail::g_messageHolder().addScopedMessage(  CATCH_MOVE( message ) );
+            Detail::g_messageHolder().addScopedMessage(  std::move( message ) );
         }
 
         void popScopedMessage( unsigned int messageId ) {
@@ -321,11 +322,11 @@ namespace Catch {
         }
 
         void emplaceUnscopedMessage( MessageBuilder&& builder ) {
-            Detail::g_messageHolder().addUnscopedMessage( CATCH_MOVE( builder ) );
+            Detail::g_messageHolder().addUnscopedMessage( std::move( builder ) );
         }
 
         void addUnscopedMessage( MessageInfo&& message ) {
-            Detail::g_messageHolder().addUnscopedMessage( CATCH_MOVE( message ) );
+            Detail::g_messageHolder().addUnscopedMessage( std::move( message ) );
         }
 
         bool lastAssertionPassed() { return Detail::g_lastAssertionPassed; }
@@ -335,7 +336,7 @@ namespace Catch {
     RunContext::RunContext(IConfig const* _config, IEventListenerPtr&& reporter)
     :   m_runInfo(_config->name()),
         m_config(_config),
-        m_reporter(CATCH_MOVE(reporter)),
+        m_reporter(std::move( reporter )),
         m_outputRedirect( makeOutputRedirect( m_reporter->getPreferences().shouldRedirectStdOut ) ),
         m_abortAfterXFailedAssertions( m_config->abortAfter() ),
         m_reportAssertionStarting( m_reporter->getPreferences().shouldReportAllAssertionStarts ),
@@ -431,7 +432,7 @@ namespace Catch {
 
             updateTotalsFromAtomics();
             const auto singleRunTotals = m_totals.delta(beforeRunTotals);
-            auto statsForOneRun = TestCaseStats(testInfo, singleRunTotals, CATCH_MOVE(oneRunCout), CATCH_MOVE(oneRunCerr), aborting());
+            auto statsForOneRun = TestCaseStats(testInfo, singleRunTotals, std::move( oneRunCout ), std::move( oneRunCerr ), aborting());
             m_reporter->testCasePartialEnded(statsForOneRun, testRuns);
 
             ++testRuns;
@@ -447,8 +448,8 @@ namespace Catch {
         testCase.tearDownTestCase();
         m_reporter->testCaseEnded(TestCaseStats(testInfo,
                                   deltaTotals,
-                                  CATCH_MOVE(redirectedCout),
-                                  CATCH_MOVE(redirectedCerr),
+                                  std::move( redirectedCout ),
+                                  std::move( redirectedCerr ),
                                   aborting()));
 
         m_activeTestCase = nullptr;
@@ -497,7 +498,7 @@ namespace Catch {
 
         // Reset working state. assertion info will be reset after
         // populateReaction is run if it is needed
-        m_lastResult = CATCH_MOVE( result );
+        m_lastResult.emplace( std::move( result ) );
     }
 
     void RunContext::notifyAssertionStarted( AssertionInfo const& info ) {
@@ -559,10 +560,10 @@ namespace Catch {
 
         auto newTracker =
             std::make_unique<Generators::GeneratorTracker>(
-                CATCH_MOVE( nameAndLoc ),
+                std::move( nameAndLoc ),
                 m_trackerContext,
                 &currentTracker,
-                CATCH_MOVE( generator ) );
+                std::move( generator ) );
 
         // The warning shouldn't fire if the generator is infinite, **but** filtered down.
         if ( m_config->warnAboutInfiniteGenerators() &&
@@ -577,7 +578,7 @@ namespace Catch {
         }
 
         auto returnPtr = newTracker.get();
-        currentTracker.addChild( CATCH_MOVE( newTracker ) );
+        currentTracker.addChild( std::move( newTracker ) );
 
         returnPtr->open();
         return returnPtr;
@@ -608,7 +609,7 @@ namespace Catch {
         {
             auto _ = scopedDeactivate( *m_outputRedirect );
             m_reporter->sectionEnded(
-                SectionStats( CATCH_MOVE( endInfo.sectionInfo ),
+                SectionStats( std::move( endInfo.sectionInfo ),
                               assertions,
                               endInfo.durationInSeconds,
                               missingAssertions ) );
@@ -623,7 +624,7 @@ namespace Catch {
         }
         m_activeSections.pop_back();
 
-        m_unfinishedSections.push_back(CATCH_MOVE(endInfo));
+        m_unfinishedSections.push_back(std::move( endInfo ));
     }
 
     void RunContext::benchmarkPreparing( StringRef name ) {
@@ -696,9 +697,9 @@ namespace Catch {
         AssertionResultData tempResult( ResultWas::FatalErrorCondition, { false } );
         tempResult.message = static_cast<std::string>(message);
         AssertionResult result( makeDummyAssertionInfo(),
-                                CATCH_MOVE( tempResult ) );
+                                std::move( tempResult ) );
 
-        assertionEnded(CATCH_MOVE(result) );
+        assertionEnded(std::move( result ) );
 
 
         // At this point we touch sections/test cases from this thread
@@ -714,7 +715,7 @@ namespace Catch {
         while (!m_activeSections.empty()) {
             auto const& nl = m_activeSections.back()->nameAndLocation();
             SectionEndInfo endInfo{ SectionInfo(nl.location, nl.name), {}, 0.0 };
-            sectionEndedEarly(CATCH_MOVE(endInfo));
+            sectionEndedEarly(std::move( endInfo ));
         }
         handleUnfinishedSections();
 
@@ -724,7 +725,7 @@ namespace Catch {
 
         Counts assertions;
         assertions.failed = 1;
-        SectionStats testCaseSectionStats(CATCH_MOVE(testCaseSection), assertions, 0, false);
+        SectionStats testCaseSectionStats(std::move( testCaseSection ), assertions, 0, false);
         m_reporter->sectionEnded( testCaseSectionStats );
 
         auto const& testInfo = m_activeTestCase->getTestCaseInfo();
@@ -814,7 +815,7 @@ namespace Catch {
         assert( msgHolder.getMessages().empty() &&
                 "There should be no leftover messages after the test ends" );
 
-        SectionStats testCaseSectionStats(CATCH_MOVE(testCaseSection), assertions, duration, missingAssertions);
+        SectionStats testCaseSectionStats(std::move( testCaseSection ), assertions, duration, missingAssertions);
         m_reporter->sectionEnded(testCaseSectionStats);
     }
 
@@ -838,7 +839,7 @@ namespace Catch {
                    itEnd = m_unfinishedSections.rend();
               it != itEnd;
               ++it ) {
-            sectionEnded( CATCH_MOVE( *it ) );
+            sectionEnded( std::move( *it ) );
         }
         m_unfinishedSections.clear();
     }
@@ -874,10 +875,10 @@ namespace Catch {
         Detail::g_lastKnownLineInfo = info.lineInfo;
         AssertionResultData data( resultType, LazyExpression( negated ) );
 
-        AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
+        AssertionResult assertionResult{ info, std::move( data ) };
         assertionResult.m_resultData.lazyExpression.m_transientExpression = expr;
 
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        assertionEnded( std::move( assertionResult ) );
     }
 
     void RunContext::handleMessage(
@@ -889,12 +890,12 @@ namespace Catch {
         Detail::g_lastKnownLineInfo = info.lineInfo;
 
         AssertionResultData data( resultType, LazyExpression( false ) );
-        data.message = CATCH_MOVE( message );
+        data.message = std::move( message );
         AssertionResult assertionResult{ info,
-                                         CATCH_MOVE( data ) };
+                                         std::move( data ) };
 
         const auto passed = assertionResult.isOk();
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        assertionEnded( std::move( assertionResult ) );
         if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );
@@ -920,9 +921,9 @@ namespace Catch {
         Detail::g_lastKnownLineInfo = info.lineInfo;
 
         AssertionResultData data( ResultWas::ThrewException, LazyExpression( false ) );
-        data.message = CATCH_MOVE(message);
-        AssertionResult assertionResult{ info, CATCH_MOVE(data) };
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        data.message = std::move( message );
+        AssertionResult assertionResult{ info, std::move( data ) };
+        assertionEnded( std::move( assertionResult ) );
         populateReaction( reaction,
                           info.resultDisposition & ResultDisposition::Normal );
     }
@@ -954,8 +955,8 @@ namespace Catch {
 
         AssertionResultData data( ResultWas::ThrewException, LazyExpression( false ) );
         data.message = "Exception translation was disabled by CATCH_CONFIG_FAST_COMPILE"s;
-        AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        AssertionResult assertionResult{ info, std::move( data ) };
+        assertionEnded( std::move( assertionResult ) );
     }
 
     void RunContext::handleNonExpr(
@@ -964,7 +965,7 @@ namespace Catch {
             AssertionReaction &reaction
     ) {
         AssertionResultData data( resultType, LazyExpression( false ) );
-        AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
+        AssertionResult assertionResult{ info, std::move( data ) };
 
         const auto passed = assertionResult.isOk();
         if ( passed && !m_includeSuccessfulResults ) {
@@ -972,7 +973,7 @@ namespace Catch {
             return;
         }
 
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        assertionEnded( std::move( assertionResult ) );
         if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );

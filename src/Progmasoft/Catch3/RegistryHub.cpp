@@ -18,9 +18,9 @@
 #include <Progmasoft/Catch3/TestCaseInfo.hpp>
 #include <Progmasoft/Catch3/Internal/NonCopyable.hpp>
 #include <Progmasoft/Catch3/Interfaces/EventListenerFactory.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <exception>
+#include <utility>
 
 namespace Catch {
 
@@ -50,13 +50,13 @@ namespace Catch {
 
         public: // IMutableRegistryHub
             void registerListener( std::unique_ptr<EventListenerFactory> factory ) override {
-                m_reporterRegistry.registerListener( CATCH_MOVE(factory) );
+                m_reporterRegistry.registerListener( std::move( factory ) );
             }
             void registerTest( std::unique_ptr<TestCaseInfo>&& testInfo, std::unique_ptr<ITestInvoker>&& invoker ) override {
-                m_testCaseRegistry.registerTest( CATCH_MOVE(testInfo), CATCH_MOVE(invoker) );
+                m_testCaseRegistry.registerTest( std::move( testInfo ), std::move( invoker ) );
             }
             void registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) override {
-                m_exceptionTranslatorRegistry.registerTranslator( CATCH_MOVE(translator) );
+                m_exceptionTranslatorRegistry.registerTranslator( std::move( translator ) );
             }
             void registerTagAlias( std::string const& alias, std::string const& tag, SourceLineInfo const& lineInfo ) override {
                 m_tagAliasRegistry.add( alias, tag, lineInfo );

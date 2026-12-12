@@ -11,12 +11,12 @@
 #include <Progmasoft/Catch3/Internal/ReusableStringStream.hpp>
 #include <Progmasoft/Catch3/Internal/StringManip.hpp>
 #include <Progmasoft/Catch3/TestCaseInfo.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <algorithm>
 #include <string>
 #include <vector>
 #include <ostream>
+#include <utility>
 
 namespace Catch {
 
@@ -121,7 +121,7 @@ namespace Catch {
                 }
             }
             byFilter.push_back( FilterMatch{ extractFilterName( filter ),
-                                            CATCH_MOVE( currentMatches ) } );
+                                            std::move( currentMatches ) } );
         }
         return byFilter;
     }

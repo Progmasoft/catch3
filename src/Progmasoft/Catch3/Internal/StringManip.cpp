@@ -5,13 +5,13 @@
 //        https://www.boost.org/LICENSE_1_0.txt)
 
 // SPDX-License-Identifier: BSL-1.0
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/StringManip.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 
 #include <ostream>
 #include <cstring>
 #include <vector>
+#include <utility>
 
 namespace Catch {
 
@@ -67,7 +67,7 @@ namespace Catch {
             return false;
         }
         std::size_t copyBegin = 0;
-        std::string origStr = CATCH_MOVE(str);
+        std::string origStr = std::move( str );
         str.clear();
         // There is at least one replacement, so reserve with the best guess
         // we can make without actually counting the number of occurrences.

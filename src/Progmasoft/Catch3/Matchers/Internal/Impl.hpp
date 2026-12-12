@@ -11,9 +11,9 @@
 #include <Progmasoft/Catch3/Internal/SourceLineInfo.hpp>
 #include <Progmasoft/Catch3/Internal/Decomposer.hpp>
 #include <Progmasoft/Catch3/Internal/PreprocessorInternalStringify.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <string>
+#include <utility>
 
 namespace Catch {
 
@@ -43,7 +43,7 @@ namespace Catch {
     public:
         constexpr MatchExpr( ArgT && arg, MatcherT const& matcher )
         :   ITransientExpression{ &streamFn, true, matcher.match( arg ) }, // not forwarding arg here on purpose
-            m_arg( CATCH_FORWARD(arg) ),
+            m_arg( std::forward<decltype(arg)>( arg ) ),
             m_matcher( matcher )
         {}
     };
@@ -67,7 +67,7 @@ namespace Catch {
     template<typename ArgT, typename MatcherT>
     constexpr MatchExpr<ArgT, MatcherT>
     makeMatchExpr( ArgT&& arg, MatcherT const& matcher ) {
-        return MatchExpr<ArgT, MatcherT>( CATCH_FORWARD(arg), matcher );
+        return MatchExpr<ArgT, MatcherT>( std::forward<decltype(arg)>( arg ), matcher );
     }
 
 } // namespace Catch

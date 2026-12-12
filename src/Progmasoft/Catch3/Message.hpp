@@ -12,11 +12,11 @@
 #include <Progmasoft/Catch3/Internal/ReusableStringStream.hpp>
 #include <Progmasoft/Catch3/Internal/StreamEndStop.hpp>
 #include <Progmasoft/Catch3/Internal/MessageInfo.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/ToString.hpp>
 
 #include <string>
 #include <vector>
+#include <utility>
 
 namespace Catch {
     struct MessageInfo;
@@ -55,7 +55,7 @@ namespace Catch {
         template<typename T>
         MessageBuilder&& operator << ( T const& value ) && {
             m_stream << value;
-            return CATCH_MOVE(*this);
+            return std::move( *this );
         }
 
         MessageInfo m_info;
