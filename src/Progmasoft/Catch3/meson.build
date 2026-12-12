@@ -144,7 +144,6 @@ internal_headers = [
   'Internal/UniformFloatingPointDistribution.hpp',
   'Internal/UniformIntegerDistribution.hpp',
   'Internal/UniqueName.hpp',
-  'Internal/UniquePtr.hpp',
   'Internal/Unreachable.hpp',
   'Internal/VoidType.hpp',
   'Internal/WildcardPattern.hpp',

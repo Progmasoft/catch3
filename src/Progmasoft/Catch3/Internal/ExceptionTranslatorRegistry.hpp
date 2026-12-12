@@ -8,7 +8,7 @@
 #pragma once
 
 #include <Progmasoft/Catch3/Interfaces/IExceptionTranslator.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 
 #include <string>
 
@@ -17,7 +17,7 @@ namespace Catch {
     class ExceptionTranslatorRegistry final : public IExceptionTranslatorRegistry {
     public:
         ~ExceptionTranslatorRegistry() override;
-        void registerTranslator( Detail::unique_ptr<IExceptionTranslator>&& translator );
+        void registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator );
         std::string translateActiveException() const override;
 
     private:

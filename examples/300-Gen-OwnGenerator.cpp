@@ -71,7 +71,7 @@ Catch::Generators::GeneratorWrapper<int> random(int low, int high) {
     return Catch::Generators::GeneratorWrapper<int>(
         new RandomIntGenerator(low, high)
         // Another possibility:
-        // Catch::Detail::make_unique<RandomIntGenerator>(low, high)
+        // std::make_unique<RandomIntGenerator>(low, high)
     );
 }
 
@@ -86,7 +86,7 @@ TEST_CASE("Generating random ints", "[example][generator]") {
         REQUIRE(i <= 100);
     }
     SECTION("Creating the random generator directly") {
-        auto i = GENERATE(take(100, GeneratorWrapper<int>(Catch::Detail::make_unique<RandomIntGenerator>(-100, 100))));
+        auto i = GENERATE(take(100, GeneratorWrapper<int>(std::make_unique<RandomIntGenerator>(-100, 100))));
         REQUIRE(i >= -100);
         REQUIRE(i <= 100);
     }

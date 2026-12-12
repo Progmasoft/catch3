@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 
 #include <string>
@@ -97,7 +97,7 @@ namespace Catch {
              */
             virtual bool isFinite() const;
         };
-        using GeneratorBasePtr = Catch::Detail::unique_ptr<GeneratorUntypedBase>;
+        using GeneratorBasePtr = std::unique_ptr<GeneratorUntypedBase>;
 
     } // namespace Generators
 

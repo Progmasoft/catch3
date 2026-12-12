@@ -26,7 +26,6 @@ self_test_sources = files(
   'SelfTest/IntrospectiveTests/TestSpecParser.tests.cpp',
   'SelfTest/IntrospectiveTests/ToString.tests.cpp',
   'SelfTest/IntrospectiveTests/Traits.tests.cpp',
-  'SelfTest/IntrospectiveTests/UniquePtr.tests.cpp',
   'SelfTest/TestRegistrations.cpp',
   'SelfTest/TimingTests/Sleep.tests.cpp',
   'SelfTest/UsageTests/Approx.tests.cpp',

@@ -131,11 +131,11 @@ namespace Catch {
         return cmp( lhs.original, rhs.original );
     }
 
-    Detail::unique_ptr<TestCaseInfo>
+    std::unique_ptr<TestCaseInfo>
         makeTestCaseInfo(StringRef className,
                          NameAndTags const& nameAndTags,
                          SourceLineInfo const& lineInfo ) {
-        return Detail::make_unique<TestCaseInfo>(className, nameAndTags, lineInfo);
+        return std::make_unique<TestCaseInfo>(className, nameAndTags, lineInfo);
     }
 
     TestCaseInfo::TestCaseInfo(StringRef _className,

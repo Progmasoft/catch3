@@ -11,7 +11,7 @@
 #include <Progmasoft/Catch3/Internal/SourceLineInfo.hpp>
 #include <Progmasoft/Catch3/Internal/NonCopyable.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 
 
 #include <cstdint>
@@ -130,7 +130,7 @@ namespace Catch {
         }
     };
 
-    Detail::unique_ptr<TestCaseInfo>
+    std::unique_ptr<TestCaseInfo>
     makeTestCaseInfo( StringRef className,
                       NameAndTags const& nameAndTags,
                       SourceLineInfo const& lineInfo );

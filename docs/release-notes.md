@@ -19,6 +19,14 @@ based on Catch2 3.16.1; Catch2's own history is in
 
 ## Unreleased
 
+### Breaking changes
+
+* `Catch::Detail::unique_ptr` and `Catch::Detail::make_unique` are gone; Catch3
+  uses `std::unique_ptr` and `std::make_unique`. Code that names them, such as a
+  custom generator returning `GeneratorWrapper<T>( Catch::Detail::make_unique<
+  MyGenerator>( ... ) )`, writes `std::make_unique` instead. They were Catch2's
+  copy of the standard type, kept only to avoid including `<memory>`.
+
 ### Fixes
 
 * Registering a test never throws before `main`. `TEST_CASE_METHOD`,

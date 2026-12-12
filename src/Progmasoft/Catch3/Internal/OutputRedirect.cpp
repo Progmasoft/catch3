@@ -263,16 +263,16 @@ namespace Catch {
         }
     }
 
-    Detail::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual ) {
+    std::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual ) {
         if ( actual ) {
             // TODO: Clean this up later
 #if defined( CATCH_CONFIG_NEW_CAPTURE )
-            return Detail::make_unique<FileRedirect>();
+            return std::make_unique<FileRedirect>();
 #else
-            return Detail::make_unique<StreamRedirect>();
+            return std::make_unique<StreamRedirect>();
 #endif
         } else {
-            return Detail::make_unique<NoopRedirect>();
+            return std::make_unique<NoopRedirect>();
         }
     }
 

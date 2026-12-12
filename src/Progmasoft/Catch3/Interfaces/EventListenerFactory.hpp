@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 
 #include <string>
@@ -16,7 +16,7 @@ namespace Catch {
 
     class IConfig;
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
 
     class EventListenerFactory {
     public:

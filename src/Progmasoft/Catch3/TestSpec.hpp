@@ -12,7 +12,7 @@
 #pragma clang diagnostic ignored "-Wpadded"
 #endif
 
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/WildcardPattern.hpp>
 
 #include <iosfwd>
@@ -66,8 +66,11 @@ namespace Catch {
         };
 
         struct Filter {
-            std::vector<Detail::unique_ptr<Pattern>> m_required;
-            std::vector<Detail::unique_ptr<Pattern>> m_forbidden;
+            // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+            std::vector<std::unique_ptr<Pattern>> m_required;
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+            std::vector<std::unique_ptr<Pattern>> m_forbidden;
 
             //! Serializes this filter into a string that would be parsed into
             //! an equivalent filter

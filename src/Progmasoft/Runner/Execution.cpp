@@ -456,13 +456,13 @@ namespace Progmasoft::Catch3::Runner
     {
         Catch::getCurrentMutableContext().setConfig(&state_->config);
         auto multi
-            = Catch::Detail::make_unique<Catch::MultiReporter>(&state_->config);
+            = std::make_unique<Catch::MultiReporter>(&state_->config);
         for (const auto &factory :
              Catch::getRegistryHub().getReporterRegistry().getListeners())
         {
             multi->addListener(factory->create(&state_->config));
         }
-        auto listener = Catch::Detail::make_unique<ProtocolListener>(
+        auto listener = std::make_unique<ProtocolListener>(
             &state_->config,
             std::move(sink),
             options.includeSuccessful);

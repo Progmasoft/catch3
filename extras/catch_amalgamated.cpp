@@ -3261,7 +3261,7 @@ namespace Catch {
 
         RandomFloatingGenerator<long double>::RandomFloatingGenerator(
             long double a, long double b, std::uint32_t seed) :
-            m_pimpl(Catch::Detail::make_unique<PImpl>(a, b, seed)) {
+            m_pimpl(std::make_unique<PImpl>(a, b, seed)) {
             static_cast<void>( next() );
         }
 
@@ -3817,7 +3817,7 @@ namespace Catch {
     namespace {
         static std::string tryTranslators(
             std::vector<
-                Detail::unique_ptr<IExceptionTranslator const>> const& translators ) {
+                std::unique_ptr<IExceptionTranslator const>> const& translators ) {
             if ( translators.empty() ) {
                 std::rethrow_exception( std::current_exception() );
             } else {
@@ -3831,7 +3831,7 @@ namespace Catch {
 
     ExceptionTranslatorRegistry::~ExceptionTranslatorRegistry() = default;
 
-    void ExceptionTranslatorRegistry::registerTranslator( Detail::unique_ptr<IExceptionTranslator>&& translator ) {
+    void ExceptionTranslatorRegistry::registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) {
         m_translators.push_back( CATCH_MOVE( translator ) );
     }
 
@@ -4539,16 +4539,16 @@ namespace Catch {
         }
     }
 
-    Detail::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual ) {
+    std::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual ) {
         if ( actual ) {
             // TODO: Clean this up later
 #if defined( CATCH_CONFIG_NEW_CAPTURE )
-            return Detail::make_unique<FileRedirect>();
+            return std::make_unique<FileRedirect>();
 #else
-            return Detail::make_unique<StreamRedirect>();
+            return std::make_unique<StreamRedirect>();
 #endif
         } else {
-            return Detail::make_unique<NoopRedirect>();
+            return std::make_unique<NoopRedirect>();
         }
     }
 
@@ -4795,20 +4795,20 @@ namespace Catch {
 
 namespace Catch {
     struct ReporterRegistry::ReporterRegistryImpl {
-        std::vector<Detail::unique_ptr<EventListenerFactory>> listeners;
+        std::vector<std::unique_ptr<EventListenerFactory>> listeners;
     };
 
     ReporterRegistry::ReporterRegistry():
-        m_impl( Detail::make_unique<ReporterRegistryImpl>() ) {}
+        m_impl( std::make_unique<ReporterRegistryImpl>() ) {}
 
     ReporterRegistry::~ReporterRegistry() = default;
 
     void ReporterRegistry::registerListener(
-        Detail::unique_ptr<EventListenerFactory> factory ) {
+        std::unique_ptr<EventListenerFactory> factory ) {
         m_impl->listeners.push_back( CATCH_MOVE( factory ) );
     }
 
-    std::vector<Detail::unique_ptr<EventListenerFactory>> const&
+    std::vector<std::unique_ptr<EventListenerFactory>> const&
     ReporterRegistry::getListeners() const {
         return m_impl->listeners;
     }
@@ -4823,7 +4823,7 @@ namespace Catch {
 
     // This class encapsulates the idea of a pool of ostringstreams that can be reused.
     struct StringStreams {
-        std::vector<Detail::unique_ptr<std::ostringstream>> m_streams;
+        std::vector<std::unique_ptr<std::ostringstream>> m_streams;
         // The library can be linked into ASan-instrumented clients without
         // instrumenting Catch3 itself. A list avoids mixed-mode libc++ vector
         // container annotations for the reusable-index pool.
@@ -4836,7 +4836,7 @@ namespace Catch {
             // cppcheck-suppress unreadVariable
             Detail::LockGuard _( m_mutex );
             if( m_unused.empty() ) {
-                m_streams.push_back( Detail::make_unique<std::ostringstream>() );
+                m_streams.push_back( std::make_unique<std::ostringstream>() );
                 return { m_streams.size()-1, m_streams.back().get() };
             }
             else {
@@ -5411,7 +5411,7 @@ namespace Catch {
             "Trying to create tracker for a generator that already has one" );
 
         auto newTracker =
-            Catch::Detail::make_unique<Generators::GeneratorTracker>(
+            std::make_unique<Generators::GeneratorTracker>(
                 CATCH_MOVE( nameAndLoc ),
                 m_trackerContext,
                 &currentTracker,
@@ -6362,7 +6362,7 @@ namespace Catch {
     }
     TestRegistry::~TestRegistry() = default;
 
-    void TestRegistry::registerTest(Detail::unique_ptr<TestCaseInfo> testInfo, Detail::unique_ptr<ITestInvoker> testInvoker) {
+    void TestRegistry::registerTest(std::unique_ptr<TestCaseInfo> testInfo, std::unique_ptr<ITestInvoker> testInvoker) {
         m_handles.emplace_back(testInfo.get(), testInvoker.get());
         m_test_infos.push_back(CATCH_MOVE(testInfo));
         m_invokers.push_back(CATCH_MOVE(testInvoker));
@@ -6464,7 +6464,7 @@ namespace TestCaseTracking {
 
     ITracker& TrackerContext::startRun() {
         using namespace std::string_literals;
-        m_rootTracker = Catch::Detail::make_unique<SectionTracker>(
+        m_rootTracker = std::make_unique<SectionTracker>(
             NameAndLocation( "{root}"s, CATCH_INTERNAL_LINEINFO ),
             *this,
             nullptr );
@@ -6612,7 +6612,7 @@ namespace TestCaseTracking {
             assert( childTracker->isSectionTracker() );
             tracker = static_cast<SectionTracker*>( childTracker );
         } else {
-            auto newTracker = Catch::Detail::make_unique<SectionTracker>(
+            auto newTracker = std::make_unique<SectionTracker>(
                 NameAndLocation{ static_cast<std::string>(nameAndLocation.name),
                                  nameAndLocation.location },
                 ctx,
@@ -6719,8 +6719,8 @@ namespace Catch {
 
     } // namespace
 
-    Detail::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() ) {
-        return Detail::make_unique<TestInvokerAsFunction>( testAsFunction );
+    std::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() ) {
+        return std::make_unique<TestInvokerAsFunction>( testAsFunction );
     }
 
     namespace {
@@ -6752,14 +6752,14 @@ namespace Catch {
             nameAndTags );
     }
 
-    AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+    AutoReg::AutoReg( std::unique_ptr<ITestInvoker> ( *makeInvoker )(),
                       SourceLineInfo const& lineInfo,
                       StringRef classOrMethod,
                       NameAndTags const& nameAndTags ) noexcept {
         registerTestOrRecord( makeInvoker, lineInfo, classOrMethod, nameAndTags );
     }
 
-    AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
+    AutoReg::AutoReg( std::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
         registerTestOrRecord( [&invoker] { return CATCH_MOVE( invoker ); },
                               lineInfo,
                               classOrMethod,
@@ -6960,9 +6960,9 @@ namespace Catch {
 
         if (!token.empty()) {
             if (m_exclusion) {
-                m_currentFilter.m_forbidden.emplace_back(Detail::make_unique<TestSpec::NamePattern>(token, m_substring));
+                m_currentFilter.m_forbidden.emplace_back(std::make_unique<TestSpec::NamePattern>(token, m_substring));
             } else {
-                m_currentFilter.m_required.emplace_back(Detail::make_unique<TestSpec::NamePattern>(token, m_substring));
+                m_currentFilter.m_required.emplace_back(std::make_unique<TestSpec::NamePattern>(token, m_substring));
             }
         }
         m_substring.clear();
@@ -6979,15 +6979,15 @@ namespace Catch {
             if (token.size() > 1 && token[0] == '.') {
                 token.erase(token.begin());
                 if (m_exclusion) {
-                    m_currentFilter.m_forbidden.emplace_back(Detail::make_unique<TestSpec::TagPattern>(".", m_substring));
+                    m_currentFilter.m_forbidden.emplace_back(std::make_unique<TestSpec::TagPattern>(".", m_substring));
                 } else {
-                    m_currentFilter.m_required.emplace_back(Detail::make_unique<TestSpec::TagPattern>(".", m_substring));
+                    m_currentFilter.m_required.emplace_back(std::make_unique<TestSpec::TagPattern>(".", m_substring));
                 }
             }
             if (m_exclusion) {
-                m_currentFilter.m_forbidden.emplace_back(Detail::make_unique<TestSpec::TagPattern>(token, m_substring));
+                m_currentFilter.m_forbidden.emplace_back(std::make_unique<TestSpec::TagPattern>(token, m_substring));
             } else {
-                m_currentFilter.m_required.emplace_back(Detail::make_unique<TestSpec::TagPattern>(token, m_substring));
+                m_currentFilter.m_required.emplace_back(std::make_unique<TestSpec::TagPattern>(token, m_substring));
             }
         }
         m_substring.clear();
@@ -7701,13 +7701,13 @@ namespace Catch {
             }
 
         public: // IMutableRegistryHub
-            void registerListener( Detail::unique_ptr<EventListenerFactory> factory ) override {
+            void registerListener( std::unique_ptr<EventListenerFactory> factory ) override {
                 m_reporterRegistry.registerListener( CATCH_MOVE(factory) );
             }
-            void registerTest( Detail::unique_ptr<TestCaseInfo>&& testInfo, Detail::unique_ptr<ITestInvoker>&& invoker ) override {
+            void registerTest( std::unique_ptr<TestCaseInfo>&& testInfo, std::unique_ptr<ITestInvoker>&& invoker ) override {
                 m_testCaseRegistry.registerTest( CATCH_MOVE(testInfo), CATCH_MOVE(invoker) );
             }
-            void registerTranslator( Detail::unique_ptr<IExceptionTranslator>&& translator ) override {
+            void registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) override {
                 m_exceptionTranslatorRegistry.registerTranslator( CATCH_MOVE(translator) );
             }
             void registerTagAlias( std::string const& alias, std::string const& tag, SourceLineInfo const& lineInfo ) override {
@@ -7944,7 +7944,7 @@ namespace Catch {
 namespace Catch {
     namespace Detail {
 
-        void registerListenerImpl( Detail::unique_ptr<EventListenerFactory> listenerFactory ) {
+        void registerListenerImpl( std::unique_ptr<EventListenerFactory> listenerFactory ) {
             getMutableRegistryHub().registerListener( CATCH_MOVE(listenerFactory) );
         }
 
@@ -8135,11 +8135,11 @@ namespace Catch {
         return cmp( lhs.original, rhs.original );
     }
 
-    Detail::unique_ptr<TestCaseInfo>
+    std::unique_ptr<TestCaseInfo>
         makeTestCaseInfo(StringRef className,
                          NameAndTags const& nameAndTags,
                          SourceLineInfo const& lineInfo ) {
-        return Detail::make_unique<TestCaseInfo>(className, nameAndTags, lineInfo);
+        return std::make_unique<TestCaseInfo>(className, nameAndTags, lineInfo);
     }
 
     TestCaseInfo::TestCaseInfo(StringRef _className,
@@ -8831,7 +8831,7 @@ namespace Catch {
 namespace Catch {
     namespace Detail {
         void registerTranslatorImpl(
-            Detail::unique_ptr<IExceptionTranslator>&& translator ) {
+            std::unique_ptr<IExceptionTranslator>&& translator ) {
             getMutableRegistryHub().registerTranslator(
                 CATCH_MOVE( translator ) );
         }
@@ -12346,13 +12346,13 @@ namespace Progmasoft::Catch3::Runner
     {
         Catch::getCurrentMutableContext().setConfig(&state_->config);
         auto multi
-            = Catch::Detail::make_unique<Catch::MultiReporter>(&state_->config);
+            = std::make_unique<Catch::MultiReporter>(&state_->config);
         for (const auto &factory :
              Catch::getRegistryHub().getReporterRegistry().getListeners())
         {
             multi->addListener(factory->create(&state_->config));
         }
-        auto listener = Catch::Detail::make_unique<ProtocolListener>(
+        auto listener = std::make_unique<ProtocolListener>(
             &state_->config,
             std::move(sink),
             options.includeSuccessful);

@@ -11,7 +11,7 @@
 
 #include <Progmasoft/Catch3/Benchmark/Chronometer.hpp>
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <type_traits>
@@ -82,9 +82,7 @@ namespace Catch {
                 void operator()(Chronometer meter) const { f->call(meter); }
 
             private:
-                // Owned by Catch's unique_ptr, which Cppcheck does not know.
-                // cppcheck-suppress unsafeClassCanLeak
-                Catch::Detail::unique_ptr<callable> f;
+                std::unique_ptr<callable> f;
             };
         } // namespace Detail
     } // namespace Benchmark

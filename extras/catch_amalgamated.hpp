@@ -1926,114 +1926,7 @@ CATCH_INTERNAL_SUPPRESS_COUNTER_WARNINGS
 
 
 
-
-
-
-
-
-namespace Catch {
-namespace Detail {
-    /**
-     * A reimplementation of `std::unique_ptr` for improved compilation performance
-     *
-     * Does not support arrays nor custom deleters.
-     */
-    template <typename T>
-    class unique_ptr {
-        T* m_ptr;
-    public:
-        constexpr unique_ptr(std::nullptr_t = nullptr):
-            m_ptr{}
-        {}
-        explicit constexpr unique_ptr(T* ptr):
-            m_ptr(ptr)
-        {}
-
-        // Implicit, as std::unique_ptr's converting constructor.
-        template <typename U, typename = std::enable_if_t<std::is_base_of<T, U>::value>>
-        unique_ptr(unique_ptr<U>&& from):
-            m_ptr(from.release())
-        {}
-
-        template <typename U, typename = std::enable_if_t<std::is_base_of<T, U>::value>>
-        unique_ptr& operator=(unique_ptr<U>&& from) {
-            reset(from.release());
-
-            return *this;
-        }
-
-        unique_ptr(unique_ptr const&) = delete;
-        unique_ptr& operator=(unique_ptr const&) = delete;
-
-        unique_ptr(unique_ptr&& rhs) noexcept:
-            m_ptr(rhs.m_ptr) {
-            rhs.m_ptr = nullptr;
-        }
-        unique_ptr& operator=(unique_ptr&& rhs) noexcept {
-            reset(rhs.release());
-
-            return *this;
-        }
-
-        ~unique_ptr() {
-            delete m_ptr;
-        }
-
-        T& operator*() {
-            assert(m_ptr);
-            return *m_ptr;
-        }
-        T const& operator*() const {
-            assert(m_ptr);
-            return *m_ptr;
-        }
-        T* operator->() noexcept {
-            assert(m_ptr);
-            return m_ptr;
-        }
-        T const* operator->() const noexcept {
-            assert(m_ptr);
-            return m_ptr;
-        }
-
-        T* get() { return m_ptr; }
-        T const* get() const { return m_ptr; }
-
-        void reset(T* ptr = nullptr) {
-            delete m_ptr;
-            m_ptr = ptr;
-        }
-
-        T* release() {
-            auto temp = m_ptr;
-            m_ptr = nullptr;
-            return temp;
-        }
-
-        explicit operator bool() const {
-            return m_ptr != nullptr;
-        }
-
-        friend void swap(unique_ptr& lhs, unique_ptr& rhs) noexcept {
-            auto temp = lhs.m_ptr;
-            lhs.m_ptr = rhs.m_ptr;
-            rhs.m_ptr = temp;
-        }
-    };
-
-    //! Specialization to cause compile-time error for arrays
-    template <typename T>
-    class unique_ptr<T[]>;
-
-    template <typename T, typename... Args>
-    unique_ptr<T> make_unique(Args&&... args) {
-        return unique_ptr<T>(new T(CATCH_FORWARD(args)...));
-    }
-
-
-} // end namespace Detail
-} // end namespace Catch
-
+#include <memory>
 
 
 
@@ -2069,7 +1962,7 @@ namespace Catch {
 
     namespace Generators {
         class GeneratorUntypedBase;
-        using GeneratorBasePtr = Catch::Detail::unique_ptr<GeneratorUntypedBase>;
+        using GeneratorBasePtr = std::unique_ptr<GeneratorUntypedBase>;
     }
 
 
@@ -2273,9 +2166,9 @@ namespace Catch {
     class IMutableRegistryHub {
     public:
         virtual ~IMutableRegistryHub(); // = default
-        virtual void registerListener( Detail::unique_ptr<EventListenerFactory> factory ) = 0;
-        virtual void registerTest(Detail::unique_ptr<TestCaseInfo>&& testInfo, Detail::unique_ptr<ITestInvoker>&& invoker) = 0;
-        virtual void registerTranslator( Detail::unique_ptr<IExceptionTranslator>&& translator ) = 0;
+        virtual void registerListener( std::unique_ptr<EventListenerFactory> factory ) = 0;
+        virtual void registerTest(std::unique_ptr<TestCaseInfo>&& testInfo, std::unique_ptr<ITestInvoker>&& invoker) = 0;
+        virtual void registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) = 0;
         virtual void registerTagAlias( std::string const& alias, std::string const& tag, SourceLineInfo const& lineInfo ) = 0;
         virtual void registerStartupException() noexcept = 0;
 
@@ -2656,9 +2549,7 @@ namespace Catch {
                 void operator()(Chronometer meter) const { f->call(meter); }
 
             private:
-                // Owned by Catch's unique_ptr, which Cppcheck does not know.
-                // cppcheck-suppress unsafeClassCanLeak
-                Catch::Detail::unique_ptr<callable> f;
+                std::unique_ptr<callable> f;
             };
         } // namespace Detail
     } // namespace Benchmark
@@ -3006,7 +2897,7 @@ namespace Catch {
 #    pragma clang diagnostic push
 #    pragma clang diagnostic ignored "-Wexit-time-destructors"
 #endif
-                static Catch::Detail::unique_ptr<Environment> env;
+                static std::unique_ptr<Environment> env;
 #if defined(__clang__)
 #    pragma clang diagnostic pop
 #endif
@@ -3018,7 +2909,7 @@ namespace Catch {
                 auto clock_resolution = Detail::estimate_clock_resolution<Clock>(iters);
                 auto cost = Detail::estimate_clock_cost<Clock>(clock_resolution.mean);
 
-                env = Catch::Detail::make_unique<Environment>( Environment{clock_resolution, cost} );
+                env = std::make_unique<Environment>( Environment{clock_resolution, cost} );
                 return *env;
             }
         } // namespace Detail
@@ -3424,8 +3315,11 @@ namespace Catch {
         };
 
         struct Filter {
-            std::vector<Detail::unique_ptr<Pattern>> m_required;
-            std::vector<Detail::unique_ptr<Pattern>> m_forbidden;
+            // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+            std::vector<std::unique_ptr<Pattern>> m_required;
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+            std::vector<std::unique_ptr<Pattern>> m_forbidden;
 
             //! Serializes this filter into a string that would be parsed into
             //! an equivalent filter
@@ -3890,7 +3784,7 @@ namespace Catch {
              */
             virtual bool isFinite() const;
         };
-        using GeneratorBasePtr = Catch::Detail::unique_ptr<GeneratorUntypedBase>;
+        using GeneratorBasePtr = std::unique_ptr<GeneratorUntypedBase>;
 
     } // namespace Generators
 
@@ -3926,7 +3820,7 @@ namespace Generators {
     };
 
     template <typename T>
-    using GeneratorPtr = Catch::Detail::unique_ptr<IGenerator<T>>;
+    using GeneratorPtr = std::unique_ptr<IGenerator<T>>;
 
     template <typename T>
     class GeneratorWrapper final {
@@ -4000,12 +3894,12 @@ namespace Generators {
     template <typename T, typename DecayedT = std::decay_t<T>>
     GeneratorWrapper<DecayedT> value( T&& value ) {
         return GeneratorWrapper<DecayedT>(
-            Catch::Detail::make_unique<SingleValueGenerator<DecayedT>>(
+            std::make_unique<SingleValueGenerator<DecayedT>>(
                 CATCH_FORWARD( value ) ) );
     }
     template <typename T>
     GeneratorWrapper<T> values(std::initializer_list<T> values) {
-        return GeneratorWrapper<T>(Catch::Detail::make_unique<FixedValuesGenerator<T>>(values));
+        return GeneratorWrapper<T>(std::make_unique<FixedValuesGenerator<T>>(values));
     }
 
     template<typename T>
@@ -4113,7 +4007,7 @@ namespace Generators {
             tracker = createGeneratorTracker(
                 generatorName,
                 lineInfo,
-                Catch::Detail::make_unique<Generators<UnderlyingType>>(
+                std::make_unique<Generators<UnderlyingType>>(
                     generatorExpression() ) );
         }
 
@@ -4191,7 +4085,7 @@ namespace Generators {
 
     template <typename T>
     GeneratorWrapper<T> take(size_t target, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(Catch::Detail::make_unique<TakeGenerator<T>>(target, CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<TakeGenerator<T>>(target, CATCH_MOVE(generator)));
     }
 
 
@@ -4235,7 +4129,7 @@ namespace Generators {
 
     template <typename T, typename Predicate>
     GeneratorWrapper<T> filter(Predicate&& pred, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(Catch::Detail::make_unique<FilterGenerator<T, typename std::remove_reference<Predicate>::type>>(CATCH_FORWARD(pred), CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<FilterGenerator<T, typename std::remove_reference<Predicate>::type>>(CATCH_FORWARD(pred), CATCH_MOVE(generator)));
     }
 
     template <typename T>
@@ -4296,7 +4190,7 @@ namespace Generators {
 
     template <typename T>
     GeneratorWrapper<T> repeat(size_t repeats, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(Catch::Detail::make_unique<RepeatGenerator<T>>(repeats, CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<RepeatGenerator<T>>(repeats, CATCH_MOVE(generator)));
     }
 
     template <typename T, typename U, typename Func>
@@ -4334,14 +4228,14 @@ namespace Generators {
     template <typename Func, typename U, typename T = FunctionReturnType<Func, U>>
     GeneratorWrapper<T> map(Func&& function, GeneratorWrapper<U>&& generator) {
         return GeneratorWrapper<T>(
-            Catch::Detail::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
+            std::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
         );
     }
 
     template <typename T, typename U, typename Func>
     GeneratorWrapper<T> map(Func&& function, GeneratorWrapper<U>&& generator) {
         return GeneratorWrapper<T>(
-            Catch::Detail::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
+            std::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
         );
     }
 
@@ -4385,7 +4279,7 @@ namespace Generators {
     template <typename T>
     GeneratorWrapper<std::vector<T>> chunk(size_t size, GeneratorWrapper<T>&& generator) {
         return GeneratorWrapper<std::vector<T>>(
-            Catch::Detail::make_unique<ChunkGenerator<T>>(size, CATCH_MOVE(generator))
+            std::make_unique<ChunkGenerator<T>>(size, CATCH_MOVE(generator))
         );
     }
 
@@ -4434,7 +4328,7 @@ namespace Generators {
     GeneratorWrapper<T> cat( GeneratorWrapper<T>&& generator,
                              Generators&&... generators ) {
         return GeneratorWrapper<T>(
-            Catch::Detail::make_unique<ConcatGenerator<T>>(
+            std::make_unique<ConcatGenerator<T>>(
             CATCH_MOVE( generator ), CATCH_MOVE( generators )... ) );
     }
 
@@ -5086,7 +4980,7 @@ class RandomFloatingGenerator<long double> final : public IGenerator<long double
     // We still rely on <random> for this specialization, but we don't
     // want to drag it into the header.
     struct PImpl;
-    Catch::Detail::unique_ptr<PImpl> m_pimpl;
+    std::unique_ptr<PImpl> m_pimpl;
     long double m_current_number;
 
 public:
@@ -5125,7 +5019,7 @@ template <typename T>
 std::enable_if_t<std::is_integral<T>::value, GeneratorWrapper<T>>
 random(T a, T b) {
     return GeneratorWrapper<T>(
-        Catch::Detail::make_unique<RandomIntegerGenerator<T>>(a, b, Detail::getSeed())
+        std::make_unique<RandomIntegerGenerator<T>>(a, b, Detail::getSeed())
     );
 }
 
@@ -5134,7 +5028,7 @@ std::enable_if_t<std::is_floating_point<T>::value,
 GeneratorWrapper<T>>
 random(T a, T b) {
     return GeneratorWrapper<T>(
-        Catch::Detail::make_unique<RandomFloatingGenerator<T>>(a, b, Detail::getSeed())
+        std::make_unique<RandomFloatingGenerator<T>>(a, b, Detail::getSeed())
     );
 }
 
@@ -5191,13 +5085,13 @@ public:
 template <typename T>
 GeneratorWrapper<T> range(T const& start, T const& end, T const& step) {
     static_assert(std::is_arithmetic<T>::value && !std::is_same<T, bool>::value, "Type must be numeric");
-    return GeneratorWrapper<T>(Catch::Detail::make_unique<RangeGenerator<T>>(start, end, step));
+    return GeneratorWrapper<T>(std::make_unique<RangeGenerator<T>>(start, end, step));
 }
 
 template <typename T>
 GeneratorWrapper<T> range(T const& start, T const& end) {
     static_assert(std::is_integral<T>::value && !std::is_same<T, bool>::value, "Type must be an integer");
-    return GeneratorWrapper<T>(Catch::Detail::make_unique<RangeGenerator<T>>(start, end));
+    return GeneratorWrapper<T>(std::make_unique<RangeGenerator<T>>(start, end));
 }
 
 
@@ -5233,7 +5127,7 @@ template <typename InputIterator,
           typename InputSentinel,
           typename ResultType = std::remove_const_t<typename std::iterator_traits<InputIterator>::value_type>>
 GeneratorWrapper<ResultType> from_range(InputIterator from, InputSentinel to) {
-    return GeneratorWrapper<ResultType>(Catch::Detail::make_unique<IteratorGenerator<ResultType>>(from, to));
+    return GeneratorWrapper<ResultType>(std::make_unique<IteratorGenerator<ResultType>>(from, to));
 }
 
 template <typename Container>
@@ -5284,7 +5178,7 @@ namespace Catch {
 
     class IConfig;
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
 
     class EventListenerFactory {
     public:
@@ -5574,7 +5468,7 @@ namespace Catch {
         //! Called if a fatal error (signal/structured exception) occurred
         virtual void fatalErrorEncountered( StringRef error ) = 0;
     };
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
 
 } // end namespace Catch
 
@@ -5587,7 +5481,7 @@ namespace Catch {
     using exceptionTranslateFunction = std::string(*)();
 
     class IExceptionTranslator;
-    using ExceptionTranslators = std::vector<Detail::unique_ptr<IExceptionTranslator const>>;
+    using ExceptionTranslators = std::vector<std::unique_ptr<IExceptionTranslator const>>;
 
     class IExceptionTranslator {
     public:
@@ -6651,7 +6545,7 @@ namespace Catch {
     class ExceptionTranslatorRegistry final : public IExceptionTranslatorRegistry {
     public:
         ~ExceptionTranslatorRegistry() override;
-        void registerTranslator( Detail::unique_ptr<IExceptionTranslator>&& translator );
+        void registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator );
         std::string translateActiveException() const override;
 
     private:
@@ -7008,7 +6902,7 @@ namespace Catch {
     };
 
     bool isRedirectAvailable( OutputRedirect::Kind kind);
-    Detail::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual );
+    std::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual );
 
     class RedirectGuard {
         OutputRedirect* m_redirect;
@@ -7361,12 +7255,14 @@ namespace Catch {
 namespace Catch {
 
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
     class EventListenerFactory;
 
     class ReporterRegistry {
         struct ReporterRegistryImpl;
-        Detail::unique_ptr<ReporterRegistryImpl> m_impl;
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+        std::unique_ptr<ReporterRegistryImpl> m_impl;
 
     public:
         ReporterRegistry();
@@ -7374,10 +7270,10 @@ namespace Catch {
 
 
         void
-        registerListener( Detail::unique_ptr<EventListenerFactory> factory );
+        registerListener( std::unique_ptr<EventListenerFactory> factory );
 
 
-        std::vector<Detail::unique_ptr<EventListenerFactory>> const&
+        std::vector<std::unique_ptr<EventListenerFactory>> const&
         getListeners() const;
     };
 
@@ -7414,26 +7310,26 @@ public:
     }
 };
 
-Detail::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() );
+std::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() );
 
 template<typename C>
 // An overload of the function above, not its definition.
 // cppcheck-suppress funcArgNamesDifferent
-Detail::unique_ptr<ITestInvoker> makeTestInvoker( void (C::*testAsMethod)() ) {
-    return Detail::make_unique<TestInvokerAsMethod<C>>( testAsMethod );
+std::unique_ptr<ITestInvoker> makeTestInvoker( void (C::*testAsMethod)() ) {
+    return std::make_unique<TestInvokerAsMethod<C>>( testAsMethod );
 }
 
 template <typename C>
 class TestInvokerFixture final : public ITestInvoker {
     void ( C::*m_testAsMethod )() const;
-    Detail::unique_ptr<C> m_fixture = nullptr;
+    std::unique_ptr<C> m_fixture = nullptr;
 
 public:
     constexpr TestInvokerFixture( void ( C::*testAsMethod )() const ) noexcept:
         m_testAsMethod( testAsMethod ) {}
 
     void prepareTestCase() override {
-        m_fixture = Detail::make_unique<C>();
+        m_fixture = std::make_unique<C>();
     }
 
     void tearDownTestCase() override {
@@ -7447,21 +7343,21 @@ public:
 };
 
 template<typename C>
-Detail::unique_ptr<ITestInvoker> makeTestInvokerFixture( void ( C::*testAsMethod )() const ) {
-    return Detail::make_unique<TestInvokerFixture<C>>( testAsMethod );
+std::unique_ptr<ITestInvoker> makeTestInvokerFixture( void ( C::*testAsMethod )() const ) {
+    return std::make_unique<TestInvokerFixture<C>>( testAsMethod );
 }
 
 namespace Detail {
     //! Makes the invoker of a test method. A function, not a call: the macros
     //! pass its address to AutoReg, which calls it inside its own try.
     template <typename Method, Method method>
-    Detail::unique_ptr<ITestInvoker> makeMethodInvoker() {
+    std::unique_ptr<ITestInvoker> makeMethodInvoker() {
         return makeTestInvoker( method );
     }
 
     //! The same, for a test method of a persistent fixture.
     template <typename Method, Method method>
-    Detail::unique_ptr<ITestInvoker> makeFixtureInvoker() {
+    std::unique_ptr<ITestInvoker> makeFixtureInvoker() {
         return makeTestInvokerFixture( method );
     }
 } // namespace Detail
@@ -7475,7 +7371,7 @@ struct NameAndTags {
 };
 
 struct AutoReg : Detail::NonCopyable {
-    AutoReg( Detail::unique_ptr<ITestInvoker> invoker,
+    AutoReg( std::unique_ptr<ITestInvoker> invoker,
              SourceLineInfo const& lineInfo,
              StringRef classOrMethod,
              NameAndTags const& nameAndTags ) noexcept;
@@ -7497,7 +7393,7 @@ struct AutoReg : Detail::NonCopyable {
      * invoker made in the caller would be allocated before this noexcept
      * constructor could catch a failure.
      */
-    AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+    AutoReg( std::unique_ptr<ITestInvoker> ( *makeInvoker )(),
              SourceLineInfo const& lineInfo,
              StringRef classOrMethod,
              NameAndTags const& nameAndTags ) noexcept;
@@ -7752,7 +7648,7 @@ namespace Catch {
         }
     };
 
-    Detail::unique_ptr<TestCaseInfo>
+    std::unique_ptr<TestCaseInfo>
     makeTestCaseInfo( StringRef className,
                       NameAndTags const& nameAndTags,
                       SourceLineInfo const& lineInfo );
@@ -8002,7 +7898,7 @@ namespace TestCaseTracking {
 
     class ITracker;
 
-    using ITrackerPtr = Catch::Detail::unique_ptr<ITracker>;
+    using ITrackerPtr = std::unique_ptr<ITracker>;
 
     class ITracker {
         NameAndLocation m_nameAndLocation;
@@ -8249,7 +8145,7 @@ namespace Catch {
     class IGeneratorTracker;
     class IConfig;
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
     class OutputRedirect;
 
     ///////////////////////////////////////////////////////////////////////////
@@ -8372,7 +8268,9 @@ namespace Catch {
         std::vector<SectionEndInfo> m_unfinishedSections;
         std::vector<ITracker*> m_activeSections;
         TrackerContext m_trackerContext;
-        Detail::unique_ptr<OutputRedirect> m_outputRedirect;
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+        std::unique_ptr<OutputRedirect> m_outputRedirect;
         FatalConditionHandler m_fatalConditionhandler;
         // Caches m_config->abortAfter() to avoid vptr calls/allow inlining
         size_t m_abortAfterXFailedAssertions;
@@ -9042,7 +8940,7 @@ namespace Catch {
 
     class TestRegistry final : public ITestCaseRegistry {
     public:
-        void registerTest( Detail::unique_ptr<TestCaseInfo> testInfo, Detail::unique_ptr<ITestInvoker> testInvoker );
+        void registerTest( std::unique_ptr<TestCaseInfo> testInfo, std::unique_ptr<ITestInvoker> testInvoker );
         void enableFilenameTags() override;
 
         std::vector<TestCaseHandle> const& getAllTests() const override;
@@ -9053,9 +8951,12 @@ namespace Catch {
 
     private:
         // Owns the test infos for handles
-        std::vector<Detail::unique_ptr<TestCaseInfo>> m_test_infos;
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+        std::vector<std::unique_ptr<TestCaseInfo>> m_test_infos;
         // Owns the test invokers for handles
-        std::vector<Detail::unique_ptr<ITestInvoker>> m_invokers;
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
+        std::vector<std::unique_ptr<ITestInvoker>> m_invokers;
 
         std::vector<TestCaseHandle> m_handles;
         mutable TestRunOrder m_currentSortOrder = TestRunOrder::Declared;
@@ -11138,11 +11039,11 @@ namespace Catch {
             : std::true_type {};
 
         //! Actually registers the factory, independent on listener's concrete type
-        void registerListenerImpl( Detail::unique_ptr<EventListenerFactory> listenerFactory );
+        void registerListenerImpl( std::unique_ptr<EventListenerFactory> listenerFactory );
     } // namespace Detail
 
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
 
     template<typename T>
     class ListenerRegistrar {
@@ -11163,7 +11064,7 @@ namespace Catch {
                 m_listenerName( listenerName ) {}
 
             IEventListenerPtr create( IConfig const* config ) const override {
-                return Detail::make_unique<T>( config );
+                return std::make_unique<T>( config );
             }
 
             StringRef getName() const override {
@@ -11178,7 +11079,7 @@ namespace Catch {
     public:
         explicit ListenerRegistrar(StringRef listenerName) noexcept {
             CATCH_TRY {
-                registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
+                Detail::registerListenerImpl( std::make_unique<TypedListenerFactory>(listenerName) );
             } CATCH_CATCH_ALL {
                 // Do not throw when constructing global objects
                 Detail::registerStartupException();
@@ -11903,7 +11804,7 @@ namespace Catch {
 namespace Catch {
     namespace Detail {
         void registerTranslatorImpl(
-            Detail::unique_ptr<IExceptionTranslator>&& translator );
+            std::unique_ptr<IExceptionTranslator>&& translator );
     }
 
     class ExceptionTranslatorRegistrar {
@@ -11942,7 +11843,7 @@ namespace Catch {
         explicit ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
             CATCH_TRY {
                 Detail::registerTranslatorImpl(
-                    Detail::make_unique<ExceptionTranslator<T>>(
+                    std::make_unique<ExceptionTranslator<T>>(
                         translateFunction ) );
             } CATCH_CATCH_ALL {
                 // Do not throw when constructing global objects
@@ -11986,7 +11887,6 @@ namespace Catch {
 
 
 #include <cstdlib>
-#include <memory>
 #include <mutex>
 #include <optional>
 
@@ -13567,8 +13467,12 @@ namespace Progmasoft::Catch3::Actions
             return DoAllAction<
                 Last,
                 std::tuple_element_t<Indices, std::decay_t<All>>...>(
+                // Each std::get takes a different element, so none is used
+                // after it was moved.
+                // NOLINTBEGIN(bugprone-use-after-move)
                 std::make_tuple(std::get<Indices>(std::forward<All>(all))...),
                 std::get<count - 1>(std::forward<All>(all)));
+                // NOLINTEND(bugprone-use-after-move)
         }
     } // namespace Detail
 

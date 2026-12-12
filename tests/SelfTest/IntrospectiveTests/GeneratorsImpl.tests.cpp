@@ -91,7 +91,7 @@ TEST_CASE("Generators internals", "[generators][internals]") {
 
         // Non-trivial usage
         SECTION("Out-of-line predicates are copied into the generator") {
-            auto evilNumber = Catch::Detail::make_unique<int>(2);
+            auto evilNumber = std::make_unique<int>(2);
             auto gen = [&]{
                 const auto predicate = [&](int i) { return i != *evilNumber; };
                 return filter(predicate, values({ 2, 1, 2, 3, 2, 2 }));
@@ -340,7 +340,7 @@ TEST_CASE("GENERATE capture macros", "[generators][internals][approvals]") {
 
     non_copyable nc; nc.value = value;
     // neither `GENERATE_COPY` nor plain `GENERATE` would compile here
-    auto value2 = GENERATE_REF(Catch::Generators::GeneratorWrapper<int>(Catch::Detail::make_unique<TestGen>(nc)));
+    auto value2 = GENERATE_REF(Catch::Generators::GeneratorWrapper<int>(std::make_unique<TestGen>(nc)));
     REQUIRE(value == value2);
 }
 

@@ -19,7 +19,7 @@ namespace Catch {
     namespace {
         static std::string tryTranslators(
             std::vector<
-                Detail::unique_ptr<IExceptionTranslator const>> const& translators ) {
+                std::unique_ptr<IExceptionTranslator const>> const& translators ) {
             if ( translators.empty() ) {
                 std::rethrow_exception( std::current_exception() );
             } else {
@@ -33,7 +33,7 @@ namespace Catch {
 
     ExceptionTranslatorRegistry::~ExceptionTranslatorRegistry() = default;
 
-    void ExceptionTranslatorRegistry::registerTranslator( Detail::unique_ptr<IExceptionTranslator>&& translator ) {
+    void ExceptionTranslatorRegistry::registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) {
         m_translators.push_back( CATCH_MOVE( translator ) );
     }
 

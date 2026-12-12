@@ -63,8 +63,8 @@ namespace Catch {
 
     } // namespace
 
-    Detail::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() ) {
-        return Detail::make_unique<TestInvokerAsFunction>( testAsFunction );
+    std::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() ) {
+        return std::make_unique<TestInvokerAsFunction>( testAsFunction );
     }
 
     namespace {
@@ -96,14 +96,14 @@ namespace Catch {
             nameAndTags );
     }
 
-    AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+    AutoReg::AutoReg( std::unique_ptr<ITestInvoker> ( *makeInvoker )(),
                       SourceLineInfo const& lineInfo,
                       StringRef classOrMethod,
                       NameAndTags const& nameAndTags ) noexcept {
         registerTestOrRecord( makeInvoker, lineInfo, classOrMethod, nameAndTags );
     }
 
-    AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
+    AutoReg::AutoReg( std::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
         registerTestOrRecord( [&invoker] { return CATCH_MOVE( invoker ); },
                               lineInfo,
                               classOrMethod,

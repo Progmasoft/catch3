@@ -11,7 +11,7 @@
 #include <Progmasoft/Catch3/Internal/RandomNumberGenerator.hpp>
 #include <Progmasoft/Catch3/Internal/UniformIntegerDistribution.hpp>
 #include <Progmasoft/Catch3/Internal/UniformFloatingPointDistribution.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 
 namespace Catch {
 namespace Generators {
@@ -49,7 +49,7 @@ class RandomFloatingGenerator<long double> final : public IGenerator<long double
     // We still rely on <random> for this specialization, but we don't
     // want to drag it into the header.
     struct PImpl;
-    Catch::Detail::unique_ptr<PImpl> m_pimpl;
+    std::unique_ptr<PImpl> m_pimpl;
     long double m_current_number;
 
 public:
@@ -88,7 +88,7 @@ template <typename T>
 std::enable_if_t<std::is_integral<T>::value, GeneratorWrapper<T>>
 random(T a, T b) {
     return GeneratorWrapper<T>(
-        Catch::Detail::make_unique<RandomIntegerGenerator<T>>(a, b, Detail::getSeed())
+        std::make_unique<RandomIntegerGenerator<T>>(a, b, Detail::getSeed())
     );
 }
 
@@ -97,7 +97,7 @@ std::enable_if_t<std::is_floating_point<T>::value,
 GeneratorWrapper<T>>
 random(T a, T b) {
     return GeneratorWrapper<T>(
-        Catch::Detail::make_unique<RandomFloatingGenerator<T>>(a, b, Detail::getSeed())
+        std::make_unique<RandomFloatingGenerator<T>>(a, b, Detail::getSeed())
     );
 }
 

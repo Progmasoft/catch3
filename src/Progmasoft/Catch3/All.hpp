@@ -104,7 +104,7 @@
 #include <Progmasoft/Catch3/Internal/UniformFloatingPointDistribution.hpp>
 #include <Progmasoft/Catch3/Internal/UniformIntegerDistribution.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/Unreachable.hpp>
 #include <Progmasoft/Catch3/Internal/VoidType.hpp>
 #include <Progmasoft/Catch3/Internal/WildcardPattern.hpp>
