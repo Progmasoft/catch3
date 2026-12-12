@@ -19,6 +19,7 @@ namespace Catch {
         constexpr StringRef operator+() const { return StringRef(); }
 
         template <typename T>
+        // NOLINTNEXTLINE(bugprone-return-const-ref-from-parameter): the macros use the result within the same full-expression as the value
         constexpr friend T const& operator+( T const& value, StreamEndStop ) {
             return value;
         }

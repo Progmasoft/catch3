@@ -11,7 +11,7 @@
 
 namespace Catch {
 
-    enum class GenerateFrom {
+    enum class GenerateFrom : std::uint8_t {
         Time,
         RandomDevice,
         //! Currently equivalent to RandomDevice, but can change at any point

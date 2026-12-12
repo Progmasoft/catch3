@@ -611,9 +611,7 @@ namespace Catch {
 
 
 #include <iosfwd>
-#include <cstddef>
 #include <ostream>
-#include <string>
 
 namespace Catch {
 
@@ -700,9 +698,6 @@ namespace Catch {
 #endif
 
 
-#include <cstddef>
-#include <string>
-#include <iosfwd>
 #include <cassert>
 #include <cstring>
 
@@ -816,7 +811,6 @@ constexpr auto operator ""_catch_sr( char const* rawChars, std::size_t size ) no
 
 #include <cstdint>
 #include <utility>
-#include <vector>
 
 namespace Catch {
     namespace Detail {
@@ -887,7 +881,7 @@ namespace Catch {
 
         template<typename T>
         std::string rawMemoryToString( const T& object ) {
-          return rawMemoryToString( &object, sizeof(object) );
+          return rawMemoryToString( static_cast<const void*>( &object ), sizeof( T ) );
         }
 
         template<typename T,typename = void>
@@ -1365,7 +1359,6 @@ namespace Catch {
 } // namespace Catch
 
 // Separate std::chrono::duration specialization
-#include <ctime>
 #include <ratio>
 #include <chrono>
 
@@ -1486,7 +1479,6 @@ struct ratio_string<std::milli> {
 #endif
 
 
-#include <type_traits>
 
 namespace Catch {
 
@@ -1607,10 +1599,11 @@ struct StringMaker<Catch::Approx> {
 
 
 
+
 namespace Catch {
 
     // ResultWas::OfType enum
-    struct ResultWas { enum OfType {
+    struct ResultWas { enum OfType : std::int16_t {
         Unknown = -1,
         Ok = 0,
         Info = 1,
@@ -1639,7 +1632,7 @@ namespace Catch {
 
 
     // ResultDisposition::Flags enum
-    struct ResultDisposition { enum Flags {
+    struct ResultDisposition { enum Flags : std::uint8_t {
         Normal = 0x01,
 
         ContinueOnFailure = 0x02,   // Failures fail test, but execution continues
@@ -1665,8 +1658,6 @@ namespace Catch {
 
 
 
-#include <cstddef>
-#include <iosfwd>
 
 namespace Catch {
 
@@ -1711,7 +1702,6 @@ namespace Catch {
 
 
 
-#include <iosfwd>
 
 namespace Catch {
 
@@ -1741,7 +1731,6 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <string>
 
 namespace Catch {
 
@@ -1846,7 +1835,6 @@ namespace Catch {
 
 
 
-#include <type_traits>
 
 //! Replacement for std::move with better compile time performance
 #define CATCH_MOVE(...) static_cast<std::remove_reference_t<decltype(__VA_ARGS__)>&&>(__VA_ARGS__)
@@ -1931,13 +1919,10 @@ CATCH_INTERNAL_SUPPRESS_COUNTER_WARNINGS
 
 
 
-#include <string>
 
 
 
 
-#include <cassert>
-#include <type_traits>
 
 
 namespace Catch {
@@ -2022,7 +2007,7 @@ namespace Detail {
             return m_ptr != nullptr;
         }
 
-        friend void swap(unique_ptr& lhs, unique_ptr& rhs) {
+        friend void swap(unique_ptr& lhs, unique_ptr& rhs) noexcept {
             auto temp = lhs.m_ptr;
             lhs.m_ptr = rhs.m_ptr;
             rhs.m_ptr = temp;
@@ -2154,19 +2139,17 @@ namespace Catch {
 
 
 
-#include <chrono>
-#include <string>
-#include <vector>
+
 
 namespace Catch {
 
-    enum class Verbosity {
+    enum class Verbosity : std::uint8_t {
         Quiet = 0,
         Normal,
         High
     };
 
-    struct WarnAbout { enum What {
+    struct WarnAbout { enum What : std::uint8_t {
         Nothing = 0x00,
         //! A test case or leaf section did not run any assertions
         NoAssertions = 0x01,
@@ -2176,12 +2159,12 @@ namespace Catch {
         InfiniteGenerator = 0x04,
     }; };
 
-    enum class ShowDurations {
+    enum class ShowDurations : std::uint8_t {
         DefaultForReporter,
         Always,
         Never
     };
-    enum class TestRunOrder {
+    enum class TestRunOrder : std::uint8_t {
         Declared,
         LexicographicallySorted,
         Randomized
@@ -2196,8 +2179,8 @@ namespace Catch {
         //! Don't use any colour
         None
     };
-    struct WaitForKeypress { enum When {
-        Never,
+    struct WaitForKeypress { enum When : std::uint8_t {
+        Never = 0,
         BeforeStart = 1,
         BeforeExit = 2,
         BeforeStartAndExit = BeforeStart | BeforeExit
@@ -2249,7 +2232,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -2308,7 +2290,6 @@ namespace Catch {
 // Adapted from donated nonius code.
 
 
-#include <chrono>
 
 namespace Catch {
     namespace Benchmark {
@@ -2362,8 +2343,6 @@ namespace Catch {
 // The fwd decl & default specialization needs to be seen by VS2017 before
 // BenchmarkStats itself, or VS2017 will report compilation error.
 
-#include <string>
-#include <vector>
 
 namespace Catch {
 
@@ -2437,16 +2416,17 @@ namespace Catch {
 #endif
 
 
-#include <type_traits>
 
 namespace Catch {
     namespace Benchmark {
 #if defined(__GNUC__) || defined(__clang__)
         template <typename T>
         inline void keep_memory(T* p) {
+            // NOLINTNEXTLINE(portability-no-assembler): an empty barrier that keeps the optimizer from removing the benchmarked work; GCC and Clang only
             asm volatile("" : : "g"(p) : "memory");
         }
         inline void keep_memory() {
+            // NOLINTNEXTLINE(portability-no-assembler): see keep_memory(T*)
             asm volatile("" : : : "memory");
         }
 
@@ -2506,7 +2486,6 @@ namespace Catch {
 
 
 
-#include <type_traits>
 
 namespace Catch {
     template <typename>
@@ -2603,7 +2582,6 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <type_traits>
 
 namespace Catch {
     namespace Benchmark {
@@ -2677,7 +2655,6 @@ namespace Catch {
 // Adapted from donated nonius code.
 
 
-#include <type_traits>
 
 namespace Catch {
     namespace Benchmark {
@@ -2793,7 +2770,6 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <type_traits>
 
 namespace Catch {
     namespace Benchmark {
@@ -2838,7 +2814,6 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <vector>
 
 namespace Catch {
     namespace Benchmark {
@@ -2855,7 +2830,7 @@ namespace Catch {
                 Detail::run_for_at_least<Clock>(
                     std::chrono::duration_cast<IDuration>( warmup_time ),
                     warmup_iterations,
-                    Detail::repeat( []() { return Clock::now(); } )
+                    Detail::repeat( [] { return Clock::now(); } )
                 );
 
                 std::vector<FDuration> times;
@@ -2887,7 +2862,6 @@ namespace Catch {
 
 
 
-#include <vector>
 
 namespace Catch {
     namespace Benchmark {
@@ -2933,7 +2907,6 @@ namespace Catch {
 
 
 #include <algorithm>
-#include <vector>
 #include <cmath>
 
 namespace Catch {
@@ -2941,7 +2914,7 @@ namespace Catch {
         namespace Detail {
             template <typename Clock>
             std::vector<double> resolution(int k) {
-                const size_t points = static_cast<size_t>( k + 1 );
+                const size_t points = static_cast<size_t>( k ) + 1;
                 // To avoid overhead from the branch inside vector::push_back,
                 // we allocate them all and then overwrite.
                 std::vector<TimePoint<Clock>> times(points);
@@ -3049,7 +3022,6 @@ namespace Catch {
 
 
 
-#include <vector>
 
 namespace Catch {
     namespace Benchmark {
@@ -3076,12 +3048,7 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <algorithm>
-#include <chrono>
 #include <exception>
-#include <string>
-#include <cmath>
-#include <type_traits>
 
 namespace Catch {
     namespace Benchmark {
@@ -3243,13 +3210,17 @@ namespace Catch {
 #define INTERNAL_CATCH_GET_1_ARG(arg1, arg2, ...) arg1
 #define INTERNAL_CATCH_GET_2_ARG(arg1, arg2, ...) arg2
 
+// NOLINTBEGIN(bugprone-macro-parentheses): BenchmarkName and benchmarkIndex are names the macro declares
 #define INTERNAL_CATCH_BENCHMARK(BenchmarkName, name, benchmarkIndex)\
     if( Catch::Benchmark::Benchmark BenchmarkName{name} ) \
         BenchmarkName = [&](int benchmarkIndex)
+// NOLINTEND(bugprone-macro-parentheses)
 
+// NOLINTBEGIN(bugprone-macro-parentheses): BenchmarkName and benchmarkIndex are names the macro declares
 #define INTERNAL_CATCH_BENCHMARK_ADVANCED(BenchmarkName, name)\
     if( Catch::Benchmark::Benchmark BenchmarkName{name} ) \
         BenchmarkName = [&]
+// NOLINTEND(bugprone-macro-parentheses)
 
 #if defined(CATCH_CONFIG_PREFIX_ALL)
 
@@ -3274,7 +3245,6 @@ namespace Catch {
 
 
 #include <new>
-#include <type_traits>
 
 namespace Catch {
     namespace Benchmark {
@@ -3289,7 +3259,8 @@ namespace Catch {
                     new(&data) T(other.stored_object());
                 }
 
-                ObjectStorage(ObjectStorage&& other)
+                ObjectStorage(ObjectStorage&& other) noexcept(
+                    std::is_nothrow_move_constructible<T>::value )
                 {
                     new(data) T(CATCH_MOVE(other.stored_object()));
                 }
@@ -3345,9 +3316,10 @@ namespace Catch {
 
 
 
+
 namespace Catch {
 
-    enum class CaseSensitive { Yes, No };
+    enum class CaseSensitive : std::uint8_t { Yes, No };
 
 } // namespace Catch
 
@@ -3366,12 +3338,12 @@ namespace Catch {
 
 
 
-#include <string>
+
 
 namespace Catch
 {
     class WildcardPattern {
-        enum WildcardPosition {
+        enum WildcardPosition : std::uint8_t {
             NoWildcard = 0,
             WildcardAtStart = 1,
             WildcardAtEnd = 2,
@@ -3391,9 +3363,6 @@ namespace Catch
 }
 
 
-#include <iosfwd>
-#include <string>
-#include <vector>
 
 namespace Catch {
 
@@ -3495,8 +3464,6 @@ namespace Catch {
 
 
 
-#include <cassert>
-#include <new>
 
 namespace Catch {
 
@@ -3525,7 +3492,8 @@ namespace Catch {
 
         Optional( Optional const& _other ):
             nullableValue( _other ? new ( storage ) T( *_other ) : nullptr ) {}
-        Optional( Optional&& _other ):
+        Optional( Optional&& _other ) noexcept(
+            std::is_nothrow_move_constructible<T>::value ):
             nullableValue( _other ? new ( storage ) T( CATCH_MOVE( *_other ) )
                                   : nullptr ) {}
 
@@ -3536,7 +3504,8 @@ namespace Catch {
             }
             return *this;
         }
-        Optional& operator=( Optional&& _other ) {
+        Optional& operator=( Optional&& _other ) noexcept(
+            std::is_nothrow_move_constructible<T>::value ) {
             if ( &_other != this ) {
                 reset();
                 if ( _other ) {
@@ -3604,12 +3573,12 @@ namespace Catch {
 
 
 
-#include <string>
+
 
 namespace Catch {
 
     struct PathFilter {
-        enum class For {
+        enum class For : std::uint8_t {
             Section,
             Generator,
         };
@@ -3627,11 +3596,10 @@ namespace Catch {
 
 
 
-#include <cstdint>
 
 namespace Catch {
 
-    enum class GenerateFrom {
+    enum class GenerateFrom : std::uint8_t {
         Time,
         RandomDevice,
         //! Currently equivalent to RandomDevice, but can change at any point
@@ -3643,9 +3611,6 @@ namespace Catch {
 } // end namespace Catch
 
 
-#include <chrono>
-#include <string>
-#include <vector>
 
 namespace Catch {
 
@@ -3746,7 +3711,6 @@ namespace Catch {
 
 
 
-#include <iosfwd>
 
 namespace Catch {
 
@@ -3757,7 +3721,7 @@ namespace Catch {
         Version(    unsigned int _majorVersion,
                     unsigned int _minorVersion,
                     unsigned int _patchNumber,
-                    char const * const _branchName,
+                    char const * _branchName,
                     unsigned int _buildNumber );
 
         unsigned int const majorVersion;
@@ -3777,9 +3741,11 @@ namespace Catch {
 
 
 
+// NOLINTBEGIN(modernize-macro-to-enum): users test these in #if, which an enum cannot serve
 #define CATCH_VERSION_MAJOR 3
 #define CATCH_VERSION_MINOR 16
 #define CATCH_VERSION_PATCH 1
+// NOLINTEND(modernize-macro-to-enum)
 
 
 
@@ -3822,7 +3788,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -3922,7 +3887,6 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <vector>
 #include <tuple>
 
 namespace Catch {
@@ -3931,6 +3895,7 @@ namespace Generators {
 
     template<typename T>
     class IGenerator : public GeneratorUntypedBase {
+        // NOLINTNEXTLINE(portability-template-virtual-member-function): stringify() compiles for every T, falling back to "{?}", so instantiating it is always valid
         std::string stringifyImpl() const override {
             return ::Catch::Detail::stringify( get() );
         }
@@ -4164,7 +4129,6 @@ namespace Generators {
                                  [&]{ using namespace Catch::Generators; return makeGenerators( __VA_ARGS__ ); } ) //NOLINT(google-build-using-namespace)
 
 
-#include <cassert>
 
 namespace Catch {
 namespace Generators {
@@ -4470,7 +4434,6 @@ namespace Generators {
 
 
 
-#include <exception>
 
 namespace Catch {
 
@@ -4496,7 +4459,6 @@ namespace Catch {
 
 
 
-#include <cstdint>
 
 namespace Catch {
 
@@ -4553,9 +4515,6 @@ namespace Catch {
 
 
 #include <climits>
-#include <cstddef>
-#include <cstdint>
-#include <type_traits>
 
 // Note: We use the usual enable-disable-autodetect dance here even though
 //       we do not support these in CMake configuration options (yet?).
@@ -4625,8 +4584,8 @@ namespace Catch {
          */
         constexpr ExtendedMultResult<std::uint64_t>
         extendedMultPortable(std::uint64_t lhs, std::uint64_t rhs) {
-#define CarryBits( x ) ( x >> 32 )
-#define Digits( x ) ( x & 0xFF'FF'FF'FF )
+#define CarryBits( x ) ( ( x ) >> 32 )
+#define Digits( x ) ( ( x ) & 0xFF'FF'FF'FF )
             std::uint64_t lhs_low = Digits( lhs );
             std::uint64_t rhs_low = Digits( rhs );
             std::uint64_t low_low = ( lhs_low * rhs_low );
@@ -4650,7 +4609,7 @@ namespace Catch {
         inline ExtendedMultResult<std::uint64_t>
         extendedMult( std::uint64_t lhs, std::uint64_t rhs ) {
 #if defined( CATCH_CONFIG_UINT128 )
-            auto result = __uint128_t( lhs ) * __uint128_t( rhs );
+            auto result = static_cast<__uint128_t>( lhs ) * static_cast<__uint128_t>( rhs );
             return { static_cast<std::uint64_t>( result >> 64 ),
                      static_cast<std::uint64_t>( result ) };
 #elif defined( CATCH_CONFIG_MSVC_UMUL128 )
@@ -4881,11 +4840,7 @@ namespace Catch {
 }
 
 
-#include <cassert>
-#include <cmath>
-#include <cstdint>
 #include <limits>
-#include <type_traits>
 
 namespace Catch {
 
@@ -4962,8 +4917,6 @@ namespace Catch {
 } // end namespace Catch
 
 
-#include <cmath>
-#include <type_traits>
 
 namespace Catch {
 
@@ -5176,9 +5129,7 @@ random(T a, T b) {
 
 
 
-#include <cassert>
 #include <iterator>
-#include <type_traits>
 
 namespace Catch {
 namespace Generators {
@@ -5213,7 +5164,7 @@ public:
 
     bool next() override {
         m_current += m_step;
-        return (m_positive) ? (m_current < m_end) : (m_current > m_end);
+        return m_positive ? (m_current < m_end) : (m_current > m_end);
     }
 
     bool isFinite() const override { return true; }
@@ -5283,7 +5234,6 @@ auto from_range(Container const& cnt) {
 
 
 
-#include <cstdint>
 
 namespace Catch {
     //! Returns Catch2's current RNG seed.
@@ -5311,7 +5261,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -5339,7 +5288,6 @@ namespace Catch {
 
 
 
-#include <cstdint>
 
 namespace Catch {
 
@@ -5370,7 +5318,6 @@ namespace Catch {
 }
 
 
-#include <string>
 
 namespace Catch {
 
@@ -5423,7 +5370,6 @@ namespace Catch {
 #endif
 
 
-#include <string>
 
 namespace Catch {
 
@@ -5453,8 +5399,6 @@ namespace Catch {
 
 
 #include <map>
-#include <string>
-#include <vector>
 
 namespace Catch {
 
@@ -5620,8 +5564,6 @@ namespace Catch {
 
 
 
-#include <string>
-#include <vector>
 
 namespace Catch {
     using exceptionTranslateFunction = std::string(*)();
@@ -5646,7 +5588,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -5667,7 +5608,6 @@ namespace Catch {
 
 
 
-#include <vector>
 
 namespace Catch {
 
@@ -5711,7 +5651,6 @@ namespace Catch {
 
 
 
-#include <type_traits>
 
 namespace Catch {
     namespace Detail {
@@ -5747,6 +5686,7 @@ namespace Catch {
         template <typename T>
         using IsComparableNormalized_t = std::remove_reference_t<T>&;
 
+// NOLINTBEGIN(bugprone-macro-parentheses): op is an operator token
 #define CATCH_DEFINE_COMPARABLE_TRAIT( id, op )                               \
     template <typename, typename, typename = void>                            \
     struct is_##id##_comparable_impl : std::false_type {};                    \
@@ -5770,6 +5710,7 @@ namespace Catch {
     template <typename T>                                                     \
     using is_##id##_0_comparable =                                            \
         is_##id##_0_comparable_impl<IsComparableNormalized_t<T>>;
+// NOLINTEND(bugprone-macro-parentheses)
 
         // We need all 6 pre-spaceship comparison ops: <, <=, >, >=, ==, !=
         CATCH_DEFINE_COMPARABLE_TRAIT( lt, < )
@@ -5795,7 +5736,6 @@ namespace Catch {
 
 
 
-#include <type_traits>
 
 namespace Catch {
 namespace Detail {
@@ -5829,8 +5769,6 @@ namespace Detail {
 } // namespace Catch
 
 
-#include <type_traits>
-#include <iosfwd>
 
 /** \file
  * Why does decomposing look the way it does:
@@ -6100,6 +6038,7 @@ namespace Catch {
  * operators are used for each different `ExprLhs<T>`, so this avoids
  * a lot of wasted work.
  */
+// NOLINTBEGIN(bugprone-macro-parentheses): op is an operator token
 #define CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR( id, op )           \
     template <typename LhsT, typename RhsT>                                    \
     constexpr auto operator op( ExprLhs<LhsT>&& lhs, RhsT&& rhs )              \
@@ -6155,12 +6094,14 @@ namespace Catch {
         if ( lhs.getLhs() != 0 ) { throw_test_failure_exception(); }           \
         return { static_cast<bool>( 0 op rhs ), lhs.getLhs(), #op##_sr, rhs }; \
     }
+// NOLINTEND(bugprone-macro-parentheses)
 
     CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR( eq, == )
     CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR( ne, != )
 
 #undef CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR
 
+// NOLINTBEGIN(bugprone-macro-parentheses): op is an operator token
 #define CATCH_INTERNAL_DEFINE_EXPRESSION_COMPARISON_OPERATOR( id, op )         \
     template <typename LhsT, typename RhsT>                                    \
     constexpr auto operator op( ExprLhs<LhsT>&& lhs, RhsT&& rhs )              \
@@ -6210,6 +6151,7 @@ namespace Catch {
         if ( lhs.getLhs() != 0 ) { throw_test_failure_exception(); }           \
         return { static_cast<bool>( 0 op rhs ), lhs.getLhs(), #op##_sr, rhs }; \
     }
+// NOLINTEND(bugprone-macro-parentheses)
 
     CATCH_INTERNAL_DEFINE_EXPRESSION_COMPARISON_OPERATOR( lt, < )
     CATCH_INTERNAL_DEFINE_EXPRESSION_COMPARISON_OPERATOR( le, <= )
@@ -6291,7 +6233,6 @@ namespace Catch {
 #endif
 
 
-#include <string>
 
 namespace Catch {
 
@@ -6474,7 +6415,6 @@ namespace Catch {
 #endif
 
 
-#include <exception>
 
 #if defined(__cpp_lib_uncaught_exceptions) \
     && !defined(CATCH_INTERNAL_CONFIG_CPP17_UNCAUGHT_EXCEPTIONS)
@@ -6495,7 +6435,6 @@ namespace Catch {
 
 
 
-#include <cstddef>
 #include <initializer_list>
 
 // We want a simple polyfill over `std::empty`, `std::size` and so on
@@ -6628,7 +6567,6 @@ namespace Catch {
 
 
 
-#include <exception> // for `std::exception` in no-exception configuration
 
 namespace Catch {
 #if !defined(CATCH_CONFIG_DISABLE_EXCEPTIONS)
@@ -6690,7 +6628,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -6708,7 +6645,6 @@ namespace Catch {
 
 
 
-#include <cassert>
 
 namespace Catch {
 
@@ -6767,11 +6703,6 @@ namespace Catch {
 
 
 
-#include <cassert>
-#include <cmath>
-#include <cstdint>
-#include <utility>
-#include <limits>
 
 namespace Catch {
     namespace Detail {
@@ -6877,8 +6808,6 @@ namespace Detail {
 
 
 
-#include <iterator>
-#include <type_traits>
 
 namespace Catch {
     namespace Detail {
@@ -7013,7 +6942,7 @@ namespace Catch {
 namespace Catch {
 
     struct LeakDetector {
-        LeakDetector();
+        LeakDetector() noexcept;
         ~LeakDetector();
     };
 
@@ -7022,8 +6951,7 @@ namespace Catch {
 
 
 
-#include <cassert>
-#include <string>
+
 
 namespace Catch {
 
@@ -7032,7 +6960,7 @@ namespace Catch {
         virtual void activateImpl() = 0;
         virtual void deactivateImpl() = 0;
     public:
-        enum Kind {
+        enum Kind : std::uint8_t {
             //! No redirect (noop implementation)
             None,
             //! Redirect std::cout/std::cerr/std::clog streams internally
@@ -7090,7 +7018,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -7411,8 +7338,6 @@ namespace Catch {
 
 
 
-#include <string>
-#include <vector>
 
 namespace Catch {
 
@@ -7530,6 +7455,16 @@ struct AutoReg : Detail::NonCopyable {
              SourceLineInfo const& lineInfo,
              StringRef classOrMethod,
              NameAndTags const& nameAndTags ) noexcept;
+
+    /**
+     * Overload that makes the invoker itself, for the test methods: an
+     * invoker made in the caller would be allocated before this noexcept
+     * constructor could catch a failure.
+     */
+    AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+             SourceLineInfo const& lineInfo,
+             StringRef classOrMethod,
+             NameAndTags const& nameAndTags ) noexcept;
 };
 
 } // end namespace Catch
@@ -7606,7 +7541,7 @@ static int catchInternalSectionHint = 0;
                 void test(); \
             }; \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            Catch::makeTestInvoker( &TestName::test ),                    \
+            +[] { return Catch::makeTestInvoker( &TestName::test ); },    \
             CATCH_INTERNAL_LINEINFO,                                      \
             #ClassName##_catch_sr,                                        \
             Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */ \
@@ -7626,7 +7561,7 @@ static int catchInternalSectionHint = 0;
                 void test() const;                                            \
             };                                                                \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-                Catch::makeTestInvokerFixture( &TestName::test ),                    \
+                +[] { return Catch::makeTestInvokerFixture( &TestName::test ); }, \
                 CATCH_INTERNAL_LINEINFO,                                      \
                 #ClassName##_catch_sr,                                        \
                 Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */             \
@@ -7644,7 +7579,7 @@ static int catchInternalSectionHint = 0;
         CATCH_INTERNAL_SUPPRESS_UNUSED_VARIABLE_WARNINGS \
         namespace {                                                           \
         const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            Catch::makeTestInvoker( &QualifiedMethod ),                   \
+            +[] { return Catch::makeTestInvoker( &QualifiedMethod ); },   \
             CATCH_INTERNAL_LINEINFO,                                      \
             "&" #QualifiedMethod##_catch_sr,                              \
             Catch::NameAndTags{ __VA_ARGS__ } );                          \
@@ -7668,9 +7603,6 @@ static int catchInternalSectionHint = 0;
 
 
 
-#include <cstdint>
-#include <string>
-#include <vector>
 
 #ifdef __clang__
 #pragma clang diagnostic push
@@ -7811,6 +7743,7 @@ namespace Catch {
         constexpr StringRef operator+() const { return StringRef(); }
 
         template <typename T>
+        // NOLINTNEXTLINE(bugprone-return-const-ref-from-parameter): the macros use the result within the same full-expression as the value
         constexpr friend T const& operator+( T const& value, StreamEndStop ) {
             return value;
         }
@@ -7819,8 +7752,6 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <string>
-#include <vector>
 
 namespace Catch {
     struct MessageInfo;
@@ -7922,12 +7853,16 @@ namespace Catch {
     varName.captureValues( 0, __VA_ARGS__ )
 
 ///////////////////////////////////////////////////////////////////////////////
+// NOLINTBEGIN(bugprone-macro-parentheses): log is a stream expression, "x" << y, that the macro continues
 #define INTERNAL_CATCH_INFO( macroName, log ) \
     const Catch::ScopedMessage INTERNAL_CATCH_UNIQUE_NAME( scopedMessage )( Catch::MessageBuilder( macroName##_catch_sr, CATCH_INTERNAL_LINEINFO, Catch::ResultWas::Info ) << log )
+// NOLINTEND(bugprone-macro-parentheses)
 
 ///////////////////////////////////////////////////////////////////////////////
+// NOLINTBEGIN(bugprone-macro-parentheses): log is a stream expression, "x" << y, that the macro continues
 #define INTERNAL_CATCH_UNSCOPED_INFO( macroName, log ) \
     Catch::Detail::emplaceUnscopedMessage( Catch::MessageBuilder( macroName##_catch_sr, CATCH_INTERNAL_LINEINFO, Catch::ResultWas::Info ) << log )
+// NOLINTEND(bugprone-macro-parentheses)
 
 
 #if defined(CATCH_CONFIG_PREFIX_MESSAGES) && !defined(CATCH_CONFIG_DISABLE)
@@ -7971,8 +7906,7 @@ namespace Catch {
 
 
 
-#include <string>
-#include <vector>
+
 
 namespace Catch {
 
@@ -8042,7 +7976,7 @@ namespace TestCaseTracking {
         virtual bool isFilteredImpl() const = 0;
 
     protected:
-        enum CycleState {
+        enum CycleState : std::uint8_t {
             NotStarted,
             Executing,
             ExecutingChildren,
@@ -8156,7 +8090,7 @@ namespace TestCaseTracking {
 
     class TrackerContext {
 
-        enum RunState {
+        enum RunState : std::uint8_t {
             NotStarted,
             Executing,
             CompletedCycle
@@ -8272,7 +8206,6 @@ namespace Catch {
 } // namespace Catch
 
 
-#include <string>
 
 namespace Catch {
 
@@ -8425,7 +8358,6 @@ namespace Catch {
 
 
 
-#include <cstdint>
 
 namespace Catch {
 
@@ -8449,7 +8381,7 @@ namespace Catch {
         Section( SectionInfo&& info );
         Section( SourceLineInfo const& _lineInfo,
                  StringRef _name,
-                 const char* const = nullptr );
+                 const char* = nullptr );
         ~Section();
 
         // This indicates whether the section should be executed or not
@@ -8497,7 +8429,7 @@ namespace Catch {
         // symbol for static analysis.
         // The arguments are used as a dummy for checking warnings in the passed
         // expressions.
-        int GetNewSectionHint( StringRef, const char* const = nullptr );
+        int GetNewSectionHint( StringRef, const char* = nullptr );
     } // namespace Detail
 } // namespace Catch
 
@@ -8568,8 +8500,6 @@ namespace Catch {
 
 
 
-#include <vector>
-#include <exception>
 
 namespace Catch {
 
@@ -8583,13 +8513,21 @@ namespace Catch {
 #endif
     };
 
+    namespace Detail {
+        /**
+         * Records the exception being handled as a startup exception, for
+         * the registrars of global objects: they must not throw, so they
+         * catch everything and report it once the run starts.
+         */
+        void registerStartupException() noexcept;
+    } // namespace Detail
+
 } // end namespace Catch
 
 
 
 
 
-#include <iosfwd>
 
 namespace Catch {
 
@@ -8602,10 +8540,6 @@ namespace Catch {
 
 
 
-#include <cstdint>
-#include <string>
-#include <iosfwd>
-#include <vector>
 
 namespace Catch {
 
@@ -8662,7 +8596,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -8679,8 +8612,6 @@ namespace Catch {
 } // end namespace Catch
 
 
-#include <map>
-#include <string>
 
 namespace Catch {
     struct SourceLineInfo;
@@ -8778,9 +8709,9 @@ namespace Catch {
                     (void)expander{(reg_test(Types{}, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index]), Tags } ), index++)... };/* NOLINT */ \
                 }\
             };\
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = [](){\
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
             TestName<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>();\
-            return 0;\
+            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
         }();\
         }\
         }\
@@ -8827,11 +8758,11 @@ namespace Catch {
                     (void)expander{(Catch::AutoReg( &TestFuncName<Types>, CATCH_INTERNAL_LINEINFO, Catch::StringRef(), Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index / num_types]) + '<' + types_list[index % num_types] + '>', Tags } ), index++)... };/* NOLINT */\
                 }                                                     \
             };                                                        \
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = [](){ \
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY { \
                 using TestInit = typename create<TestName, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type; \
                 TestInit t;                                           \
                 t.reg_tests();                                        \
-                return 0;                                             \
+                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;                                             \
             }();                                                      \
         }                                                             \
         }                                                             \
@@ -8873,11 +8804,11 @@ namespace Catch {
                 (void)expander{(Catch::AutoReg( &TestFunc<Types>, CATCH_INTERNAL_LINEINFO, Catch::StringRef(), Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */\
             }                                                     \
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = [](){ \
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY { \
                 using TestInit = typename convert<TestName, TmplList>::type; \
                 TestInit t;                                           \
                 t.reg_tests();                                        \
-                return 0;                                             \
+                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;                                             \
             }();                                                      \
         }}\
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION                       \
@@ -8909,9 +8840,9 @@ namespace Catch {
                     (void)expander{(reg_test(Types{}, #ClassName, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index]), Tags } ), index++)... };/* NOLINT */ \
                 }\
             };\
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = [](){\
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
                 TestNameClass<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>();\
-                return 0;\
+                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
             }();\
         }\
         }\
@@ -8934,6 +8865,7 @@ namespace Catch {
         INTERNAL_CATCH_EXPAND_VARGS( INTERNAL_CATCH_TEMPLATE_TEST_CASE_METHOD_2( INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEMPLATE_TEST_CLASS_ ), INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEMPLATE_TEST_ ) , ClassName, Name, Tags, Signature, __VA_ARGS__ ) )
 #endif
 
+// NOLINTBEGIN(bugprone-macro-parentheses): ClassName is a template name and TestName a name the macro declares
 #define INTERNAL_CATCH_TEMPLATE_PRODUCT_TEST_CASE_METHOD_2(TestNameClass, TestName, ClassName, Name, Tags, Signature, TmplTypes, TypesList)\
     CATCH_INTERNAL_START_WARNINGS_SUPPRESSION \
     CATCH_INTERNAL_SUPPRESS_GLOBALS_WARNINGS \
@@ -8960,17 +8892,18 @@ namespace Catch {
                 (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index / num_types]) + '<' + types_list[index % num_types] + '>', Tags } ), index++)... };/* NOLINT */ \
             }\
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = [](){\
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
             using TestInit = typename create<TestNameClass, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type;\
             TestInit t;\
             t.reg_tests();\
-            return 0;\
+            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
         }(); \
     }\
     }\
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
     template<typename TestType> \
     void TestName<TestType>::test()
+// NOLINTEND(bugprone-macro-parentheses)
 
 #ifndef CATCH_CONFIG_TRADITIONAL_MSVC_PREPROCESSOR
     #define INTERNAL_CATCH_TEMPLATE_PRODUCT_TEST_CASE_METHOD( ClassName, Name, Tags, ... )\
@@ -8988,6 +8921,7 @@ namespace Catch {
         INTERNAL_CATCH_EXPAND_VARGS( INTERNAL_CATCH_TEMPLATE_PRODUCT_TEST_CASE_METHOD_2( INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEMPLATE_TEST_ ), INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEMPLATE_TEST_ ), ClassName, Name, Tags, Signature,__VA_ARGS__ ) )
 #endif
 
+// NOLINTBEGIN(bugprone-macro-parentheses): ClassName is a template name and TestName a name the macro declares
 #define INTERNAL_CATCH_TEMPLATE_LIST_TEST_CASE_METHOD_2( TestNameClass, TestName, ClassName, Name, Tags, TmplList) \
     CATCH_INTERNAL_START_WARNINGS_SUPPRESSION \
     CATCH_INTERNAL_SUPPRESS_GLOBALS_WARNINGS \
@@ -9009,16 +8943,17 @@ namespace Catch {
                 (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName##_catch_sr, Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */ \
             }\
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = [](){\
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
             using TestInit = typename convert<TestNameClass, TmplList>::type;\
             TestInit t;\
             t.reg_tests();\
-            return 0;\
+            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
         }(); \
     }}\
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
     template<typename TestType> \
     void TestName<TestType>::test()
+// NOLINTEND(bugprone-macro-parentheses)
 
 #define INTERNAL_CATCH_TEMPLATE_LIST_TEST_CASE_METHOD(ClassName, Name, Tags, TmplList) \
         INTERNAL_CATCH_TEMPLATE_LIST_TEST_CASE_METHOD_2( INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEMPLATE_TEST_ ), INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEMPLATE_TEST_ ), ClassName, Name, Tags, TmplList )
@@ -9027,7 +8962,6 @@ namespace Catch {
 
 
 
-#include <cstdint>
 
 namespace Catch {
 
@@ -9048,7 +8982,6 @@ namespace Catch {
 
 
 
-#include <vector>
 
 namespace Catch {
 
@@ -9255,21 +9188,20 @@ namespace Catch {
 
 
 
+
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wpadded"
 #endif
 
 
-#include <vector>
-#include <string>
 
 namespace Catch {
 
     class ITagAliasRegistry;
 
     class TestSpecParser {
-        enum Mode{ None, Name, QuotedName, Tag, EscapedName };
+        enum Mode : std::uint8_t { None, Name, QuotedName, Tag, EscapedName };
         Mode m_mode = None;
         Mode lastMode = None;
         bool m_exclusion = false;
@@ -9310,7 +9242,7 @@ namespace Catch {
         // Adds the current pattern as a tag
         void addTagPattern();
 
-        inline void addCharToPattern(char c) {
+        void addCharToPattern(char c) {
             m_substring += c;
             m_patternName += c;
             m_realPatternPos++;
@@ -9337,7 +9269,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 
 namespace Catch {
@@ -9372,7 +9303,6 @@ namespace Catch {
  * from non-void function after a `FAIL` or `SKIP`.
  */
 
-#include <exception>
 
 #if defined( __cpp_lib_unreachable ) && __cpp_lib_unreachable > 202202L
 #    include <utility>
@@ -9436,7 +9366,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 
@@ -9532,8 +9461,6 @@ namespace Catch {
 
 
 
-#include <string>
-#include <vector>
 
 namespace Catch {
 namespace Matchers {
@@ -9804,9 +9731,6 @@ namespace Matchers {
 
 
 #include <array>
-#include <algorithm>
-#include <string>
-#include <type_traits>
 
 namespace Catch {
 namespace Matchers {
@@ -9914,7 +9838,7 @@ namespace Matchers {
             MatchAllOfGeneric(MatchAllOfGeneric const&) = delete;
             MatchAllOfGeneric& operator=(MatchAllOfGeneric const&) = delete;
             constexpr MatchAllOfGeneric( MatchAllOfGeneric&& ) = default;
-            constexpr MatchAllOfGeneric& operator=(MatchAllOfGeneric&&) = default;
+            constexpr MatchAllOfGeneric& operator=(MatchAllOfGeneric&&) noexcept = default;
 
             constexpr MatchAllOfGeneric(
                 MatcherTs const&... matchers CATCH_ATTR_LIFETIMEBOUND )
@@ -9975,7 +9899,7 @@ namespace Matchers {
             MatchAnyOfGeneric(MatchAnyOfGeneric const&) = delete;
             MatchAnyOfGeneric& operator=(MatchAnyOfGeneric const&) = delete;
             constexpr MatchAnyOfGeneric( MatchAnyOfGeneric&& ) = default;
-            constexpr MatchAnyOfGeneric& operator=(MatchAnyOfGeneric&&) = default;
+            constexpr MatchAnyOfGeneric& operator=(MatchAnyOfGeneric&&) noexcept = default;
 
             constexpr MatchAnyOfGeneric(
                 MatcherTs const&... matchers CATCH_ATTR_LIFETIMEBOUND )
@@ -10038,7 +9962,7 @@ namespace Matchers {
             MatchNotOfGeneric(MatchNotOfGeneric const&) = delete;
             MatchNotOfGeneric& operator=(MatchNotOfGeneric const&) = delete;
             constexpr MatchNotOfGeneric( MatchNotOfGeneric&& ) = default;
-            constexpr MatchNotOfGeneric& operator=(MatchNotOfGeneric&&) = default;
+            constexpr MatchNotOfGeneric& operator=(MatchNotOfGeneric&&) noexcept = default;
 
             constexpr explicit MatchNotOfGeneric(
                 MatcherT const& matcher CATCH_ATTR_LIFETIMEBOUND )
@@ -10206,7 +10130,6 @@ namespace Catch {
 
 
 #include <functional>
-#include <type_traits>
 
 namespace Catch {
     namespace Matchers {
@@ -10434,7 +10357,6 @@ namespace Matchers {
 
 
 
-#include <string>
 
 namespace Catch {
 namespace Matchers {
@@ -10640,7 +10562,6 @@ namespace Catch {
 
 
 
-#include <functional>
 
 namespace Catch {
     namespace Matchers {
@@ -10790,7 +10711,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
 namespace Matchers {
@@ -10860,7 +10780,6 @@ namespace Matchers {
 
 
 
-#include <algorithm>
 
 namespace Catch {
 namespace Matchers {
@@ -11163,7 +11082,6 @@ namespace Catch {
 
 
 
-#include <type_traits>
 
 namespace Catch {
 
@@ -11217,8 +11135,13 @@ namespace Catch {
         };
 
     public:
-        ListenerRegistrar(StringRef listenerName) {
-            registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
+        ListenerRegistrar(StringRef listenerName) noexcept {
+            CATCH_TRY {
+                registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
+            } CATCH_CATCH_ALL {
+                // Do not throw when constructing global objects
+                Detail::registerStartupException();
+            }
         }
     };
 }
@@ -11246,8 +11169,6 @@ namespace Catch {
 
 
 
-#include <string>
-#include <vector>
 
 namespace Catch {
 
@@ -11307,7 +11228,7 @@ namespace Catch {
 namespace Catch {
 
     struct RegistrarForTagAliases {
-        RegistrarForTagAliases( char const* alias, char const* tag, SourceLineInfo const& lineInfo );
+        RegistrarForTagAliases( char const* alias, char const* tag, SourceLineInfo const& lineInfo ) noexcept;
     };
 
 } // end namespace Catch
@@ -11394,12 +11315,24 @@ namespace Catch {
   // "BDD-style" convenience wrappers
   #define CATCH_SCENARIO( ... ) CATCH_TEST_CASE( "Scenario: " __VA_ARGS__ )
   #define CATCH_SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TEST_CASE_METHOD( className, "Scenario: " __VA_ARGS__ )
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_GIVEN( desc )     INTERNAL_CATCH_DYNAMIC_SECTION( "    Given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_GIVEN( desc ) INTERNAL_CATCH_DYNAMIC_SECTION( "And given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_WHEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     When: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_WHEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( " And when: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_THEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     Then: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_THEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( "      And: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #elif defined(CATCH_CONFIG_PREFIX_ALL) && defined(CATCH_CONFIG_DISABLE) // ^^ prefixed, implemented | vv prefixed, disabled
 
@@ -11440,12 +11373,24 @@ namespace Catch {
   // "BDD-style" convenience wrappers
   #define CATCH_SCENARIO( ... ) INTERNAL_CATCH_TESTCASE_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ))
   #define CATCH_SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TESTCASE_METHOD_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ), className )
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #elif !defined(CATCH_CONFIG_PREFIX_ALL) && !defined(CATCH_CONFIG_DISABLE) // ^^ prefixed, disabled | vv unprefixed, implemented
 
@@ -11500,12 +11445,24 @@ namespace Catch {
   // "BDD-style" convenience wrappers
   #define SCENARIO( ... ) TEST_CASE( "Scenario: " __VA_ARGS__ )
   #define SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TEST_CASE_METHOD( className, "Scenario: " __VA_ARGS__ )
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define GIVEN( desc )     INTERNAL_CATCH_DYNAMIC_SECTION( "    Given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_GIVEN( desc ) INTERNAL_CATCH_DYNAMIC_SECTION( "And given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define WHEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     When: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_WHEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( " And when: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define THEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     Then: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_THEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( "      And: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #elif !defined(CATCH_CONFIG_PREFIX_ALL) && defined(CATCH_CONFIG_DISABLE) // ^^ unprefixed, implemented | vv unprefixed, disabled
 
@@ -11547,12 +11504,24 @@ namespace Catch {
   #define SCENARIO( ... ) INTERNAL_CATCH_TESTCASE_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ) )
   #define SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TESTCASE_METHOD_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ), className )
 
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #endif // ^^ unprefixed, disabled
 
@@ -11887,7 +11856,6 @@ namespace Catch {
 
 
 
-#include <exception>
 
 namespace Catch {
     namespace Detail {
@@ -11928,16 +11896,22 @@ namespace Catch {
 
     public:
         template<typename T>
-        ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) {
-            Detail::registerTranslatorImpl(
-                Detail::make_unique<ExceptionTranslator<T>>(
-                    translateFunction ) );
+        ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
+            CATCH_TRY {
+                Detail::registerTranslatorImpl(
+                    Detail::make_unique<ExceptionTranslator<T>>(
+                        translateFunction ) );
+            } CATCH_CATCH_ALL {
+                // Do not throw when constructing global objects
+                Detail::registerStartupException();
+            }
         }
     };
 
 } // namespace Catch
 
 ///////////////////////////////////////////////////////////////////////////////
+// NOLINTBEGIN(bugprone-macro-parentheses): signature is a parameter declaration and translatorName a name the macro declares
 #define INTERNAL_CATCH_TRANSLATE_EXCEPTION2( translatorName, signature ) \
     static std::string translatorName( signature ); \
     CATCH_INTERNAL_START_WARNINGS_SUPPRESSION \
@@ -11945,6 +11919,7 @@ namespace Catch {
     namespace{ const Catch::ExceptionTranslatorRegistrar INTERNAL_CATCH_UNIQUE_NAME( catch_internal_ExceptionRegistrar )( &translatorName ); } \
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
     static std::string translatorName( signature )
+// NOLINTEND(bugprone-macro-parentheses)
 
 #define INTERNAL_CATCH_TRANSLATE_EXCEPTION( signature ) INTERNAL_CATCH_TRANSLATE_EXCEPTION2( INTERNAL_CATCH_UNIQUE_NAME( catch_internal_ExceptionTranslator ), signature )
 
@@ -11966,19 +11941,11 @@ namespace Catch {
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <cstddef>
+
 #include <cstdlib>
-#include <exception>
-#include <functional>
-#include <limits>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <string>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
 
 namespace Progmasoft::Catch3
 {
@@ -11993,8 +11960,7 @@ namespace Progmasoft::Catch3
     /// uninteresting call: as a failure, with a warning, or silently. The
     /// last two answer it with the default action. A call that expectations
     /// exist for and none of them takes fails whatever the strictness.
-    enum class MockStrictness
-    {
+    enum class MockStrictness : std::uint8_t {
         Strict,
         Naggy,
         Nice,
@@ -12447,7 +12413,7 @@ namespace Progmasoft::Catch3
                 else if constexpr (std::is_copy_constructible_v<Result>)
                 {
                     return Does([held = static_cast<Result>(std::forward<Value>(
-                                     value))](Arguments...) -> Result {
+                                     value))](const Arguments&...) -> Result {
                         return held;
                     });
                 }
@@ -12489,9 +12455,12 @@ namespace Progmasoft::Catch3
                     });
             }
 
-        protected:
+        private:
+            // Only the class that derives from it, its Derived, makes one.
             MockActions() = default;
+            friend Derived;
 
+        protected:
             // Empty until Returns, Does or Throws.
             std::shared_ptr<std::function<Result(Arguments...)>> action;
         };
@@ -13053,11 +13022,18 @@ namespace Progmasoft::Catch3
             const auto index = state.Calls++;
             Decision decision;
             decision.line = state.Line;
-            decision.action = index < expectation.once.size()
-                                  ? expectation.once[index]
-                              : expectation.action != nullptr
-                                  ? expectation.action
-                                  : DefaultFor(values);
+            if (index < expectation.once.size())
+            {
+                decision.action = expectation.once[index];
+            }
+            else if (expectation.action != nullptr)
+            {
+                decision.action = expectation.action;
+            }
+            else
+            {
+                decision.action = DefaultFor(values);
+            }
             for (const auto &sequence : state.Sequences)
             {
                 decision.message += sequence->Enter(state);
@@ -13336,6 +13312,7 @@ namespace Progmasoft::Catch3
     CATCH3_INTERNAL_MOCK_CONCAT(CATCH3_INTERNAL_MOCK_LIST_, count)             \
     (each, signature)
 
+// NOLINTBEGIN(bugprone-macro-parentheses): arguments is a parenthesized parameter list, result and specifiers are tokens of the declaration
 #define CATCH3_INTERNAL_MOCK_DECLARE(result,                                   \
                                      name,                                     \
                                      field,                                    \
@@ -13354,6 +13331,7 @@ namespace Progmasoft::Catch3
     {                                                                          \
         #name, CATCH_INTERNAL_LINEINFO                                         \
     }
+// NOLINTEND(bugprone-macro-parentheses)
 #define CATCH3_INTERNAL_MOCK_SPLIT(result, name, field, arguments, ...)        \
     CATCH3_INTERNAL_MOCK_EXPAND(CATCH3_INTERNAL_MOCK_DECLARE(                  \
         result,                                                                \
@@ -13401,12 +13379,6 @@ namespace Progmasoft::Catch3
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <cstddef>
-#include <functional>
-#include <memory>
-#include <tuple>
-#include <type_traits>
-#include <utility>
 
 // Actions to pass to WillOnce, WillRepeatedly, WillByDefault and Does, and to
 // compose: each takes the arguments of the call it answers.
@@ -13550,8 +13522,8 @@ namespace Progmasoft::Catch3::Actions
             return DoAllAction<
                 Last,
                 std::tuple_element_t<Indices, std::decay_t<All>>...>(
-                std::make_tuple(std::get<Indices>(std::move(all))...),
-                std::get<count - 1>(std::move(all)));
+                std::make_tuple(std::get<Indices>(std::forward<All>(all))...),
+                std::get<count - 1>(std::forward<All>(all)));
         }
     } // namespace Detail
 
@@ -13769,9 +13741,6 @@ namespace Progmasoft::Catch3::Actions
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <cstdint>
-#include <functional>
-#include <string>
 
 namespace Progmasoft::Catch3 {
 

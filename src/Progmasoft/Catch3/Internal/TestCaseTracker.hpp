@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
+#include <cstdint>
+
 #include <Progmasoft/Catch3/Internal/LifetimeBound.hpp>
 #include <Progmasoft/Catch3/Internal/SourceLineInfo.hpp>
 #include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
@@ -84,7 +86,7 @@ namespace TestCaseTracking {
         virtual bool isFilteredImpl() const = 0;
 
     protected:
-        enum CycleState {
+        enum CycleState : std::uint8_t {
             NotStarted,
             Executing,
             ExecutingChildren,
@@ -198,7 +200,7 @@ namespace TestCaseTracking {
 
     class TrackerContext {
 
-        enum RunState {
+        enum RunState : std::uint8_t {
             NotStarted,
             Executing,
             CompletedCycle

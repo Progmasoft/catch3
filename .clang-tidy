@@ -78,5 +78,8 @@ Checks: >-
 WarningsAsErrors: '*'
 HeaderFilterRegex: '/(src|tests|examples|tools|fuzzing|benchmarks|extras)/'
 FormatStyle:     none
-CheckOptions: []
+# A positive literal has no sign bit to misread, so 0x80 | code and 1 << 3 are
+# left alone; a signed variable or expression is still reported.
+CheckOptions:
+  bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
 ...

@@ -3,7 +3,9 @@
 #pragma once
 
 #include <filesystem>
+#include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 
@@ -29,6 +31,21 @@ namespace Progmasoft::Catch3::Tools
     /// Reads `#include <name>` or `#include "name"`, written exactly so.
     [[nodiscard]] std::optional<IncludedFile>
     ParseInclude(std::string_view line);
+
+    /// Decides which lines of an output file to keep: a standard include
+    /// the output already has outside every condition is left out. The first
+    /// one comes earlier and always applies, so the repeat changes nothing.
+    class IncludeFilter final
+    {
+    public:
+        /// Whether to keep `line`, the next line of the output.
+        [[nodiscard]] bool
+        Keep(std::string_view line);
+
+    private:
+        int conditionDepth_ = 0;
+        std::set<std::string, std::less<>> unconditionalIncludes_;
+    };
 
     /// "3.16.1", or "3.17.0-preview.1", from the source of EngineVersion.cpp.
     [[nodiscard]] std::optional<std::string>

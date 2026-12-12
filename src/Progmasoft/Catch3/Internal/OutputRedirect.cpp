@@ -301,6 +301,7 @@ namespace Catch {
         }
     }
 
+    // NOLINTNEXTLINE(bugprone-unsafe-to-allow-exceptions): restoring the redirect is a file operation that can fail, and the failure propagates to the caller when no exception is in flight
     RedirectGuard::~RedirectGuard() noexcept( false ) {
         if ( m_moved ) { return; }
         // Skip cases where there is no actual state change.

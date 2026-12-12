@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
+#include <cstdint>
+
 #include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
 
 #include <cassert>
@@ -19,7 +21,7 @@ namespace Catch {
         virtual void activateImpl() = 0;
         virtual void deactivateImpl() = 0;
     public:
-        enum Kind {
+        enum Kind : std::uint8_t {
             //! No redirect (noop implementation)
             None,
             //! Redirect std::cout/std::cerr/std::clog streams internally

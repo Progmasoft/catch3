@@ -242,12 +242,20 @@ namespace Progmasoft::Catch3::Runner
         if (show)
         {
             ClearProgress();
-            const char *colour = failed       ? kRed
-                                 : test.flaky ? kYellow
-                                 : test.outcome == Outcome::kSkipped
-                                         || test.outcome == Outcome::kBlocked
-                                     ? kGrey
-                                     : kGreen;
+            const char *colour = kGreen;
+            if (failed)
+            {
+                colour = kRed;
+            }
+            else if (test.flaky)
+            {
+                colour = kYellow;
+            }
+            else if (test.outcome == Outcome::kSkipped
+                     || test.outcome == Outcome::kBlocked)
+            {
+                colour = kGrey;
+            }
             std::string line
                 = Paint(Label(test), colour) + " " + test.name + " "
                   + Paint("(" + Duration(test.DurationMicroseconds()) + ")",

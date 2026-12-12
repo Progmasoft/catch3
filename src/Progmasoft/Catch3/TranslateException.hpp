@@ -9,6 +9,7 @@
 
 #include <Progmasoft/Catch3/Interfaces/IExceptionTranslator.hpp>
 #include <Progmasoft/Catch3/Internal/CompilerCapabilities.hpp>
+#include <Progmasoft/Catch3/Internal/StartupExceptionRegistry.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
 
 #include <exception>
@@ -52,16 +53,22 @@ namespace Catch {
 
     public:
         template<typename T>
-        ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) {
-            Detail::registerTranslatorImpl(
-                Detail::make_unique<ExceptionTranslator<T>>(
-                    translateFunction ) );
+        ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
+            CATCH_TRY {
+                Detail::registerTranslatorImpl(
+                    Detail::make_unique<ExceptionTranslator<T>>(
+                        translateFunction ) );
+            } CATCH_CATCH_ALL {
+                // Do not throw when constructing global objects
+                Detail::registerStartupException();
+            }
         }
     };
 
 } // namespace Catch
 
 ///////////////////////////////////////////////////////////////////////////////
+// NOLINTBEGIN(bugprone-macro-parentheses): signature is a parameter declaration and translatorName a name the macro declares
 #define INTERNAL_CATCH_TRANSLATE_EXCEPTION2( translatorName, signature ) \
     static std::string translatorName( signature ); \
     CATCH_INTERNAL_START_WARNINGS_SUPPRESSION \
@@ -69,6 +76,7 @@ namespace Catch {
     namespace{ const Catch::ExceptionTranslatorRegistrar INTERNAL_CATCH_UNIQUE_NAME( catch_internal_ExceptionRegistrar )( &translatorName ); } \
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
     static std::string translatorName( signature )
+// NOLINTEND(bugprone-macro-parentheses)
 
 #define INTERNAL_CATCH_TRANSLATE_EXCEPTION( signature ) INTERNAL_CATCH_TRANSLATE_EXCEPTION2( INTERNAL_CATCH_UNIQUE_NAME( catch_internal_ExceptionTranslator ), signature )
 

@@ -318,7 +318,7 @@ TEST_CASE( "Scoped messages do not leave block with an exception", "[messages][i
     try {
         INFO( "Should not be in scope at the end" );
         throw std::runtime_error( "ex" );
-    } catch (std::exception const&) {}
+    } catch (std::exception const&) {} // NOLINT(bugprone-empty-catch): the throw only takes the message out of scope
 
     REQUIRE( false );
 }
@@ -333,7 +333,7 @@ TEST_CASE( "Captures do not leave block with an exception",
     try {
         CAPTURE( c );
         throw std::runtime_error( "ex" );
-    } catch ( std::exception const& ) {}
+    } catch ( std::exception const& ) {} // NOLINT(bugprone-empty-catch): the throw only takes the capture out of scope
 
     REQUIRE( false );
 }

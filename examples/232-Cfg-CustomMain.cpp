@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
   for ( int i = 0; i < argc; ++i ) {
       std::string const argument = argv[i];
       if ( argument.rfind( "--height=", 0 ) == 0 ) {
-          height = std::atoi( argument.c_str() + 9 );
+          height = std::stoi( argument.substr( 9 ) );
       } else {
           arguments.push_back( argv[i] );
       }

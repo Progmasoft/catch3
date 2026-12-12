@@ -57,7 +57,7 @@ namespace Catch {
 
         template<typename T>
         std::string rawMemoryToString( const T& object ) {
-          return rawMemoryToString( &object, sizeof(object) );
+          return rawMemoryToString( static_cast<const void*>( &object ), sizeof( T ) );
         }
 
         template<typename T,typename = void>

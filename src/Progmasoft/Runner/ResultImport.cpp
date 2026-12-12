@@ -283,10 +283,15 @@ namespace Progmasoft::Catch3::Runner
         }
         if (category == FailureCategory::kNone)
         {
-            category = outcome == Outcome::kCrashed ? FailureCategory::kCrash
-                       : outcome == Outcome::kTimedOut
-                           ? FailureCategory::kTimeout
-                           : FailureCategory::kAssertion;
+            category = FailureCategory::kAssertion;
+            if (outcome == Outcome::kCrashed)
+            {
+                category = FailureCategory::kCrash;
+            }
+            else if (outcome == Outcome::kTimedOut)
+            {
+                category = FailureCategory::kTimeout;
+            }
         }
         if (message.empty())
         {

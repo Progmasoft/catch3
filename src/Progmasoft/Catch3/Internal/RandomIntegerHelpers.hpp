@@ -81,8 +81,8 @@ namespace Catch {
          */
         constexpr ExtendedMultResult<std::uint64_t>
         extendedMultPortable(std::uint64_t lhs, std::uint64_t rhs) {
-#define CarryBits( x ) ( x >> 32 )
-#define Digits( x ) ( x & 0xFF'FF'FF'FF )
+#define CarryBits( x ) ( ( x ) >> 32 )
+#define Digits( x ) ( ( x ) & 0xFF'FF'FF'FF )
             std::uint64_t lhs_low = Digits( lhs );
             std::uint64_t rhs_low = Digits( rhs );
             std::uint64_t low_low = ( lhs_low * rhs_low );

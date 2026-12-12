@@ -182,7 +182,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 
 #include <filesystem>
-#include <string>
 #include <vector>
 
 namespace Progmasoft::Catch3::Runner
@@ -222,9 +221,6 @@ namespace Progmasoft::Catch3::Runner
 
 #include <cstddef>
 #include <cstdint>
-#include <optional>
-#include <string>
-#include <vector>
 
 namespace Progmasoft::Catch3
 {
@@ -499,24 +495,15 @@ namespace Progmasoft::Catch3
     IsFailure(Outcome outcome) noexcept;
 } // namespace Progmasoft::Catch3
 #include <chrono>
-#include <cstdint>
-#include <filesystem>
 #include <map>
-#include <optional>
-#include <string>
-#include <vector>
 
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <cstdint>
 #include <initializer_list>
 #include <memory>
-#include <string>
 #include <string_view>
-#include <utility>
-#include <vector>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -843,11 +830,6 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <chrono>
-#include <cstddef>
-#include <optional>
-#include <string>
-#include <vector>
 
 
 namespace Catch
@@ -950,13 +932,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <chrono>
-#include <cstdint>
-#include <cstddef>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <vector>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1177,12 +1152,6 @@ namespace Progmasoft::Catch3::Runner
     WorkerArguments(const Options &options);
 } // namespace Progmasoft::Catch3::Runner
 
-#include <chrono>
-#include <cstdint>
-#include <map>
-#include <optional>
-#include <string>
-#include <vector>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1254,7 +1223,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 
 
-#include <string>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1290,9 +1258,7 @@ namespace Progmasoft::Catch3::Runner
 
 
 
-#include <cstddef>
 #include <cstdio>
-#include <string>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1352,12 +1318,6 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <cstdint>
-#include <filesystem>
-#include <map>
-#include <string>
-#include <utility>
-#include <vector>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -1429,8 +1389,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include <functional>
-#include <memory>
-#include <string>
 
 
 namespace Catch
@@ -1489,11 +1447,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <chrono>
-#include <filesystem>
-#include <string>
-#include <string_view>
-#include <vector>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1558,10 +1511,6 @@ namespace Progmasoft::Catch3::Runner
 
 
 #include <array>
-#include <cstdint>
-#include <filesystem>
-#include <string>
-#include <string_view>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1615,15 +1564,6 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <chrono>
-#include <cstdint>
-#include <filesystem>
-#include <memory>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -1884,11 +1824,6 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <filesystem>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <vector>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -1927,8 +1862,6 @@ namespace Progmasoft::Catch3::Runner
 
 
 #include <mutex>
-#include <optional>
-#include <string>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -1998,11 +1931,6 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <cstdint>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <vector>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -2138,9 +2066,6 @@ namespace Progmasoft::Catch3::Runner
 
 
 
-#include <functional>
-#include <string>
-#include <vector>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -2186,15 +2111,7 @@ namespace Progmasoft::Catch3::Runner
 
 // The state the scheduler keeps of jobs, workers and tests.
 
-#include <chrono>
-#include <cstddef>
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <string>
-#include <string_view>
 #include <thread>
-#include <vector>
 
 
 namespace Progmasoft::Catch3::Runner::Scheduling
@@ -2348,9 +2265,6 @@ namespace Progmasoft::Catch3::Runner::Scheduling
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <array>
-#include <optional>
-#include <string>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -2376,9 +2290,6 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <filesystem>
-#include <string>
-#include <vector>
 
 namespace Progmasoft::Catch3
 {
@@ -2417,7 +2328,6 @@ namespace Progmasoft::Catch3
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include <iosfwd>
-#include <string>
 
 namespace Progmasoft::Catch3
 {
@@ -2622,8 +2532,6 @@ namespace Catch {
 
 
 #include <algorithm>
-#include <chrono>
-#include <cmath>
 
 namespace Catch {
     namespace Benchmark {
@@ -2681,7 +2589,6 @@ namespace Catch {
 // Adapted from donated nonius code.
 
 
-#include <vector>
 
 namespace Catch {
     namespace Benchmark {
@@ -2797,10 +2704,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
-#include <cassert>
-#include <cmath>
-#include <cstddef>
 #include <numeric>
 #include <random>
 
@@ -3334,7 +3237,6 @@ namespace Generators {
 
 
 
-#include <random>
 
 namespace Catch {
     namespace Generators {
@@ -3412,7 +3314,6 @@ namespace Catch {
 
 
 
-#include <cassert>
 
 namespace Catch {
 
@@ -3480,7 +3381,6 @@ namespace Catch {
 
 
 
-#include <string>
 
 namespace Catch {
     namespace Generators {
@@ -3637,7 +3537,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
 
 namespace Catch {
     namespace Detail {
@@ -3842,7 +3741,6 @@ namespace Catch {
 
 
 
-#include <cassert>
 
 namespace Catch {
 
@@ -3909,7 +3807,6 @@ namespace Catch {
 
 
 
-#include <exception>
 
 namespace Catch {
 
@@ -4006,7 +3903,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
 
 #if !defined( CATCH_CONFIG_WINDOWS_SEH ) && !defined( CATCH_CONFIG_POSIX_SIGNALS )
 
@@ -4316,7 +4212,7 @@ namespace Catch {
 
 namespace Catch {
 
-    LeakDetector::LeakDetector() {
+    LeakDetector::LeakDetector() noexcept {
         int flag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
         flag |= _CRTDBG_LEAK_CHECK_DF;
         flag |= _CRTDBG_ALLOC_MEM_DF;
@@ -4330,7 +4226,7 @@ namespace Catch {
 
 #else // ^^ Windows crt debug heap enabled // Windows crt debug heap disabled vv
 
-    Catch::LeakDetector::LeakDetector() = default;
+    Catch::LeakDetector::LeakDetector() noexcept = default;
 
 #endif // CATCH_CONFIG_WINDOWS_CRTDBG
 
@@ -4392,9 +4288,6 @@ namespace Catch {
 
 
 
-#include <cstdio>
-#include <cstring>
-#include <iosfwd>
 #include <sstream>
 
 #if defined( CATCH_CONFIG_NEW_CAPTURE )
@@ -4681,6 +4574,7 @@ namespace Catch {
         }
     }
 
+    // NOLINTNEXTLINE(bugprone-unsafe-to-allow-exceptions): restoring the redirect is a file operation that can fail, and the failure propagates to the caller when no exception is in flight
     RedirectGuard::~RedirectGuard() noexcept( false ) {
         if ( m_moved ) { return; }
         // Skip cases where there is no actual state change.
@@ -4723,8 +4617,6 @@ namespace Catch {
 
 
 
-#include <limits>
-#include <stdexcept>
 
 namespace Catch {
 
@@ -4767,7 +4659,6 @@ namespace Catch {
 
 
 
-#include <cmath>
 
 namespace Catch {
 
@@ -4875,7 +4766,6 @@ namespace {
 
 
 #include <ctime>
-#include <random>
 
 namespace Catch {
 
@@ -4923,11 +4813,8 @@ namespace Catch {
 
 
 
-#include <cstdio>
 #include <list>
-#include <sstream>
 #include <tuple>
-#include <vector>
 
 namespace Catch {
 
@@ -4989,8 +4876,6 @@ namespace Catch {
 
 
 
-#include <cassert>
-#include <algorithm>
 
 namespace Catch {
 
@@ -5993,7 +5878,6 @@ namespace Catch {
 
 
 
-#include <vector>
 
 namespace Catch {
 
@@ -6023,8 +5907,6 @@ namespace Catch {
 
 
 
-#include <cstring>
-#include <ostream>
 
 namespace Catch {
 
@@ -6067,6 +5949,12 @@ namespace Catch {
     }
 #endif
 
+    namespace Detail {
+        void registerStartupException() noexcept {
+            getMutableRegistryHub().registerStartupException();
+        }
+    } // namespace Detail
+
 } // end namespace Catch
 
 
@@ -6088,9 +5976,6 @@ namespace Catch {
 
 
 
-#include <ostream>
-#include <cstring>
-#include <vector>
 
 namespace Catch {
 
@@ -6191,9 +6076,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
-#include <ostream>
-#include <cstring>
 
 namespace Catch {
     StringRef::StringRef( char const* rawChars ) noexcept
@@ -6329,7 +6211,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
 
 namespace Catch {
 
@@ -6496,8 +6377,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
-#include <cassert>
 
 #if defined(__clang__)
 #    pragma clang diagnostic push
@@ -6775,7 +6654,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
 #include <iterator>
 
 namespace Catch {
@@ -6829,29 +6707,47 @@ namespace Catch {
         return Detail::make_unique<TestInvokerAsFunction>( testAsFunction );
     }
 
+    namespace {
+        template <typename MakeInvoker>
+        void registerTestOrRecord( MakeInvoker&& makeInvoker,
+                                   SourceLineInfo const& lineInfo,
+                                   StringRef classOrMethod,
+                                   NameAndTags const& nameAndTags ) noexcept {
+            CATCH_TRY {
+                auto info = makeTestCaseInfo(
+                    extractClassName( classOrMethod ), nameAndTags, lineInfo );
+                getMutableRegistryHub().registerTest( CATCH_MOVE( info ),
+                                                      makeInvoker() );
+            } CATCH_CATCH_ALL {
+                // Do not throw when constructing global objects, instead register the exception to be processed later
+                Detail::registerStartupException();
+            }
+        }
+    } // namespace
+
     AutoReg::AutoReg( void ( *testAsFunction )(),
                       SourceLineInfo const& lineInfo,
                       StringRef classOrMethod,
-                      NameAndTags const& nameAndTags ) noexcept:
-        AutoReg( makeTestInvoker( testAsFunction ),
-                 lineInfo,
-                 classOrMethod,
-                 nameAndTags ) {}
+                      NameAndTags const& nameAndTags ) noexcept {
+        registerTestOrRecord(
+            [testAsFunction] { return makeTestInvoker( testAsFunction ); },
+            lineInfo,
+            classOrMethod,
+            nameAndTags );
+    }
+
+    AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+                      SourceLineInfo const& lineInfo,
+                      StringRef classOrMethod,
+                      NameAndTags const& nameAndTags ) noexcept {
+        registerTestOrRecord( makeInvoker, lineInfo, classOrMethod, nameAndTags );
+    }
 
     AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
-        CATCH_TRY {
-            getMutableRegistryHub()
-                    .registerTest(
-                        makeTestCaseInfo(
-                            extractClassName( classOrMethod ),
-                            nameAndTags,
-                            lineInfo),
-                        CATCH_MOVE(invoker)
-                    );
-        } CATCH_CATCH_ALL {
-            // Do not throw when constructing global objects, instead register the exception to be processed later
-            getMutableRegistryHub().registerStartupException();
-        }
+        registerTestOrRecord( [&invoker] { return CATCH_MOVE( invoker ); },
+                              lineInfo,
+                              classOrMethod,
+                              nameAndTags );
     }
 }
 
@@ -7088,7 +6984,6 @@ namespace Catch {
 
 
 
-#include <exception>
 
 namespace Catch {
     bool uncaught_exceptions() {
@@ -7200,13 +7095,7 @@ ExceptionMessageMatcher Message(std::string const& message) {
 
 
 
-#include <algorithm>
-#include <cmath>
-#include <cstdlib>
-#include <cstdint>
-#include <sstream>
 #include <iomanip>
-#include <limits>
 
 
 namespace Catch {
@@ -7655,7 +7544,6 @@ namespace Matchers {
 
 
 
-#include <cassert>
 #include <stack>
 
 namespace Catch {
@@ -7769,7 +7657,6 @@ namespace Catch {
 
 
 
-#include <exception>
 
 namespace Catch {
 
@@ -7879,7 +7766,6 @@ namespace Catch {
 
 
 
-#include <ostream>
 
 namespace Catch {
     void MultiReporter::updatePreferences(IEventListener const& reporterish) {
@@ -8102,7 +7988,7 @@ namespace Catch {
 
 namespace Catch {
 
-    RegistrarForTagAliases::RegistrarForTagAliases(char const* alias, char const* tag, SourceLineInfo const& lineInfo) {
+    RegistrarForTagAliases::RegistrarForTagAliases(char const* alias, char const* tag, SourceLineInfo const& lineInfo) noexcept {
         CATCH_TRY {
             getMutableRegistryHub().registerTagAlias(alias, tag, lineInfo);
         } CATCH_CATCH_ALL {
@@ -8115,10 +8001,7 @@ namespace Catch {
 
 
 
-#include <cassert>
 #include <cctype>
-#include <algorithm>
-#include <utility>
 
 namespace Catch {
 
@@ -8412,10 +8295,6 @@ namespace Catch {
 
 
 
-#include <algorithm>
-#include <string>
-#include <vector>
-#include <ostream>
 
 namespace Catch {
 
@@ -8544,7 +8423,6 @@ namespace Catch {
 
 
 
-#include <chrono>
 
 namespace Catch {
 
@@ -8576,7 +8454,6 @@ namespace Catch {
 
 
 
-#include <iomanip>
 
 namespace Catch {
 
@@ -8946,15 +8823,7 @@ namespace Catch {
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <array>
-#include <cctype>
 #include <csignal>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <exception>
-#include <string_view>
-#include <utility>
 
 namespace Progmasoft::Catch3 {
 
@@ -9273,9 +9142,6 @@ namespace Progmasoft::Catch3 {
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <algorithm>
-#include <cstdio>
-#include <cstdlib>
 
 namespace Progmasoft::Catch3::Detail
 {
@@ -9513,9 +9379,6 @@ namespace Progmasoft::Catch3::Detail
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <array>
-#include <string_view>
-#include <utility>
 
 namespace Progmasoft::Catch3
 {
@@ -9850,9 +9713,6 @@ namespace Progmasoft::Catch3
 
 #include "catch_amalgamated_third_party.hpp"
 
-#include <ostream>
-#include <sstream>
-#include <string_view>
 
 namespace Progmasoft::Catch3
 {
@@ -10175,9 +10035,6 @@ namespace Progmasoft::Catch3
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <algorithm>
-#include <cctype>
-#include <map>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -10540,10 +10397,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
-#include <cmath>
-#include <iterator>
-#include <map>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -10825,8 +10678,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
-#include <cstdio>
 #include <set>
 
 
@@ -11064,12 +10915,20 @@ namespace Progmasoft::Catch3::Runner
         if (show)
         {
             ClearProgress();
-            const char *colour = failed       ? kRed
-                                 : test.flaky ? kYellow
-                                 : test.outcome == Outcome::kSkipped
-                                         || test.outcome == Outcome::kBlocked
-                                     ? kGrey
-                                     : kGreen;
+            const char *colour = kGreen;
+            if (failed)
+            {
+                colour = kRed;
+            }
+            else if (test.flaky)
+            {
+                colour = kYellow;
+            }
+            else if (test.outcome == Outcome::kSkipped
+                     || test.outcome == Outcome::kBlocked)
+            {
+                colour = kGrey;
+            }
             std::string line
                 = Paint(Label(test), colour) + " " + test.name + " "
                   + Paint("(" + Duration(test.DurationMicroseconds()) + ")",
@@ -11356,14 +11215,8 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
 #include <atomic>
-#include <cstdlib>
-#include <initializer_list>
-#include <optional>
-#include <string_view>
 #include <system_error>
-#include <thread>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -12031,20 +11884,13 @@ namespace Progmasoft::Catch3::Runner
                                 + " test profile(s)" + written);
         for (auto &failure : reports.failures)
         {
-            failure = "--coverage: " + failure;
+            failure.insert(0, "--coverage: ");
         }
         return reports;
     }
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <atomic>
-#include <chrono>
-#include <cstdio>
-#include <cstdlib>
-#include <mutex>
-#include <optional>
-#include <sstream>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -12633,13 +12479,7 @@ namespace Progmasoft::Catch3::Runner
 #    include <unistd.h>
 #endif
 
-#include <algorithm>
-#include <atomic>
-#include <cstdio>
 #include <fstream>
-#include <sstream>
-#include <system_error>
-#include <thread>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -12939,9 +12779,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <algorithm>
-#include <cctype>
-#include <system_error>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -13108,8 +12945,6 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <cstring>
-#include <fstream>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -13324,9 +13159,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
-#include <cmath>
-#include <system_error>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -13485,16 +13317,15 @@ namespace Progmasoft::Catch3::Runner
                 continue;
             }
             ++seen;
-            if (record->flaky)
+            // A flaky run, or a verdict that changed while nothing the test
+            // depends on did.
+            const bool verdictFlipped
+                = newer != nullptr && !newer->flaky
+                  && !record->fingerprint.empty()
+                  && record->fingerprint == newer->fingerprint
+                  && IsFailure(record->outcome) != IsFailure(newer->outcome);
+            if (record->flaky || verdictFlipped)
             {
-                ++events;
-            }
-            else if (newer != nullptr && !newer->flaky
-                     && !record->fingerprint.empty()
-                     && record->fingerprint == newer->fingerprint
-                     && IsFailure(record->outcome) != IsFailure(newer->outcome))
-            {
-                // The verdict changed while nothing the test depends on did.
                 ++events;
             }
             newer = &*record;
@@ -13822,8 +13653,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <cmath>
-#include <cstdlib>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -14329,15 +14158,7 @@ namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
-#include <algorithm>
 #include <clocale>
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
-#include <fstream>
-#include <functional>
-#include <limits>
-#include <string_view>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -14559,7 +14380,8 @@ namespace Progmasoft::Catch3::Runner
                          // between specs means "or".
                          if (line.front() != '"')
                          {
-                             line = '"' + line + '"';
+                             line.insert(line.begin(), '"');
+                             line += '"';
                          }
                          if (!first)
                          {
@@ -15459,8 +15281,11 @@ namespace Progmasoft::Catch3::Runner
                 // The value may also be the next argument: --jobs 4, -j 4.
                 if (index + 1 >= arguments.size())
                 {
-                    return Error{spelled + " needs a value: " + spelled + "=" +
-                                 std::string{spec->valueName}};
+                    std::string message = spelled + " needs a value: ";
+                    message += spelled;
+                    message += '=';
+                    message += spec->valueName;
+                    return Error{message};
                 }
                 value = arguments[++index];
             }
@@ -15600,11 +15425,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 
-#include <algorithm>
-#include <cstdio>
-#include <functional>
-#include <numeric>
-#include <random>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -16222,16 +16042,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
-#include <cctype>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <iterator>
-#include <limits>
-#include <mutex>
-#include <string_view>
-#include <thread>
 
 
 #if defined(_WIN32)
@@ -17298,7 +17108,10 @@ namespace Progmasoft::Catch3::Runner
                            && entry[variable.size()] == '=';
                 });
             environmentStorage.erase(removed, environmentStorage.end());
-            environmentStorage.push_back(name + "=" + value);
+            std::string entry = name;
+            entry += '=';
+            entry += value;
+            environmentStorage.push_back(std::move(entry));
         }
         std::vector<char *> environment;
         environment.reserve(environmentStorage.size() + 1);
@@ -17633,12 +17446,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <cmath>
-#include <cstdint>
-#include <cstdio>
-#include <set>
-#include <system_error>
-#include <utility>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -17683,7 +17490,7 @@ namespace Progmasoft::Catch3::Runner
             std::string_view name;
             ValueKind kind;
             /// The option it stands for, when it is not spelled like the key.
-            std::string_view option;
+            std::string_view option = {}; // NOLINT(readability-redundant-member-init): lets aggregate initialization leave it out under -Wmissing-field-initializers
         };
 
         const std::vector<ConfigKey> &
@@ -18056,7 +17863,7 @@ namespace Progmasoft::Catch3::Runner
         }
         for (const auto &candidate : candidates)
         {
-            const auto file = candidate / kProjectConfigName;
+            auto file = candidate / kProjectConfigName;
             if (std::filesystem::is_regular_file(file, error))
             {
                 return file;
@@ -18269,12 +18076,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
-#include <cctype>
-#include <cmath>
-#include <iterator>
-#include <map>
-#include <utility>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -18549,10 +18350,15 @@ namespace Progmasoft::Catch3::Runner
         }
         if (category == FailureCategory::kNone)
         {
-            category = outcome == Outcome::kCrashed ? FailureCategory::kCrash
-                       : outcome == Outcome::kTimedOut
-                           ? FailureCategory::kTimeout
-                           : FailureCategory::kAssertion;
+            category = FailureCategory::kAssertion;
+            if (outcome == Outcome::kCrashed)
+            {
+                category = FailureCategory::kCrash;
+            }
+            else if (outcome == Outcome::kTimedOut)
+            {
+                category = FailureCategory::kTimeout;
+            }
         }
         if (message.empty())
         {
@@ -18585,7 +18391,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 // The JSON reports: Catch3's own and CTRF.
-#include <utility>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -18856,11 +18661,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 // The Test Anything Protocol, versions 12 to 14.
-#include <algorithm>
-#include <cctype>
-#include <cstdlib>
-#include <map>
-#include <utility>
 
 namespace Progmasoft::Catch3::Runner
 {
@@ -19139,7 +18939,10 @@ namespace Progmasoft::Catch3::Runner
                     }
                     // TAP has no retries: a name that comes back in one
                     // stream is another test.
-                    const std::size_t repeat = ++seen[parent + "\n" + name];
+                    std::string key = parent;
+                    key += '\n';
+                    key += name;
+                    const std::size_t repeat = ++seen[key];
                     if (repeat > 1)
                     {
                         name += " #" + std::to_string(repeat);
@@ -19198,10 +19001,6 @@ namespace Progmasoft::Catch3::Runner
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 // The XML reports: JUnit, xUnit.net v2 and Visual Studio's TRX.
-#include <cstdlib>
-#include <map>
-#include <string_view>
-#include <utility>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -20001,10 +19800,19 @@ namespace Progmasoft::Catch3::Runner
         test.category = CategoryFromName(value["category"].AsString())
                             .value_or(FailureCategory::kNone);
         const std::string &history = value["history"].AsString();
-        test.history = history == "new"            ? FailureHistory::kNew
-                       : history == "persistent"   ? FailureHistory::kPersistent
-                       : history == "intermittent" ? FailureHistory::kIntermittent
-                                                   : FailureHistory::kUnknown;
+        test.history = FailureHistory::kUnknown;
+        if (history == "new")
+        {
+            test.history = FailureHistory::kNew;
+        }
+        else if (history == "persistent")
+        {
+            test.history = FailureHistory::kPersistent;
+        }
+        else if (history == "intermittent")
+        {
+            test.history = FailureHistory::kIntermittent;
+        }
         test.flaky = value["flaky"].AsBoolean();
         test.quarantined = value["quarantined"].AsBoolean();
         test.selectionReason = value["selectionReason"].AsString();
@@ -20101,15 +19909,6 @@ namespace Progmasoft::Catch3::Runner
 } // namespace Progmasoft::Catch3::Runner
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
-#include <chrono>
-#include <cstdio>
-#include <exception>
-#include <filesystem>
-#include <iterator>
-#include <map>
-#include <random>
-#include <system_error>
 
 
 namespace Progmasoft::Catch3
@@ -20247,7 +20046,7 @@ namespace Progmasoft::Catch3
             {
                 return options.historyDirectory;
             }
-            const std::string fromEnvironment
+            std::string fromEnvironment
                 = Runner::ReadEnvironment("CATCH3_HISTORY");
             if (!fromEnvironment.empty())
             {
@@ -21162,18 +20961,8 @@ namespace Progmasoft::Catch3
 } // namespace Progmasoft::Catch3
 // Copyright (c) 2026 Progmasoft.
 // SPDX-License-Identifier: LGPL-3.0-or-later
-#include <algorithm>
-#include <chrono>
 #include <condition_variable>
-#include <cstdio>
 #include <deque>
-#include <filesystem>
-#include <map>
-#include <memory>
-#include <mutex>
-#include <optional>
-#include <set>
-#include <thread>
 
 
 namespace Progmasoft::Catch3::Runner
@@ -22651,10 +22440,6 @@ namespace Progmasoft::Catch3::Runner
 
 
 
-#include <cstdlib>
-#include <filesystem>
-#include <mutex>
-#include <system_error>
 
 namespace Progmasoft::Catch3::Runner
 {

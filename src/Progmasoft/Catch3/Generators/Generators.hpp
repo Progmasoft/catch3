@@ -24,6 +24,7 @@ namespace Generators {
 
     template<typename T>
     class IGenerator : public GeneratorUntypedBase {
+        // NOLINTNEXTLINE(portability-template-virtual-member-function): stringify() compiles for every T, falling back to "{?}", so instantiating it is always valid
         std::string stringifyImpl() const override {
             return ::Catch::Detail::stringify( get() );
         }

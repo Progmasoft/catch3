@@ -100,6 +100,16 @@ struct AutoReg : Detail::NonCopyable {
              SourceLineInfo const& lineInfo,
              StringRef classOrMethod,
              NameAndTags const& nameAndTags ) noexcept;
+
+    /**
+     * Overload that makes the invoker itself, for the test methods: an
+     * invoker made in the caller would be allocated before this noexcept
+     * constructor could catch a failure.
+     */
+    AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+             SourceLineInfo const& lineInfo,
+             StringRef classOrMethod,
+             NameAndTags const& nameAndTags ) noexcept;
 };
 
 } // end namespace Catch
@@ -176,7 +186,7 @@ static int catchInternalSectionHint = 0;
                 void test(); \
             }; \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            Catch::makeTestInvoker( &TestName::test ),                    \
+            +[] { return Catch::makeTestInvoker( &TestName::test ); },    \
             CATCH_INTERNAL_LINEINFO,                                      \
             #ClassName##_catch_sr,                                        \
             Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */ \
@@ -196,7 +206,7 @@ static int catchInternalSectionHint = 0;
                 void test() const;                                            \
             };                                                                \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-                Catch::makeTestInvokerFixture( &TestName::test ),                    \
+                +[] { return Catch::makeTestInvokerFixture( &TestName::test ); }, \
                 CATCH_INTERNAL_LINEINFO,                                      \
                 #ClassName##_catch_sr,                                        \
                 Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */             \
@@ -214,7 +224,7 @@ static int catchInternalSectionHint = 0;
         CATCH_INTERNAL_SUPPRESS_UNUSED_VARIABLE_WARNINGS \
         namespace {                                                           \
         const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            Catch::makeTestInvoker( &QualifiedMethod ),                   \
+            +[] { return Catch::makeTestInvoker( &QualifiedMethod ); },   \
             CATCH_INTERNAL_LINEINFO,                                      \
             "&" #QualifiedMethod##_catch_sr,                              \
             Catch::NameAndTags{ __VA_ARGS__ } );                          \

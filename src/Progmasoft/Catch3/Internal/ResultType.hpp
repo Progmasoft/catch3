@@ -7,10 +7,12 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
+#include <cstdint>
+
 namespace Catch {
 
     // ResultWas::OfType enum
-    struct ResultWas { enum OfType {
+    struct ResultWas { enum OfType : std::int16_t {
         Unknown = -1,
         Ok = 0,
         Info = 1,
@@ -39,7 +41,7 @@ namespace Catch {
 
 
     // ResultDisposition::Flags enum
-    struct ResultDisposition { enum Flags {
+    struct ResultDisposition { enum Flags : std::uint8_t {
         Normal = 0x01,
 
         ContinueOnFailure = 0x02,   // Failures fail test, but execution continues

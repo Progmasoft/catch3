@@ -53,7 +53,7 @@ namespace Progmasoft::Catch3::Runner
             std::string_view name;
             ValueKind kind;
             /// The option it stands for, when it is not spelled like the key.
-            std::string_view option;
+            std::string_view option = {}; // NOLINT(readability-redundant-member-init): lets aggregate initialization leave it out under -Wmissing-field-initializers
         };
 
         const std::vector<ConfigKey> &
@@ -426,7 +426,7 @@ namespace Progmasoft::Catch3::Runner
         }
         for (const auto &candidate : candidates)
         {
-            const auto file = candidate / kProjectConfigName;
+            auto file = candidate / kProjectConfigName;
             if (std::filesystem::is_regular_file(file, error))
             {
                 return file;

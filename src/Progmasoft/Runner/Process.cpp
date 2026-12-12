@@ -10,6 +10,7 @@
 #include <mutex>
 #include <string_view>
 #include <thread>
+#include <utility>
 
 #include "Process.hpp"
 
@@ -1077,7 +1078,10 @@ namespace Progmasoft::Catch3::Runner
                            && entry[variable.size()] == '=';
                 });
             environmentStorage.erase(removed, environmentStorage.end());
-            environmentStorage.push_back(name + "=" + value);
+            std::string entry = name;
+            entry += '=';
+            entry += value;
+            environmentStorage.push_back(std::move(entry));
         }
         std::vector<char *> environment;
         environment.reserve(environmentStorage.size() + 1);

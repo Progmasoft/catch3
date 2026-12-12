@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
+#include <cstdint>
+
 #include <Progmasoft/Catch3/CaseSensitive.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 
@@ -15,7 +17,7 @@
 namespace Catch
 {
     class WildcardPattern {
-        enum WildcardPosition {
+        enum WildcardPosition : std::uint8_t {
             NoWildcard = 0,
             WildcardAtStart = 1,
             WildcardAtEnd = 2,

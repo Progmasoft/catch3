@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
+#include <cstdint>
+
 #include <Progmasoft/Catch3/Internal/NonCopyable.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 
@@ -16,13 +18,13 @@
 
 namespace Catch {
 
-    enum class Verbosity {
+    enum class Verbosity : std::uint8_t {
         Quiet = 0,
         Normal,
         High
     };
 
-    struct WarnAbout { enum What {
+    struct WarnAbout { enum What : std::uint8_t {
         Nothing = 0x00,
         //! A test case or leaf section did not run any assertions
         NoAssertions = 0x01,
@@ -32,12 +34,12 @@ namespace Catch {
         InfiniteGenerator = 0x04,
     }; };
 
-    enum class ShowDurations {
+    enum class ShowDurations : std::uint8_t {
         DefaultForReporter,
         Always,
         Never
     };
-    enum class TestRunOrder {
+    enum class TestRunOrder : std::uint8_t {
         Declared,
         LexicographicallySorted,
         Randomized
@@ -52,7 +54,7 @@ namespace Catch {
         //! Don't use any colour
         None
     };
-    struct WaitForKeypress { enum When {
+    struct WaitForKeypress { enum When : std::uint8_t {
         Never = 0,
         BeforeStart = 1,
         BeforeExit = 2,

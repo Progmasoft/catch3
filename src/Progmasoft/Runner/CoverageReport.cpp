@@ -679,7 +679,7 @@ namespace Progmasoft::Catch3::Runner
                                 + " test profile(s)" + written);
         for (auto &failure : reports.failures)
         {
-            failure = "--coverage: " + failure;
+            failure.insert(0, "--coverage: ");
         }
         return reports;
     }

@@ -12,7 +12,7 @@
 
 namespace Catch {
 
-    RegistrarForTagAliases::RegistrarForTagAliases(char const* alias, char const* tag, SourceLineInfo const& lineInfo) {
+    RegistrarForTagAliases::RegistrarForTagAliases(char const* alias, char const* tag, SourceLineInfo const& lineInfo) noexcept {
         CATCH_TRY {
             getMutableRegistryHub().registerTagAlias(alias, tag, lineInfo);
         } CATCH_CATCH_ALL {

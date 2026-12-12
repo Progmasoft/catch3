@@ -7,6 +7,7 @@
 // SPDX-License-Identifier: BSL-1.0
 
 #include <Progmasoft/Catch3/Internal/StartupExceptionRegistry.hpp>
+#include <Progmasoft/Catch3/Interfaces/IRegistryHub.hpp>
 #include <Progmasoft/Catch3/Internal/CompilerCapabilities.hpp>
 #include <Progmasoft/Catch3/UserConfig.hpp>
 
@@ -25,5 +26,11 @@ namespace Catch {
         return m_exceptions;
     }
 #endif
+
+    namespace Detail {
+        void registerStartupException() noexcept {
+            getMutableRegistryHub().registerStartupException();
+        }
+    } // namespace Detail
 
 } // end namespace Catch

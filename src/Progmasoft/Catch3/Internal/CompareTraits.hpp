@@ -45,6 +45,7 @@ namespace Catch {
         template <typename T>
         using IsComparableNormalized_t = std::remove_reference_t<T>&;
 
+// NOLINTBEGIN(bugprone-macro-parentheses): op is an operator token
 #define CATCH_DEFINE_COMPARABLE_TRAIT( id, op )                               \
     template <typename, typename, typename = void>                            \
     struct is_##id##_comparable_impl : std::false_type {};                    \
@@ -68,6 +69,7 @@ namespace Catch {
     template <typename T>                                                     \
     using is_##id##_0_comparable =                                            \
         is_##id##_0_comparable_impl<IsComparableNormalized_t<T>>;
+// NOLINTEND(bugprone-macro-parentheses)
 
         // We need all 6 pre-spaceship comparison ops: <, <=, >, >=, ==, !=
         CATCH_DEFINE_COMPARABLE_TRAIT( lt, < )

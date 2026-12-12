@@ -175,7 +175,7 @@ namespace Progmasoft::Catch3
             {
                 return options.historyDirectory;
             }
-            const std::string fromEnvironment
+            std::string fromEnvironment
                 = Runner::ReadEnvironment("CATCH3_HISTORY");
             if (!fromEnvironment.empty())
             {

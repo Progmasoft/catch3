@@ -27,7 +27,8 @@ namespace Catch {
                     new(&data) T(other.stored_object());
                 }
 
-                ObjectStorage(ObjectStorage&& other)
+                ObjectStorage(ObjectStorage&& other) noexcept(
+                    std::is_nothrow_move_constructible<T>::value )
                 {
                     new(data) T(CATCH_MOVE(other.stored_object()));
                 }

@@ -23,5 +23,14 @@ namespace Catch {
 #endif
     };
 
+    namespace Detail {
+        /**
+         * Records the exception being handled as a startup exception, for
+         * the registrars of global objects: they must not throw, so they
+         * catch everything and report it once the run starts.
+         */
+        void registerStartupException() noexcept;
+    } // namespace Detail
+
 } // end namespace Catch
 

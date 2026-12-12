@@ -25,7 +25,7 @@ namespace Catch {
         namespace Detail {
             template <typename Clock>
             std::vector<double> resolution(int k) {
-                const size_t points = static_cast<size_t>( k + 1 );
+                const size_t points = static_cast<size_t>( k ) + 1;
                 // To avoid overhead from the branch inside vector::push_back,
                 // we allocate them all and then overwrite.
                 std::vector<TimePoint<Clock>> times(points);

@@ -286,7 +286,10 @@ namespace Progmasoft::Catch3::Runner
                     }
                     // TAP has no retries: a name that comes back in one
                     // stream is another test.
-                    const std::size_t repeat = ++seen[parent + "\n" + name];
+                    std::string key = parent;
+                    key += '\n';
+                    key += name;
+                    const std::size_t repeat = ++seen[key];
                     if (repeat > 1)
                     {
                         name += " #" + std::to_string(repeat);

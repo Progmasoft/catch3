@@ -285,6 +285,7 @@ namespace Catch {
  * operators are used for each different `ExprLhs<T>`, so this avoids
  * a lot of wasted work.
  */
+// NOLINTBEGIN(bugprone-macro-parentheses): op is an operator token
 #define CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR( id, op )           \
     template <typename LhsT, typename RhsT>                                    \
     constexpr auto operator op( ExprLhs<LhsT>&& lhs, RhsT&& rhs )              \
@@ -340,12 +341,14 @@ namespace Catch {
         if ( lhs.getLhs() != 0 ) { throw_test_failure_exception(); }           \
         return { static_cast<bool>( 0 op rhs ), lhs.getLhs(), #op##_sr, rhs }; \
     }
+// NOLINTEND(bugprone-macro-parentheses)
 
     CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR( eq, == )
     CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR( ne, != )
 
 #undef CATCH_INTERNAL_DEFINE_EXPRESSION_EQUALITY_OPERATOR
 
+// NOLINTBEGIN(bugprone-macro-parentheses): op is an operator token
 #define CATCH_INTERNAL_DEFINE_EXPRESSION_COMPARISON_OPERATOR( id, op )         \
     template <typename LhsT, typename RhsT>                                    \
     constexpr auto operator op( ExprLhs<LhsT>&& lhs, RhsT&& rhs )              \
@@ -395,6 +398,7 @@ namespace Catch {
         if ( lhs.getLhs() != 0 ) { throw_test_failure_exception(); }           \
         return { static_cast<bool>( 0 op rhs ), lhs.getLhs(), #op##_sr, rhs }; \
     }
+// NOLINTEND(bugprone-macro-parentheses)
 
     CATCH_INTERNAL_DEFINE_EXPRESSION_COMPARISON_OPERATOR( lt, < )
     CATCH_INTERNAL_DEFINE_EXPRESSION_COMPARISON_OPERATOR( le, <= )

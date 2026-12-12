@@ -75,12 +75,24 @@
   // "BDD-style" convenience wrappers
   #define CATCH_SCENARIO( ... ) CATCH_TEST_CASE( "Scenario: " __VA_ARGS__ )
   #define CATCH_SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TEST_CASE_METHOD( className, "Scenario: " __VA_ARGS__ )
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_GIVEN( desc )     INTERNAL_CATCH_DYNAMIC_SECTION( "    Given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_GIVEN( desc ) INTERNAL_CATCH_DYNAMIC_SECTION( "And given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_WHEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     When: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_WHEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( " And when: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_THEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     Then: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_THEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( "      And: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #elif defined(CATCH_CONFIG_PREFIX_ALL) && defined(CATCH_CONFIG_DISABLE) // ^^ prefixed, implemented | vv prefixed, disabled
 
@@ -121,12 +133,24 @@
   // "BDD-style" convenience wrappers
   #define CATCH_SCENARIO( ... ) INTERNAL_CATCH_TESTCASE_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ))
   #define CATCH_SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TESTCASE_METHOD_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ), className )
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define CATCH_AND_THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #elif !defined(CATCH_CONFIG_PREFIX_ALL) && !defined(CATCH_CONFIG_DISABLE) // ^^ prefixed, disabled | vv unprefixed, implemented
 
@@ -181,12 +205,24 @@
   // "BDD-style" convenience wrappers
   #define SCENARIO( ... ) TEST_CASE( "Scenario: " __VA_ARGS__ )
   #define SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TEST_CASE_METHOD( className, "Scenario: " __VA_ARGS__ )
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define GIVEN( desc )     INTERNAL_CATCH_DYNAMIC_SECTION( "    Given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_GIVEN( desc ) INTERNAL_CATCH_DYNAMIC_SECTION( "And given: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define WHEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     When: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_WHEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( " And when: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define THEN( desc )      INTERNAL_CATCH_DYNAMIC_SECTION( "     Then: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_THEN( desc )  INTERNAL_CATCH_DYNAMIC_SECTION( "      And: " << desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #elif !defined(CATCH_CONFIG_PREFIX_ALL) && defined(CATCH_CONFIG_DISABLE) // ^^ unprefixed, implemented | vv unprefixed, disabled
 
@@ -228,12 +264,24 @@
   #define SCENARIO( ... ) INTERNAL_CATCH_TESTCASE_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ) )
   #define SCENARIO_METHOD( className, ... ) INTERNAL_CATCH_TESTCASE_METHOD_NO_REGISTRATION(INTERNAL_CATCH_UNIQUE_NAME( CATCH2_INTERNAL_TEST_ ), className )
 
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_GIVEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_WHEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
+  // NOLINTBEGIN(bugprone-macro-parentheses): desc may be a stream expression, "x" << y, that the macro continues
   #define AND_THEN( desc )
+  // NOLINTEND(bugprone-macro-parentheses)
 
 #endif // ^^ unprefixed, disabled
 
