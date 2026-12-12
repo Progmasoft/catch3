@@ -152,7 +152,7 @@ TEST_CASE( "Custom exceptions can be translated when testing for throwing as som
 }
 
 TEST_CASE( "Unexpected exceptions can be translated", "[.][failing][!throws]"  ) {
-    throw double( 3.14 ); // NOLINT(readability-redundant-casting): the type is important here, so we want to be explicit
+    throw double( 3.14 ); // NOLINT(readability-redundant-casting,modernize-avoid-c-style-cast): the type is important here, so we want to be explicit
 }
 
 TEST_CASE("Thrown string literals are translated", "[.][failing][!throws]") {

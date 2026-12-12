@@ -63,7 +63,7 @@ namespace Catch {
         // Adds the current pattern as a tag
         void addTagPattern();
 
-        inline void addCharToPattern(char c) {
+        void addCharToPattern(char c) {
             m_substring += c;
             m_patternName += c;
             m_realPatternPos++;

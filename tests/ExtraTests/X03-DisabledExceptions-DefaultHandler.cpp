@@ -24,7 +24,7 @@ TEST_CASE("Tests that run") {
 TEST_CASE("Tests that abort") {
     // Avoid abort and other exceptional exits -- there is no way
     // to tell CMake that abort is the desired outcome of a test.
-    std::set_terminate([](){exit(1);});
+    std::set_terminate([]{exit(1);});
     REQUIRE(1 == 1);
     REQUIRE(1 != 2);
     REQUIRE(1 == 3);

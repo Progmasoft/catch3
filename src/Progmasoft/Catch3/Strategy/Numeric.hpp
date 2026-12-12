@@ -141,7 +141,7 @@ namespace Progmasoft::Catch3::Gen
                                             + (options.AllowInfinity ? 1U : 0U)
                                             + (options.AllowNaN ? 1U : 0U);
                 const std::uint64_t kind = source.Draw(kinds);
-                const auto sign = [&]() {
+                const auto sign = [&] {
                     return source.Draw(1) == 0 ? 1.0 : -1.0;
                 };
                 switch (kind)

@@ -94,7 +94,7 @@ namespace Detail {
             return m_ptr != nullptr;
         }
 
-        friend void swap(unique_ptr& lhs, unique_ptr& rhs) {
+        friend void swap(unique_ptr& lhs, unique_ptr& rhs) noexcept {
             auto temp = lhs.m_ptr;
             lhs.m_ptr = rhs.m_ptr;
             rhs.m_ptr = temp;

@@ -410,7 +410,7 @@ namespace Progmasoft::Catch3::Runner
                                              *value + "'"}};
                      }
                      options.timeout = std::chrono::milliseconds{
-                         static_cast<long long>(std::llround(*seconds * 1000))};
+                         std::llround(*seconds * 1000)};
                      options.timeoutGiven = true;
                      return Status::Ok();
                  }},

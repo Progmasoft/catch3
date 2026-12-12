@@ -106,7 +106,7 @@ namespace Catch {
         inline ExtendedMultResult<std::uint64_t>
         extendedMult( std::uint64_t lhs, std::uint64_t rhs ) {
 #if defined( CATCH_CONFIG_UINT128 )
-            auto result = __uint128_t( lhs ) * __uint128_t( rhs );
+            auto result = static_cast<__uint128_t>( lhs ) * static_cast<__uint128_t>( rhs );
             return { static_cast<std::uint64_t>( result >> 64 ),
                      static_cast<std::uint64_t>( result ) };
 #elif defined( CATCH_CONFIG_MSVC_UMUL128 )

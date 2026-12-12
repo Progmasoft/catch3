@@ -53,7 +53,7 @@ namespace Catch {
         None
     };
     struct WaitForKeypress { enum When {
-        Never,
+        Never = 0,
         BeforeStart = 1,
         BeforeExit = 2,
         BeforeStartAndExit = BeforeStart | BeforeExit

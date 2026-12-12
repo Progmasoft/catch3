@@ -157,8 +157,8 @@ namespace Catch {
         // pre-allocating space for all tags.
         if ( !originalTags.empty() ) {
             size_t tagCount = 1; // 1 for filename tag
-            for ( size_t i = 0; i < originalTags.size(); ++i ) {
-                if ( originalTags[i] == '[' ) { ++tagCount; }
+            for (char originalTag : originalTags) {
+                if ( originalTag == '[' ) { ++tagCount; }
             }
             tags.reserve( tagCount );
         }
@@ -248,7 +248,7 @@ namespace Catch {
         return applies( properties & (TestCaseProperties::ShouldFail | TestCaseProperties::MayFail ) );
     }
     bool TestCaseInfo::expectedToFail() const {
-        return applies( properties & (TestCaseProperties::ShouldFail) );
+        return applies( properties & TestCaseProperties::ShouldFail );
     }
 
     void TestCaseInfo::addFilenameTag() {

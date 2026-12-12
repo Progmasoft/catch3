@@ -28,7 +28,7 @@ namespace
     using Catch::Matchers::ContainsSubstring;
 
     Runner::Options
-    Parse(std::vector<std::string> arguments)
+    Parse(const std::vector<std::string>& arguments)
     {
         auto options = Runner::ParseOptions(arguments);
         INFO((options ? std::string{} : options.GetError().Message()));
@@ -37,7 +37,7 @@ namespace
     }
 
     std::string
-    ParseError(std::vector<std::string> arguments)
+    ParseError(const std::vector<std::string>& arguments)
     {
         auto options = Runner::ParseOptions(arguments);
         REQUIRE_FALSE(options);
@@ -93,7 +93,7 @@ TEST_CASE("JSON reads back what it writes", "[progmasoft][runner][json]")
 TEST_CASE("JSON refuses what is not JSON", "[progmasoft][runner][json]")
 {
     for (const char *text : {"", "{", "[1,]", "{\"a\" 1}", "tru", "1 2",
-                             "\"unterminated", "\"\\x\"", "01e"})
+                             "\"unterminated", R"("\x")", "01e"})
     {
         CAPTURE(text);
         CHECK_FALSE(Runner::ParseJson(text));
@@ -299,6 +299,7 @@ TEST_CASE("Runs that finish together all reach the history",
                            ("catch3-history-" + Runner::UniqueName());
     const auto file = Runner::HistoryFile(directory, "parallel");
     std::vector<std::thread> threads;
+    threads.reserve(8);
     for (int index = 0; index < 8; ++index)
     {
         threads.emplace_back([&, index] {

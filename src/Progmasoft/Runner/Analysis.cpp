@@ -19,9 +19,8 @@ namespace Progmasoft::Catch3::Runner
         {
             std::string result;
             bool inNumber = false;
-            for (std::size_t index = 0; index < text.size(); ++index)
+            for (char character : text)
             {
-                const char character = text[index];
                 const bool digit =
                     std::isdigit(static_cast<unsigned char>(character)) != 0;
                 const bool hexLetter =

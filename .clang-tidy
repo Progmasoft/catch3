@@ -38,8 +38,12 @@ Checks: >-
   performance-enum-size,
 
   portability-*,
+  ,# The project's rule is #pragma once (Core C++ Coding Guidelines, Files and headers),
+  -portability-avoid-pragma-once,
 
   readability-*,
+  ,# A layout check new in clang-tidy 23: it wants a comma before a closing brace on the last element's line, and its fixer deletes the comma after an empty {} in argument lists,
+  -readability-trailing-comma,
   -readability-braces-around-statements,
   -readability-container-size-empty,
   -readability-convert-member-functions-to-static,
@@ -71,15 +75,8 @@ Checks: >-
   -bugprone-use-after-move,
   ,# Doesn't recognize unevaluated context in CATCH_MOVE and CATCH_FORWARD,
   -bugprone-macro-repeated-side-effects,
-WarningsAsErrors: >-
-  clang-analyzer-core.*,
-  clang-analyzer-cplusplus.*,
-  clang-analyzer-security.*,
-  clang-analyzer-unix.*,
-  performance-move-const-arg,
-  performance-unnecessary-value-param,
-  readability-duplicate-include,
-HeaderFilterRegex: '.*\.(c|cxx|cpp)$'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '/(src|tests|examples|tools|fuzzing|benchmarks|extras)/'
 FormatStyle:     none
 CheckOptions: []
 ...

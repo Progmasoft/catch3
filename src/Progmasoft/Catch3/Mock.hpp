@@ -489,7 +489,7 @@ namespace Progmasoft::Catch3
                 else if constexpr (std::is_copy_constructible_v<Result>)
                 {
                     return Does([held = static_cast<Result>(std::forward<Value>(
-                                     value))](Arguments...) -> Result {
+                                     value))](const Arguments&...) -> Result {
                         return held;
                     });
                 }

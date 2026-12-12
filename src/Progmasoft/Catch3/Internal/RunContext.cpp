@@ -136,7 +136,7 @@ namespace Catch {
                     // **The check for m_children.empty cannot be removed**.
                     // doing so would break `GENERATE` _not_ followed by
                     // `SECTION`s.
-                    const bool should_wait_for_child = [&]() {
+                    const bool should_wait_for_child = [&] {
                         // No children -> nobody to wait for
                         if ( m_children.empty() ) { return false; }
                         // If at least one child started executing, don't wait

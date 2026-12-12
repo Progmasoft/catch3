@@ -1683,7 +1683,7 @@ namespace Progmasoft::Catch3::Runner
         /// Reads at most `size` bytes. Returns the number read, 0 at the end
         /// of the stream and -1 on an error.
         [[nodiscard]] std::int64_t
-        Read(char *buffer, std::size_t size) noexcept;
+        Read(char *buffer, std::size_t size) const noexcept;
 
         void
         Close() noexcept;
@@ -1713,7 +1713,7 @@ namespace Progmasoft::Catch3::Runner
 
         /// Writes all of `data`, or reports why it could not.
         Status
-        Write(std::string_view data) noexcept;
+        Write(std::string_view data) const noexcept;
 
         void
         Close() noexcept;
@@ -5097,7 +5097,7 @@ namespace Catch {
                     // **The check for m_children.empty cannot be removed**.
                     // doing so would break `GENERATE` _not_ followed by
                     // `SECTION`s.
-                    const bool should_wait_for_child = [&]() {
+                    const bool should_wait_for_child = [&] {
                         // No children -> nobody to wait for
                         if ( m_children.empty() ) { return false; }
                         // If at least one child started executing, don't wait
@@ -8261,8 +8261,8 @@ namespace Catch {
         // pre-allocating space for all tags.
         if ( !originalTags.empty() ) {
             size_t tagCount = 1; // 1 for filename tag
-            for ( size_t i = 0; i < originalTags.size(); ++i ) {
-                if ( originalTags[i] == '[' ) { ++tagCount; }
+            for (char originalTag : originalTags) {
+                if ( originalTag == '[' ) { ++tagCount; }
             }
             tags.reserve( tagCount );
         }
@@ -8352,7 +8352,7 @@ namespace Catch {
         return applies( properties & (TestCaseProperties::ShouldFail | TestCaseProperties::MayFail ) );
     }
     bool TestCaseInfo::expectedToFail() const {
-        return applies( properties & (TestCaseProperties::ShouldFail) );
+        return applies( properties & TestCaseProperties::ShouldFail );
     }
 
     void TestCaseInfo::addFilenameTag() {
@@ -9748,7 +9748,7 @@ namespace Progmasoft::Catch3
         if (attempt.outcome == Outcome::kTimedOut)
         {
             text += "timed out after " + Seconds(attempt.durationMicroseconds);
-            text += "\n";
+            text += '\n';
         }
         else if (attempt.outcome == Outcome::kCrashed)
         {
@@ -9757,7 +9757,7 @@ namespace Progmasoft::Catch3
             {
                 text += " with " + attempt.exitDescription;
             }
-            text += "\n";
+            text += '\n';
             if (!attempt.fatalMessage.empty())
             {
                 AppendIndented(text, attempt.fatalMessage);
@@ -10190,9 +10190,8 @@ namespace Progmasoft::Catch3::Runner
         {
             std::string result;
             bool inNumber = false;
-            for (std::size_t index = 0; index < text.size(); ++index)
+            for (char character : text)
             {
-                const char character = text[index];
                 const bool digit =
                     std::isdigit(static_cast<unsigned char>(character)) != 0;
                 const bool hexLetter =
@@ -10627,7 +10626,7 @@ namespace Progmasoft::Catch3::Runner
                                     "[!timeout:30]" };
                 }
                 entry.timeout = std::chrono::milliseconds{
-                    static_cast<long long>(std::llround(*seconds * 1000.0))
+                    std::llround(*seconds * 1000.0)
                 };
             }
             else if (HasPrefix(tag, "!retries:"))
@@ -10934,7 +10933,7 @@ namespace Progmasoft::Catch3::Runner
                     text += " for: " + assertion.expansion;
                 }
             }
-            text += "\n";
+            text += '\n';
             if (!assertion.message.empty())
             {
                 text += "  with message: " + assertion.message + "\n";
@@ -11270,7 +11269,7 @@ namespace Progmasoft::Catch3::Runner
                 std::snprintf(buffer, sizeof(buffer), "%.1f", speedup);
                 line += std::string{ ", " } + buffer + "x in parallel";
             }
-            line += ")";
+            line += ')';
         }
         Write(output_, line + "\n");
         std::fflush(output_);
@@ -12387,10 +12386,10 @@ namespace Progmasoft::Catch3::Runner
             std::size_t depth_ = 0;
             std::vector<std::string> sections_;
             std::vector<Clock::time_point> sectionStarts_;
-            Clock::time_point start_{};
+            Clock::time_point start_;
             FailureCategory firstCategory_ = FailureCategory::kNone;
             std::string lastLocation_;
-            Clock::time_point lastSentLocation_{};
+            Clock::time_point lastSentLocation_;
         };
     } // namespace
 
@@ -14738,7 +14737,7 @@ namespace Progmasoft::Catch3::Runner
                                              *value + "'"}};
                      }
                      options.timeout = std::chrono::milliseconds{
-                         static_cast<long long>(std::llround(*seconds * 1000))};
+                         std::llround(*seconds * 1000)};
                      options.timeoutGiven = true;
                      return Status::Ok();
                  }},
@@ -16699,7 +16698,7 @@ namespace Progmasoft::Catch3::Runner
     }
 
     std::int64_t
-    PipeReader::Read(char *buffer, std::size_t size) noexcept
+    PipeReader::Read(char *buffer, std::size_t size) const noexcept
     {
         if (handle_ == -1)
         {
@@ -16782,7 +16781,7 @@ namespace Progmasoft::Catch3::Runner
     }
 
     Status
-    PipeWriter::Write(std::string_view data) noexcept
+    PipeWriter::Write(std::string_view data) const noexcept
     {
         if (handle_ == -1)
         {
@@ -17227,7 +17226,7 @@ namespace Progmasoft::Catch3::Runner
         {
             return Error{ "no program to start" };
         }
-        const std::lock_guard<std::mutex> starting{ StartLock() };
+        const std::scoped_lock starting{ StartLock() };
         int input[2] = { -1, -1 };
         int output[2] = { -1, -1 };
         int errors[2] = { -1, -1 };
@@ -17684,7 +17683,7 @@ namespace Progmasoft::Catch3::Runner
             std::string_view name;
             ValueKind kind;
             /// The option it stands for, when it is not spelled like the key.
-            std::string_view option = {};
+            std::string_view option;
         };
 
         const std::vector<ConfigKey> &
@@ -18000,7 +17999,7 @@ namespace Progmasoft::Catch3::Runner
                             return std::vector<std::string>{};
                         }
                     }
-                    return wrong("\"quiet\", \"normal\" or \"verbose\"");
+                    return wrong(R"("quiet", "normal" or "verbose")");
                 case ValueKind::kTests:
                 {
                     if (!value.IsArray())
@@ -18256,7 +18255,7 @@ namespace Progmasoft::Catch3::Runner
     {
         std::string line = message.ToString();
         line.push_back('\n');
-        const std::lock_guard lock{mutex_};
+        const std::scoped_lock lock{mutex_};
         return pipe_.Write(line);
     }
 
@@ -20446,6 +20445,7 @@ namespace Progmasoft::Catch3
             }
             const auto top = [&](auto key, std::size_t count) {
                 std::vector<const Row *> ordered;
+                ordered.reserve(rows.size());
                 for (const auto &row : rows)
                 {
                     ordered.push_back(&row);
@@ -22029,7 +22029,7 @@ namespace Progmasoft::Catch3::Runner
             }
 
             void
-            Quit(Worker &worker)
+            Quit(Worker &worker) const
             {
                 if (worker.quitting || options_.inProcess)
                 {
@@ -22252,7 +22252,7 @@ namespace Progmasoft::Catch3::Runner
             Push(Event event)
             {
                 {
-                    const std::lock_guard lock{ eventMutex_ };
+                    const std::scoped_lock lock{ eventMutex_ };
                     eventQueue_.push_back(std::move(event));
                 }
                 eventReady_.notify_one();
@@ -22718,7 +22718,7 @@ namespace Progmasoft::Catch3::Runner
             }
             SetVariable(kVariables[index], directory);
         }
-        const std::lock_guard lock{CurrentMutex()};
+        const std::scoped_lock lock{CurrentMutex()};
         Current() = directory;
     }
 
@@ -22732,7 +22732,7 @@ namespace Progmasoft::Catch3::Runner
         {
             SetVariable(kVariables[index], previous_[index]);
         }
-        const std::lock_guard lock{CurrentMutex()};
+        const std::scoped_lock lock{CurrentMutex()};
         Current().clear();
     }
 } // namespace Progmasoft::Catch3::Runner
@@ -22743,7 +22743,7 @@ namespace Progmasoft::Catch3
     TestTemporaryDirectory()
     {
         {
-            const std::lock_guard lock{Runner::CurrentMutex()};
+            const std::scoped_lock lock{Runner::CurrentMutex()};
             if (!Runner::Current().empty())
             {
                 return std::filesystem::path{Runner::Current()};

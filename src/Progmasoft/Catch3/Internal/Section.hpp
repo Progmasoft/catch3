@@ -22,7 +22,7 @@ namespace Catch {
         Section( SectionInfo&& info );
         Section( SourceLineInfo const& _lineInfo,
                  StringRef _name,
-                 const char* const = nullptr );
+                 const char* = nullptr );
         ~Section();
 
         // This indicates whether the section should be executed or not
@@ -70,7 +70,7 @@ namespace Catch {
         // symbol for static analysis.
         // The arguments are used as a dummy for checking warnings in the passed
         // expressions.
-        int GetNewSectionHint( StringRef, const char* const = nullptr );
+        int GetNewSectionHint( StringRef, const char* = nullptr );
     } // namespace Detail
 } // namespace Catch
 

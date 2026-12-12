@@ -111,7 +111,7 @@ namespace Progmasoft::Catch3::Runner
                     text += " for: " + assertion.expansion;
                 }
             }
-            text += "\n";
+            text += '\n';
             if (!assertion.message.empty())
             {
                 text += "  with message: " + assertion.message + "\n";
@@ -447,7 +447,7 @@ namespace Progmasoft::Catch3::Runner
                 std::snprintf(buffer, sizeof(buffer), "%.1f", speedup);
                 line += std::string{ ", " } + buffer + "x in parallel";
             }
-            line += ")";
+            line += ')';
         }
         Write(output_, line + "\n");
         std::fflush(output_);

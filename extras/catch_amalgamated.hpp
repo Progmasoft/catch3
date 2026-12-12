@@ -3381,7 +3381,7 @@ namespace Catch
     public:
 
         WildcardPattern( std::string const& pattern, CaseSensitive caseSensitivity );
-        bool matches( StringRef str ) const;
+        bool matches( StringRef input ) const;
 
     private:
         CaseSensitive m_caseSensitivity;

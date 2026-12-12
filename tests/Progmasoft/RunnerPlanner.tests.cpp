@@ -107,6 +107,7 @@ namespace
     Names(const Runner::Plan &plan)
     {
         std::vector<std::string> names;
+        names.reserve(plan.tests.size());
         for (const auto &test : plan.tests)
         {
             names.push_back(test.entry->name);
@@ -313,6 +314,7 @@ TEST_CASE("Hash shards cover every test once and keep dependencies together",
           "[progmasoft][runner][planner]")
 {
     std::vector<Runner::TestEntry> entries;
+    entries.reserve(40);
     for (int index = 0; index < 40; ++index)
     {
         entries.push_back(Entry("test " + std::to_string(index)));

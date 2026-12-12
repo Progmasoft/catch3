@@ -254,7 +254,7 @@ namespace Progmasoft::Catch3
                 bool first = true;
                 std::apply(
                     [&text, &first](const ValueTypes &...component) {
-                        const auto append = [&text, &first](std::string item) {
+                        const auto append = [&text, &first](const std::string& item) {
                             text += first ? " " : ", ";
                             text += item;
                             first = false;

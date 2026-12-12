@@ -237,7 +237,7 @@ namespace Progmasoft::Catch3
         if (attempt.outcome == Outcome::kTimedOut)
         {
             text += "timed out after " + Seconds(attempt.durationMicroseconds);
-            text += "\n";
+            text += '\n';
         }
         else if (attempt.outcome == Outcome::kCrashed)
         {
@@ -246,7 +246,7 @@ namespace Progmasoft::Catch3
             {
                 text += " with " + attempt.exitDescription;
             }
-            text += "\n";
+            text += '\n';
             if (!attempt.fatalMessage.empty())
             {
                 AppendIndented(text, attempt.fatalMessage);

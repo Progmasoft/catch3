@@ -112,7 +112,7 @@ namespace Progmasoft::Catch3
                     -> std::optional<std::vector<ElementType>> {
                     std::vector<ElementType> result;
                     const bool complete
-                        = Detail::DrawElements(source, range, [&]() {
+                        = Detail::DrawElements(source, range, [&] {
                               auto value = element.Draw(source);
                               if (!value.has_value())
                               {
@@ -152,7 +152,7 @@ namespace Progmasoft::Catch3
                             });
                     };
                     const bool complete
-                        = Detail::DrawElements(source, range, [&]() {
+                        = Detail::DrawElements(source, range, [&] {
                               for (std::size_t retry = 0;
                                    retry <= maximumRetries;
                                    ++retry)
@@ -202,7 +202,7 @@ namespace Progmasoft::Catch3
                     -> std::optional<std::map<KeyType, ValueType>> {
                     std::map<KeyType, ValueType> result;
                     const bool complete
-                        = Detail::DrawElements(source, range, [&]() {
+                        = Detail::DrawElements(source, range, [&] {
                               for (int retry = 0; retry <= 50; ++retry)
                               {
                                   auto drawnKey = key.Draw(source);
@@ -375,7 +375,7 @@ namespace Progmasoft::Catch3
         /// Permutations of a list; they shrink towards the original order.
         template<typename ValueType>
         [[nodiscard]] Strategy<std::vector<ValueType>>
-        Permutations(std::vector<ValueType> values)
+        Permutations(const std::vector<ValueType>& values)
         {
             return Strategy<std::vector<ValueType>>(
                 [values](ChoiceSource &source)

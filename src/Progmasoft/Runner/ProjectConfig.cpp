@@ -53,7 +53,7 @@ namespace Progmasoft::Catch3::Runner
             std::string_view name;
             ValueKind kind;
             /// The option it stands for, when it is not spelled like the key.
-            std::string_view option = {};
+            std::string_view option;
         };
 
         const std::vector<ConfigKey> &
@@ -369,7 +369,7 @@ namespace Progmasoft::Catch3::Runner
                             return std::vector<std::string>{};
                         }
                     }
-                    return wrong("\"quiet\", \"normal\" or \"verbose\"");
+                    return wrong(R"("quiet", "normal" or "verbose")");
                 case ValueKind::kTests:
                 {
                     if (!value.IsArray())
