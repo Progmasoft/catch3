@@ -8,9 +8,9 @@
 #include <Progmasoft/Catch3/Interfaces/IEventListener.hpp>
 #include <Progmasoft/Catch3/Interfaces/IConfig.hpp>
 #include <Progmasoft/Catch3/Message.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <cassert>
+#include <utility>
 
 namespace Catch {
 
@@ -27,7 +27,7 @@ namespace Catch {
             MessageBuilder builder( assertionResult.getTestMacroName(), assertionResult.getSourceInfo(), assertionResult.getResultType() );
             builder.m_info.message = static_cast<std::string>(assertionResult.getMessage());
 
-            infoMessages.push_back( CATCH_MOVE(builder.m_info) );
+            infoMessages.push_back( std::move( builder.m_info ) );
         }
     }
 
@@ -35,7 +35,7 @@ namespace Catch {
                                  Counts const& _assertions,
                                  double _durationInSeconds,
                                  bool _missingAssertions )
-    :   sectionInfo( CATCH_MOVE(_sectionInfo) ),
+    :   sectionInfo( std::move( _sectionInfo ) ),
         assertions( _assertions ),
         durationInSeconds( _durationInSeconds ),
         missingAssertions( _missingAssertions )
@@ -49,8 +49,8 @@ namespace Catch {
                                    bool _aborting )
     : testInfo( &_testInfo ),
         totals( _totals ),
-        stdOut( CATCH_MOVE(_stdOut) ),
-        stdErr( CATCH_MOVE(_stdErr) ),
+        stdOut( std::move( _stdOut ) ),
+        stdErr( std::move( _stdErr ) ),
         aborting( _aborting )
     {}
 

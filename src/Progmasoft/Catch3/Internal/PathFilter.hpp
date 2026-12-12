@@ -9,9 +9,9 @@
 
 #include <cstdint>
 
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <string>
+#include <utility>
 
 namespace Catch {
 
@@ -21,7 +21,7 @@ namespace Catch {
             Generator,
         };
         PathFilter( For type_, std::string filter_ ):
-            type( type_ ), filter( CATCH_MOVE( filter_ ) ) {}
+            type( type_ ), filter( std::move( filter_ ) ) {}
 
         For type;
         std::string filter;

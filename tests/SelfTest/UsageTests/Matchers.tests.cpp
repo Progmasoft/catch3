@@ -20,6 +20,7 @@
 #include <cmath>
 #include <list>
 #include <sstream>
+#include <utility>
 
 #ifdef __clang__
 #    pragma clang diagnostic push
@@ -1079,7 +1080,7 @@ struct ThrowOnCopyOrMoveMatcher : Catch::Matchers::MatcherGenericBase {
     }
     // NOLINTNEXTLINE(performance-noexcept-move-constructor)
     [[noreturn]] ThrowOnCopyOrMoveMatcher( ThrowOnCopyOrMoveMatcher&& other ):
-        Catch::Matchers::MatcherGenericBase( CATCH_MOVE(other) ) {
+        Catch::Matchers::MatcherGenericBase( std::move( other ) ) {
         throw MatcherWasMovedOrCopied();
     }
     ThrowOnCopyOrMoveMatcher& operator=( ThrowOnCopyOrMoveMatcher const& ) {

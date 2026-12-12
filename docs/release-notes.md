@@ -26,6 +26,10 @@ based on Catch2 3.16.1; Catch2's own history is in
   custom generator returning `GeneratorWrapper<T>( Catch::Detail::make_unique<
   MyGenerator>( ... ) )`, writes `std::make_unique` instead. They were Catch2's
   copy of the standard type, kept only to avoid including `<memory>`.
+* `Catch::Optional` is gone; Catch3 uses `std::optional`. So are the
+  `CATCH_MOVE` and `CATCH_FORWARD` macros: write `std::move` and
+  `std::forward`. Like `Catch::Detail::unique_ptr`, they were Catch2's copies
+  of standard facilities.
 
 ### Fixes
 

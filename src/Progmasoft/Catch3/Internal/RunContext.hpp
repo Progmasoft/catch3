@@ -17,11 +17,10 @@
 #include <Progmasoft/Catch3/Internal/TestCaseTracker.hpp>
 #include <Progmasoft/Catch3/AssertionInfo.hpp>
 #include <Progmasoft/Catch3/AssertionResult.hpp>
-#include <Progmasoft/Catch3/Internal/Optional.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/ThreadSupport.hpp>
 
 #include <string>
+#include <optional>
 
 namespace Catch {
 
@@ -143,7 +142,7 @@ namespace Catch {
         TestRunInfo m_runInfo;
         TestCaseHandle const* m_activeTestCase = nullptr;
         ITracker* m_testCaseTracker = nullptr;
-        Optional<AssertionResult> m_lastResult;
+        std::optional<AssertionResult> m_lastResult;
         IConfig const* m_config;
         Totals m_totals;
         Detail::AtomicCounts m_atomicAssertionCount;

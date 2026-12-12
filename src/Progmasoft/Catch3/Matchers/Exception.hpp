@@ -8,6 +8,7 @@
 #pragma once
 
 #include <Progmasoft/Catch3/Matchers/Matchers.hpp>
+#include <utility>
 
 namespace Catch {
 namespace Matchers {
@@ -35,7 +36,7 @@ class ExceptionMessageMatchesMatcher final
 
 public:
     ExceptionMessageMatchesMatcher( StringMatcherType matcher ):
-        m_matcher( CATCH_MOVE( matcher ) ) {}
+        m_matcher( std::move( matcher ) ) {}
 
     bool match( std::exception const& ex ) const override {
         return m_matcher.match( ex.what() );
@@ -51,7 +52,7 @@ public:
 template <typename StringMatcherType>
 ExceptionMessageMatchesMatcher<StringMatcherType>
 MessageMatches( StringMatcherType&& matcher ) {
-    return { CATCH_FORWARD( matcher ) };
+    return { std::forward<decltype(matcher)>( matcher ) };
 }
 
 } // namespace Matchers

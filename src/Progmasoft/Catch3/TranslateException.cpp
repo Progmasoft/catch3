@@ -8,14 +8,14 @@
 
 #include <Progmasoft/Catch3/TranslateException.hpp>
 #include <Progmasoft/Catch3/Interfaces/IRegistryHub.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Detail {
         void registerTranslatorImpl(
             std::unique_ptr<IExceptionTranslator>&& translator ) {
             getMutableRegistryHub().registerTranslator(
-                CATCH_MOVE( translator ) );
+                std::move( translator ) );
         }
     } // namespace Detail
 } // namespace Catch

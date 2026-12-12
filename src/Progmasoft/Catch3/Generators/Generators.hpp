@@ -12,11 +12,11 @@
 #include <Progmasoft/Catch3/Interfaces/IGeneratorTracker.hpp>
 #include <Progmasoft/Catch3/Internal/SourceLineInfo.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
 
 #include <vector>
 #include <tuple>
+#include <utility>
 
 namespace Catch {
 
@@ -49,7 +49,7 @@ namespace Generators {
         GeneratorWrapper(IGenerator<T>* generator):
             m_generator(generator) {}
         GeneratorWrapper(GeneratorPtr<T> generator):
-            m_generator(CATCH_MOVE(generator)) {}
+            m_generator(std::move( generator )) {}
 
         T const& get() const {
             return m_generator->get();
@@ -71,7 +71,7 @@ namespace Generators {
             m_value(value)
         {}
         SingleValueGenerator(T&& value):
-            m_value(CATCH_MOVE(value))
+            m_value(std::move( value ))
         {}
 
         T const& get() const override {
@@ -114,7 +114,7 @@ namespace Generators {
     GeneratorWrapper<DecayedT> value( T&& value ) {
         return GeneratorWrapper<DecayedT>(
             std::make_unique<SingleValueGenerator<DecayedT>>(
-                CATCH_FORWARD( value ) ) );
+                std::forward<decltype(value)>( value ) ) );
     }
     template <typename T>
     GeneratorWrapper<T> values(std::initializer_list<T> values) {
@@ -127,35 +127,35 @@ namespace Generators {
         size_t m_current = 0;
 
         void add_generator( GeneratorWrapper<T>&& generator ) {
-            m_generators.emplace_back( CATCH_MOVE( generator ) );
+            m_generators.emplace_back( std::move( generator ) );
         }
         void add_generator( T const& val ) {
             m_generators.emplace_back( value( val ) );
         }
         void add_generator( T&& val ) {
-            m_generators.emplace_back( value( CATCH_MOVE( val ) ) );
+            m_generators.emplace_back( value( std::move( val ) ) );
         }
         template <typename U>
         std::enable_if_t<!std::is_same<std::decay_t<U>, T>::value>
         add_generator( U&& val ) {
-            add_generator( T( CATCH_FORWARD( val ) ) );
+            add_generator( T( std::forward<decltype(val)>( val ) ) );
         }
 
         template <typename U> void add_generators( U&& valueOrGenerator ) {
-            add_generator( CATCH_FORWARD( valueOrGenerator ) );
+            add_generator( std::forward<decltype(valueOrGenerator)>( valueOrGenerator ) );
         }
 
         template <typename U, typename... Gs>
         void add_generators( U&& valueOrGenerator, Gs&&... moreGenerators ) {
-            add_generator( CATCH_FORWARD( valueOrGenerator ) );
-            add_generators( CATCH_FORWARD( moreGenerators )... );
+            add_generator( std::forward<decltype(valueOrGenerator)>( valueOrGenerator ) );
+            add_generators( std::forward<decltype(moreGenerators)>( moreGenerators )... );
         }
 
     public:
         template <typename... Gs>
         Generators(Gs &&... moreGenerators) {
             m_generators.reserve(sizeof...(Gs));
-            add_generators(CATCH_FORWARD(moreGenerators)...);
+            add_generators(std::forward<decltype(moreGenerators)>( moreGenerators )...);
         }
 
         T const& get() const override {
@@ -194,19 +194,19 @@ namespace Generators {
 
     template<typename T, typename... Gs>
     auto makeGenerators( GeneratorWrapper<T>&& generator, Gs &&... moreGenerators ) -> Generators<T> {
-        return Generators<T>(CATCH_MOVE(generator), CATCH_FORWARD(moreGenerators)...);
+        return Generators<T>(std::move( generator ), std::forward<decltype(moreGenerators)>( moreGenerators )...);
     }
     template<typename T>
     auto makeGenerators( GeneratorWrapper<T>&& generator ) -> Generators<T> {
-        return Generators<T>(CATCH_MOVE(generator));
+        return Generators<T>(std::move( generator ));
     }
     template<typename T, typename... Gs>
     auto makeGenerators( T&& val, Gs &&... moreGenerators ) -> Generators<std::decay_t<T>> {
-        return makeGenerators( value( CATCH_FORWARD( val ) ), CATCH_FORWARD( moreGenerators )... );
+        return makeGenerators( value( std::forward<decltype(val)>( val ) ), std::forward<decltype(moreGenerators)>( moreGenerators )... );
     }
     template<typename T, typename U, typename... Gs>
     auto makeGenerators( as<T>, U&& val, Gs &&... moreGenerators ) -> Generators<T> {
-        return makeGenerators( value( T( CATCH_FORWARD( val ) ) ), CATCH_FORWARD( moreGenerators )... );
+        return makeGenerators( value( T( std::forward<decltype(val)>( val ) ) ), std::forward<decltype(moreGenerators)>( moreGenerators )... );
     }
 
     IGeneratorTracker* acquireGeneratorTracker( StringRef generatorName,

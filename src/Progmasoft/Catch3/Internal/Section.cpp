@@ -8,12 +8,12 @@
 #include <Progmasoft/Catch3/Internal/Section.hpp>
 #include <Progmasoft/Catch3/Interfaces/IResultCapture.hpp>
 #include <Progmasoft/Catch3/Internal/UncaughtExceptions.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
 
     Section::Section( SectionInfo&& info ):
-        m_info( CATCH_MOVE( info ) ),
+        m_info( std::move( info ) ),
         m_sectionIncluded(
             getResultCapture().sectionStarted( m_info.name, m_info.lineInfo, m_assertions ) ) {
         // Non-"included" sections will not use the timing information
@@ -42,11 +42,11 @@ namespace Catch {
 
     Section::~Section() {
         if( m_sectionIncluded ) {
-            SectionEndInfo endInfo{ CATCH_MOVE(m_info), m_assertions, m_timer.getElapsedSeconds() };
+            SectionEndInfo endInfo{ std::move( m_info ), m_assertions, m_timer.getElapsedSeconds() };
             if ( uncaught_exceptions() ) {
-                getResultCapture().sectionEndedEarly( CATCH_MOVE(endInfo) );
+                getResultCapture().sectionEndedEarly( std::move( endInfo ) );
             } else {
-                getResultCapture().sectionEnded( CATCH_MOVE( endInfo ) );
+                getResultCapture().sectionEnded( std::move( endInfo ) );
             }
         }
     }

@@ -12,9 +12,9 @@
 #include <Progmasoft/Catch3/Benchmark/SampleAnalysis.hpp>
 #include <Progmasoft/Catch3/Benchmark/Detail/Stats.hpp>
 #include <Progmasoft/Catch3/Interfaces/IConfig.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <vector>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -50,7 +50,7 @@ namespace Catch {
                     }
 
                     return {
-                        CATCH_MOVE(samples2),
+                        std::move( samples2 ),
                         wrap_estimate(analysis.mean),
                         wrap_estimate(analysis.standard_deviation),
                         outliers,
@@ -69,7 +69,7 @@ namespace Catch {
                     const FDuration average = sum / i;
 
                     return SampleAnalysis{
-                        CATCH_MOVE(samples),
+                        std::move( samples ),
                         Estimate<FDuration>{ average, average, average, 0.0 },
                         Estimate<FDuration>{ FDuration( 0 ),
                                              FDuration( 0 ),

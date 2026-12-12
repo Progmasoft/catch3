@@ -71,8 +71,6 @@ Checks: >-
   -modernize-replace-auto-ptr,
   -readability-identifier-naming,
 
-  ,# Doesn't recognize unevaluated context in CATCH_MOVE and CATCH_FORWARD,
-  -bugprone-macro-repeated-side-effects,
 WarningsAsErrors: '*'
 HeaderFilterRegex: '/(src|tests|examples|tools|fuzzing|benchmarks|extras)/'
 FormatStyle:     none

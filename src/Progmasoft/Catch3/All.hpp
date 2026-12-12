@@ -61,9 +61,7 @@
 #include <Progmasoft/Catch3/Internal/LogicalTraits.hpp>
 #include <Progmasoft/Catch3/Internal/MessageInfo.hpp>
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/NonCopyable.hpp>
-#include <Progmasoft/Catch3/Internal/Optional.hpp>
 #include <Progmasoft/Catch3/Internal/OutputRedirect.hpp>
 #include <Progmasoft/Catch3/Internal/ParseNumbers.hpp>
 #include <Progmasoft/Catch3/Internal/PathFilter.hpp>

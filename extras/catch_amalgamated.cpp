@@ -2460,7 +2460,7 @@ namespace Catch {
 
     AssertionResult::AssertionResult( AssertionInfo const& info, AssertionResultData&& data )
     :   m_info( info ),
-        m_resultData( CATCH_MOVE(data) )
+        m_resultData( std::move( data ) )
     {}
 
     // Result was a success
@@ -2565,7 +2565,7 @@ namespace Catch {
                 return { new_iters,
                          test.elapsed / test.iterations * new_iters *
                              cfg.benchmarkSamples(),
-                         CATCH_MOVE( fun ),
+                         std::move( fun ),
                          std::chrono::duration_cast<FDuration>(
                              cfg.benchmarkWarmupTime() ),
                          Detail::warmup_iterations };
@@ -2631,7 +2631,7 @@ namespace Catch {
                     }
 
                     return {
-                        CATCH_MOVE(samples2),
+                        std::move( samples2 ),
                         wrap_estimate(analysis.mean),
                         wrap_estimate(analysis.standard_deviation),
                         outliers,
@@ -2650,7 +2650,7 @@ namespace Catch {
                     const FDuration average = sum / i;
 
                     return SampleAnalysis{
-                        CATCH_MOVE(samples),
+                        std::move( samples ),
                         Estimate<FDuration>{ average, average, average, 0.0 },
                         Estimate<FDuration>{ FDuration( 0 ),
                                              FDuration( 0 ),
@@ -3235,7 +3235,7 @@ namespace Generators {
                                  SourceLineInfo lineInfo,
                                  GeneratorBasePtr&& generator ) {
         return getResultCapture().createGeneratorTracker(
-            generatorName, lineInfo, CATCH_MOVE( generator ) );
+            generatorName, lineInfo, std::move( generator ) );
     }
 
 } // namespace Generators
@@ -3337,7 +3337,7 @@ namespace Catch {
             MessageBuilder builder( assertionResult.getTestMacroName(), assertionResult.getSourceInfo(), assertionResult.getResultType() );
             builder.m_info.message = static_cast<std::string>(assertionResult.getMessage());
 
-            infoMessages.push_back( CATCH_MOVE(builder.m_info) );
+            infoMessages.push_back( std::move( builder.m_info ) );
         }
     }
 
@@ -3345,7 +3345,7 @@ namespace Catch {
                                  Counts const& _assertions,
                                  double _durationInSeconds,
                                  bool _missingAssertions )
-    :   sectionInfo( CATCH_MOVE(_sectionInfo) ),
+    :   sectionInfo( std::move( _sectionInfo ) ),
         assertions( _assertions ),
         durationInSeconds( _durationInSeconds ),
         missingAssertions( _missingAssertions )
@@ -3359,8 +3359,8 @@ namespace Catch {
                                    bool _aborting )
     : testInfo( &_testInfo ),
         totals( _totals ),
-        stdOut( CATCH_MOVE(_stdOut) ),
-        stdErr( CATCH_MOVE(_stdErr) ),
+        stdOut( std::move( _stdOut ) ),
+        stdErr( std::move( _stdErr ) ),
         aborting( _aborting )
     {}
 
@@ -3489,7 +3489,7 @@ namespace Catch {
         m_resultCapture.handleExpr( m_assertionInfo, expr, m_reaction );
     }
     void AssertionHandler::handleMessage(ResultWas::OfType resultType, std::string&& message) {
-        m_resultCapture.handleMessage( m_assertionInfo, resultType, CATCH_MOVE(message), m_reaction );
+        m_resultCapture.handleMessage( m_assertionInfo, resultType, std::move( message ), m_reaction );
     }
 
     auto AssertionHandler::allowThrows() const -> bool {
@@ -3832,7 +3832,7 @@ namespace Catch {
     ExceptionTranslatorRegistry::~ExceptionTranslatorRegistry() = default;
 
     void ExceptionTranslatorRegistry::registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) {
-        m_translators.push_back( CATCH_MOVE( translator ) );
+        m_translators.push_back( std::move( translator ) );
     }
 
 #if !defined(CATCH_CONFIG_DISABLE_EXCEPTIONS)
@@ -4623,7 +4623,7 @@ namespace Catch {
 
 namespace Catch {
 
-    Optional<unsigned int> parseUInt(std::string const& input, int base) {
+    std::optional<unsigned int> parseUInt(std::string const& input, int base) {
         auto trimmed = trim( input );
         // std::stoull is annoying and accepts numbers starting with '-',
         // it just negates them into unsigned int
@@ -4805,7 +4805,7 @@ namespace Catch {
 
     void ReporterRegistry::registerListener(
         std::unique_ptr<EventListenerFactory> factory ) {
-        m_impl->listeners.push_back( CATCH_MOVE( factory ) );
+        m_impl->listeners.push_back( std::move( factory ) );
     }
 
     std::vector<std::unique_ptr<EventListenerFactory>> const&
@@ -4900,8 +4900,8 @@ namespace Catch {
                     TrackerContext& ctx,
                     ITracker* parent,
                     GeneratorBasePtr&& generator ):
-                    TrackerBase( CATCH_MOVE( nameAndLocation ), ctx, parent ),
-                    m_generator( CATCH_MOVE( generator ) ) {
+                    TrackerBase( std::move( nameAndLocation ), ctx, parent ),
+                    m_generator( std::move( generator ) ) {
                     assert( m_generator &&
                             "Cannot create tracker without generator" );
 
@@ -5107,17 +5107,17 @@ namespace Catch {
             void addUnscopedMessage( MessageInfo&& info ) {
                 repairUnscopedMessageInvariant();
                 unscoped_ids.push_back( info.sequence );
-                messages.push_back( CATCH_MOVE( info ) );
+                messages.push_back( std::move( info ) );
             }
 
             void addUnscopedMessage(MessageBuilder&& builder) {
-                MessageInfo info( CATCH_MOVE( builder.m_info ) );
+                MessageInfo info( std::move( builder.m_info ) );
                 info.message = builder.m_stream.str();
-                addUnscopedMessage( CATCH_MOVE( info ) );
+                addUnscopedMessage( std::move( info ) );
             }
 
             void addScopedMessage(MessageInfo&& info) {
-                messages.push_back( CATCH_MOVE( info ) );
+                messages.push_back( std::move( info ) );
             }
 
             std::vector<MessageInfo> const& getMessages() const {
@@ -5166,7 +5166,7 @@ namespace Catch {
 
 
         void pushScopedMessage( MessageInfo&& message ) {
-            Detail::g_messageHolder().addScopedMessage(  CATCH_MOVE( message ) );
+            Detail::g_messageHolder().addScopedMessage(  std::move( message ) );
         }
 
         void popScopedMessage( unsigned int messageId ) {
@@ -5174,11 +5174,11 @@ namespace Catch {
         }
 
         void emplaceUnscopedMessage( MessageBuilder&& builder ) {
-            Detail::g_messageHolder().addUnscopedMessage( CATCH_MOVE( builder ) );
+            Detail::g_messageHolder().addUnscopedMessage( std::move( builder ) );
         }
 
         void addUnscopedMessage( MessageInfo&& message ) {
-            Detail::g_messageHolder().addUnscopedMessage( CATCH_MOVE( message ) );
+            Detail::g_messageHolder().addUnscopedMessage( std::move( message ) );
         }
 
         bool lastAssertionPassed() { return Detail::g_lastAssertionPassed; }
@@ -5188,7 +5188,7 @@ namespace Catch {
     RunContext::RunContext(IConfig const* _config, IEventListenerPtr&& reporter)
     :   m_runInfo(_config->name()),
         m_config(_config),
-        m_reporter(CATCH_MOVE(reporter)),
+        m_reporter(std::move( reporter )),
         m_outputRedirect( makeOutputRedirect( m_reporter->getPreferences().shouldRedirectStdOut ) ),
         m_abortAfterXFailedAssertions( m_config->abortAfter() ),
         m_reportAssertionStarting( m_reporter->getPreferences().shouldReportAllAssertionStarts ),
@@ -5284,7 +5284,7 @@ namespace Catch {
 
             updateTotalsFromAtomics();
             const auto singleRunTotals = m_totals.delta(beforeRunTotals);
-            auto statsForOneRun = TestCaseStats(testInfo, singleRunTotals, CATCH_MOVE(oneRunCout), CATCH_MOVE(oneRunCerr), aborting());
+            auto statsForOneRun = TestCaseStats(testInfo, singleRunTotals, std::move( oneRunCout ), std::move( oneRunCerr ), aborting());
             m_reporter->testCasePartialEnded(statsForOneRun, testRuns);
 
             ++testRuns;
@@ -5300,8 +5300,8 @@ namespace Catch {
         testCase.tearDownTestCase();
         m_reporter->testCaseEnded(TestCaseStats(testInfo,
                                   deltaTotals,
-                                  CATCH_MOVE(redirectedCout),
-                                  CATCH_MOVE(redirectedCerr),
+                                  std::move( redirectedCout ),
+                                  std::move( redirectedCerr ),
                                   aborting()));
 
         m_activeTestCase = nullptr;
@@ -5350,7 +5350,7 @@ namespace Catch {
 
         // Reset working state. assertion info will be reset after
         // populateReaction is run if it is needed
-        m_lastResult = CATCH_MOVE( result );
+        m_lastResult.emplace( std::move( result ) );
     }
 
     void RunContext::notifyAssertionStarted( AssertionInfo const& info ) {
@@ -5412,10 +5412,10 @@ namespace Catch {
 
         auto newTracker =
             std::make_unique<Generators::GeneratorTracker>(
-                CATCH_MOVE( nameAndLoc ),
+                std::move( nameAndLoc ),
                 m_trackerContext,
                 &currentTracker,
-                CATCH_MOVE( generator ) );
+                std::move( generator ) );
 
         // The warning shouldn't fire if the generator is infinite, **but** filtered down.
         if ( m_config->warnAboutInfiniteGenerators() &&
@@ -5430,7 +5430,7 @@ namespace Catch {
         }
 
         auto returnPtr = newTracker.get();
-        currentTracker.addChild( CATCH_MOVE( newTracker ) );
+        currentTracker.addChild( std::move( newTracker ) );
 
         returnPtr->open();
         return returnPtr;
@@ -5461,7 +5461,7 @@ namespace Catch {
         {
             auto _ = scopedDeactivate( *m_outputRedirect );
             m_reporter->sectionEnded(
-                SectionStats( CATCH_MOVE( endInfo.sectionInfo ),
+                SectionStats( std::move( endInfo.sectionInfo ),
                               assertions,
                               endInfo.durationInSeconds,
                               missingAssertions ) );
@@ -5476,7 +5476,7 @@ namespace Catch {
         }
         m_activeSections.pop_back();
 
-        m_unfinishedSections.push_back(CATCH_MOVE(endInfo));
+        m_unfinishedSections.push_back(std::move( endInfo ));
     }
 
     void RunContext::benchmarkPreparing( StringRef name ) {
@@ -5549,9 +5549,9 @@ namespace Catch {
         AssertionResultData tempResult( ResultWas::FatalErrorCondition, { false } );
         tempResult.message = static_cast<std::string>(message);
         AssertionResult result( makeDummyAssertionInfo(),
-                                CATCH_MOVE( tempResult ) );
+                                std::move( tempResult ) );
 
-        assertionEnded(CATCH_MOVE(result) );
+        assertionEnded(std::move( result ) );
 
 
         // At this point we touch sections/test cases from this thread
@@ -5567,7 +5567,7 @@ namespace Catch {
         while (!m_activeSections.empty()) {
             auto const& nl = m_activeSections.back()->nameAndLocation();
             SectionEndInfo endInfo{ SectionInfo(nl.location, nl.name), {}, 0.0 };
-            sectionEndedEarly(CATCH_MOVE(endInfo));
+            sectionEndedEarly(std::move( endInfo ));
         }
         handleUnfinishedSections();
 
@@ -5577,7 +5577,7 @@ namespace Catch {
 
         Counts assertions;
         assertions.failed = 1;
-        SectionStats testCaseSectionStats(CATCH_MOVE(testCaseSection), assertions, 0, false);
+        SectionStats testCaseSectionStats(std::move( testCaseSection ), assertions, 0, false);
         m_reporter->sectionEnded( testCaseSectionStats );
 
         auto const& testInfo = m_activeTestCase->getTestCaseInfo();
@@ -5667,7 +5667,7 @@ namespace Catch {
         assert( msgHolder.getMessages().empty() &&
                 "There should be no leftover messages after the test ends" );
 
-        SectionStats testCaseSectionStats(CATCH_MOVE(testCaseSection), assertions, duration, missingAssertions);
+        SectionStats testCaseSectionStats(std::move( testCaseSection ), assertions, duration, missingAssertions);
         m_reporter->sectionEnded(testCaseSectionStats);
     }
 
@@ -5691,7 +5691,7 @@ namespace Catch {
                    itEnd = m_unfinishedSections.rend();
               it != itEnd;
               ++it ) {
-            sectionEnded( CATCH_MOVE( *it ) );
+            sectionEnded( std::move( *it ) );
         }
         m_unfinishedSections.clear();
     }
@@ -5727,10 +5727,10 @@ namespace Catch {
         Detail::g_lastKnownLineInfo = info.lineInfo;
         AssertionResultData data( resultType, LazyExpression( negated ) );
 
-        AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
+        AssertionResult assertionResult{ info, std::move( data ) };
         assertionResult.m_resultData.lazyExpression.m_transientExpression = expr;
 
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        assertionEnded( std::move( assertionResult ) );
     }
 
     void RunContext::handleMessage(
@@ -5742,12 +5742,12 @@ namespace Catch {
         Detail::g_lastKnownLineInfo = info.lineInfo;
 
         AssertionResultData data( resultType, LazyExpression( false ) );
-        data.message = CATCH_MOVE( message );
+        data.message = std::move( message );
         AssertionResult assertionResult{ info,
-                                         CATCH_MOVE( data ) };
+                                         std::move( data ) };
 
         const auto passed = assertionResult.isOk();
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        assertionEnded( std::move( assertionResult ) );
         if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );
@@ -5773,9 +5773,9 @@ namespace Catch {
         Detail::g_lastKnownLineInfo = info.lineInfo;
 
         AssertionResultData data( ResultWas::ThrewException, LazyExpression( false ) );
-        data.message = CATCH_MOVE(message);
-        AssertionResult assertionResult{ info, CATCH_MOVE(data) };
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        data.message = std::move( message );
+        AssertionResult assertionResult{ info, std::move( data ) };
+        assertionEnded( std::move( assertionResult ) );
         populateReaction( reaction,
                           info.resultDisposition & ResultDisposition::Normal );
     }
@@ -5807,8 +5807,8 @@ namespace Catch {
 
         AssertionResultData data( ResultWas::ThrewException, LazyExpression( false ) );
         data.message = "Exception translation was disabled by CATCH_CONFIG_FAST_COMPILE"s;
-        AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        AssertionResult assertionResult{ info, std::move( data ) };
+        assertionEnded( std::move( assertionResult ) );
     }
 
     void RunContext::handleNonExpr(
@@ -5817,7 +5817,7 @@ namespace Catch {
             AssertionReaction &reaction
     ) {
         AssertionResultData data( resultType, LazyExpression( false ) );
-        AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
+        AssertionResult assertionResult{ info, std::move( data ) };
 
         const auto passed = assertionResult.isOk();
         if ( passed && !m_includeSuccessfulResults ) {
@@ -5825,7 +5825,7 @@ namespace Catch {
             return;
         }
 
-        assertionEnded( CATCH_MOVE(assertionResult) );
+        assertionEnded( std::move( assertionResult ) );
         if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );
@@ -5847,7 +5847,7 @@ namespace Catch {
 namespace Catch {
 
     Section::Section( SectionInfo&& info ):
-        m_info( CATCH_MOVE( info ) ),
+        m_info( std::move( info ) ),
         m_sectionIncluded(
             getResultCapture().sectionStarted( m_info.name, m_info.lineInfo, m_assertions ) ) {
         // Non-"included" sections will not use the timing information
@@ -5876,11 +5876,11 @@ namespace Catch {
 
     Section::~Section() {
         if( m_sectionIncluded ) {
-            SectionEndInfo endInfo{ CATCH_MOVE(m_info), m_assertions, m_timer.getElapsedSeconds() };
+            SectionEndInfo endInfo{ std::move( m_info ), m_assertions, m_timer.getElapsedSeconds() };
             if ( uncaught_exceptions() ) {
-                getResultCapture().sectionEndedEarly( CATCH_MOVE(endInfo) );
+                getResultCapture().sectionEndedEarly( std::move( endInfo ) );
             } else {
-                getResultCapture().sectionEnded( CATCH_MOVE( endInfo ) );
+                getResultCapture().sectionEnded( std::move( endInfo ) );
             }
         }
     }
@@ -6048,7 +6048,7 @@ namespace Catch {
             return false;
         }
         std::size_t copyBegin = 0;
-        std::string origStr = CATCH_MOVE(str);
+        std::string origStr = std::move( str );
         str.clear();
         // There is at least one replacement, so reserve with the best guess
         // we can make without actually counting the number of occurrences.
@@ -6364,8 +6364,8 @@ namespace Catch {
 
     void TestRegistry::registerTest(std::unique_ptr<TestCaseInfo> testInfo, std::unique_ptr<ITestInvoker> testInvoker) {
         m_handles.emplace_back(testInfo.get(), testInvoker.get());
-        m_test_infos.push_back(CATCH_MOVE(testInfo));
-        m_invokers.push_back(CATCH_MOVE(testInvoker));
+        m_test_infos.push_back(std::move( testInfo ));
+        m_invokers.push_back(std::move( testInvoker ));
     }
 
     void TestRegistry::enableFilenameTags() {
@@ -6403,12 +6403,12 @@ namespace Catch {
 namespace TestCaseTracking {
 
     NameAndLocation::NameAndLocation( std::string&& _name, SourceLineInfo const& _location )
-    :   name( CATCH_MOVE(_name) ),
+    :   name( std::move( _name ) ),
         location( _location )
     {}
 
     ITracker::ITracker( NameAndLocation&& nameAndLoc, ITracker* parent ):
-        m_nameAndLocation( CATCH_MOVE( nameAndLoc ) ), m_parent( parent ) {
+        m_nameAndLocation( std::move( nameAndLoc ) ), m_parent( parent ) {
         if ( m_parent ) {
             m_allTrackerDepth = m_parent->m_allTrackerDepth + 1;
             // We leave section trackers to bump themselves up, as
@@ -6426,7 +6426,7 @@ namespace TestCaseTracking {
     }
 
     void ITracker::addChild( ITrackerPtr&& child ) {
-        m_children.push_back( CATCH_MOVE(child) );
+        m_children.push_back( std::move( child ) );
     }
 
     ITracker* ITracker::findChild( NameAndLocationRef const& nameAndLocation ) {
@@ -6486,7 +6486,7 @@ namespace TestCaseTracking {
 
 
     TrackerBase::TrackerBase( NameAndLocation&& nameAndLocation, TrackerContext& ctx, ITracker* parent ):
-        ITracker(CATCH_MOVE(nameAndLocation), parent),
+        ITracker(std::move( nameAndLocation ), parent),
         m_ctx( ctx )
     {}
 
@@ -6569,7 +6569,7 @@ namespace TestCaseTracking {
     }
 
     SectionTracker::SectionTracker( NameAndLocation&& nameAndLocation, TrackerContext& ctx, ITracker* parent )
-    :   TrackerBase( CATCH_MOVE(nameAndLocation), ctx, parent ),
+    :   TrackerBase( std::move( nameAndLocation ), ctx, parent ),
         m_trimmed_name(trim(StringRef(ITracker::nameAndLocation().name)))
     {
         if( m_parent ) {
@@ -6618,7 +6618,7 @@ namespace TestCaseTracking {
                 ctx,
                 &currentTracker );
             tracker = newTracker.get();
-            currentTracker.addChild( CATCH_MOVE( newTracker ) );
+            currentTracker.addChild( std::move( newTracker ) );
         }
 
         if ( !ctx.completedCycle() ) {
@@ -6732,7 +6732,7 @@ namespace Catch {
             CATCH_TRY {
                 auto info = makeTestCaseInfo(
                     extractClassName( classOrMethod ), nameAndTags, lineInfo );
-                getMutableRegistryHub().registerTest( CATCH_MOVE( info ),
+                getMutableRegistryHub().registerTest( std::move( info ),
                                                       makeInvoker() );
             } CATCH_CATCH_ALL {
                 // Do not throw when constructing global objects, instead register the exception to be processed later
@@ -6760,7 +6760,7 @@ namespace Catch {
     }
 
     AutoReg::AutoReg( std::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
-        registerTestOrRecord( [&invoker] { return CATCH_MOVE( invoker ); },
+        registerTestOrRecord( [&invoker] { return std::move( invoker ); },
                               lineInfo,
                               classOrMethod,
                               nameAndTags );
@@ -6795,7 +6795,7 @@ namespace Catch {
     }
     TestSpec TestSpecParser::testSpec() {
         addFilter();
-        return CATCH_MOVE(m_testSpec);
+        return std::move( m_testSpec );
     }
     bool TestSpecParser::visitChar( char c ) {
         if( (m_mode != EscapedName) && (c == '\\') ) {
@@ -6911,7 +6911,7 @@ namespace Catch {
 
     void TestSpecParser::addFilter() {
         if( !m_currentFilter.m_required.empty() || !m_currentFilter.m_forbidden.empty() ) {
-            m_testSpec.m_filters.push_back( CATCH_MOVE(m_currentFilter) );
+            m_testSpec.m_filters.push_back( std::move( m_currentFilter ) );
             m_currentFilter = TestSpec::Filter();
         }
     }
@@ -7328,7 +7328,7 @@ namespace Catch {
     // the Equals matcher (so the header does not mention matchers)
     void handleExceptionMatchExpr( AssertionHandler& handler, StringMatcher const& matcher ) {
         std::string exceptionMessage = Catch::translateActiveException();
-        MatchExpr<std::string, StringMatcher const&> expr( CATCH_MOVE(exceptionMessage), matcher );
+        MatchExpr<std::string, StringMatcher const&> expr( std::move( exceptionMessage ), matcher );
         handler.handleExpr( expr );
     }
 
@@ -7397,7 +7397,7 @@ namespace Matchers {
     StringMatcherBase::StringMatcherBase( std::string target,
                                           StringRef operation,
                                           CaseSensitive caseSensitivity ):
-        m_target( CATCH_MOVE( target ) ),
+        m_target( std::move( target ) ),
         m_operation( operation ),
         m_caseSensitivity( caseSensitivity ) {}
 
@@ -7416,7 +7416,7 @@ namespace Matchers {
 
 
     StringEqualsMatcher::StringEqualsMatcher( std::string comparator, CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "equals"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "equals"_sr, caseSensitivity ) {}
 
     bool StringEqualsMatcher::match( std::string const& source ) const {
         if (m_caseSensitivity == CaseSensitive::Yes) {
@@ -7430,7 +7430,7 @@ namespace Matchers {
 
     StringContainsMatcher::StringContainsMatcher(
         std::string comparator, CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "contains"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "contains"_sr, caseSensitivity ) {}
 
     bool StringContainsMatcher::match( std::string const& source ) const {
         if ( m_caseSensitivity == CaseSensitive::Yes ) {
@@ -7453,7 +7453,7 @@ namespace Matchers {
 
     StartsWithMatcher::StartsWithMatcher( std::string comparator,
                                           CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "starts with"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "starts with"_sr, caseSensitivity ) {}
 
     bool StartsWithMatcher::match( std::string const& source ) const {
         if ( m_caseSensitivity == CaseSensitive::Yes ) {
@@ -7468,7 +7468,7 @@ namespace Matchers {
 
     EndsWithMatcher::EndsWithMatcher( std::string comparator,
                                       CaseSensitive caseSensitivity ):
-        StringMatcherBase( CATCH_MOVE( comparator ), "ends with"_sr, caseSensitivity ) {}
+        StringMatcherBase( std::move( comparator ), "ends with"_sr, caseSensitivity ) {}
 
     bool EndsWithMatcher::match( std::string const& source ) const {
         if ( m_caseSensitivity == CaseSensitive::Yes ) {
@@ -7482,7 +7482,7 @@ namespace Matchers {
 
 
 
-    RegexMatcher::RegexMatcher(std::string regex, CaseSensitive caseSensitivity): m_regex(CATCH_MOVE(regex)), m_caseSensitivity(caseSensitivity) {}
+    RegexMatcher::RegexMatcher(std::string regex, CaseSensitive caseSensitivity): m_regex(std::move( regex )), m_caseSensitivity(caseSensitivity) {}
 
     bool RegexMatcher::match(std::string const& matchee) const {
         auto flags = std::regex::ECMAScript; // ECMAScript is the default syntax option anyway
@@ -7499,20 +7499,20 @@ namespace Matchers {
 
 
     StringEqualsMatcher Equals( std::string str, CaseSensitive caseSensitivity ) {
-        return StringEqualsMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return StringEqualsMatcher( std::move( str ), caseSensitivity );
     }
     StringContainsMatcher ContainsSubstring( std::string str, CaseSensitive caseSensitivity ) {
-        return StringContainsMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return StringContainsMatcher( std::move( str ), caseSensitivity );
     }
     EndsWithMatcher EndsWith( std::string str, CaseSensitive caseSensitivity ) {
-        return EndsWithMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return EndsWithMatcher( std::move( str ), caseSensitivity );
     }
     StartsWithMatcher StartsWith( std::string str, CaseSensitive caseSensitivity ) {
-        return StartsWithMatcher( CATCH_MOVE( str ), caseSensitivity );
+        return StartsWithMatcher( std::move( str ), caseSensitivity );
     }
 
     RegexMatcher Matches(std::string regex, CaseSensitive caseSensitivity) {
-        return RegexMatcher( CATCH_MOVE( regex ), caseSensitivity );
+        return RegexMatcher( std::move( regex ), caseSensitivity );
     }
 
 } // namespace Matchers
@@ -7569,9 +7569,9 @@ namespace Catch {
 
     ScopedMessage::ScopedMessage( MessageBuilder&& builder ):
         m_messageId( builder.m_info.sequence ) {
-        MessageInfo info( CATCH_MOVE( builder.m_info ) );
+        MessageInfo info( std::move( builder.m_info ) );
         info.message = builder.m_stream.str();
-        Detail::pushScopedMessage( CATCH_MOVE( info ) );
+        Detail::pushScopedMessage( std::move( info ) );
     }
 
     ScopedMessage::ScopedMessage( ScopedMessage&& old ) noexcept:
@@ -7661,9 +7661,9 @@ namespace Catch {
         assert( index < m_messages.size() );
         m_messages[index].message += value;
         if ( m_isScoped ) {
-            Detail::pushScopedMessage( CATCH_MOVE( m_messages[index] ) );
+            Detail::pushScopedMessage( std::move( m_messages[index] ) );
         } else {
-            Detail::addUnscopedMessage( CATCH_MOVE( m_messages[index] ) );
+            Detail::addUnscopedMessage( std::move( m_messages[index] ) );
         }
         m_captured++;
     }
@@ -7702,13 +7702,13 @@ namespace Catch {
 
         public: // IMutableRegistryHub
             void registerListener( std::unique_ptr<EventListenerFactory> factory ) override {
-                m_reporterRegistry.registerListener( CATCH_MOVE(factory) );
+                m_reporterRegistry.registerListener( std::move( factory ) );
             }
             void registerTest( std::unique_ptr<TestCaseInfo>&& testInfo, std::unique_ptr<ITestInvoker>&& invoker ) override {
-                m_testCaseRegistry.registerTest( CATCH_MOVE(testInfo), CATCH_MOVE(invoker) );
+                m_testCaseRegistry.registerTest( std::move( testInfo ), std::move( invoker ) );
             }
             void registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) override {
-                m_exceptionTranslatorRegistry.registerTranslator( CATCH_MOVE(translator) );
+                m_exceptionTranslatorRegistry.registerTranslator( std::move( translator ) );
             }
             void registerTagAlias( std::string const& alias, std::string const& tag, SourceLineInfo const& lineInfo ) override {
                 m_tagAliasRegistry.add( alias, tag, lineInfo );
@@ -7795,7 +7795,7 @@ namespace Catch {
 
     void MultiReporter::addListener( IEventListenerPtr&& listener ) {
         updatePreferences(*listener);
-        m_reporterLikes.insert(m_reporterLikes.begin() + m_insertedListeners, CATCH_MOVE(listener) );
+        m_reporterLikes.insert(m_reporterLikes.begin() + m_insertedListeners, std::move( listener ) );
         ++m_insertedListeners;
     }
 
@@ -7811,7 +7811,7 @@ namespace Catch {
 
         // Reporters can always be placed to the back without breaking the
         // reporting order
-        m_reporterLikes.push_back( CATCH_MOVE( reporter ) );
+        m_reporterLikes.push_back( std::move( reporter ) );
     }
 
     void MultiReporter::noMatchingTestCases( StringRef unmatchedSpec ) {
@@ -7945,7 +7945,7 @@ namespace Catch {
     namespace Detail {
 
         void registerListenerImpl( std::unique_ptr<EventListenerFactory> listenerFactory ) {
-            getMutableRegistryHub().registerListener( CATCH_MOVE(listenerFactory) );
+            getMutableRegistryHub().registerListener( std::move( listenerFactory ) );
         }
 
 
@@ -8415,7 +8415,7 @@ namespace Catch {
                 }
             }
             byFilter.push_back( FilterMatch{ extractFilterName( filter ),
-                                            CATCH_MOVE( currentMatches ) } );
+                                            std::move( currentMatches ) } );
         }
         return byFilter;
     }
@@ -8833,7 +8833,7 @@ namespace Catch {
         void registerTranslatorImpl(
             std::unique_ptr<IExceptionTranslator>&& translator ) {
             getMutableRegistryHub().registerTranslator(
-                CATCH_MOVE( translator ) );
+                std::move( translator ) );
         }
     } // namespace Detail
 } // namespace Catch
@@ -12357,9 +12357,9 @@ namespace Progmasoft::Catch3::Runner
             std::move(sink),
             options.includeSuccessful);
         state_->listener = listener.get();
-        multi->addReporter(CATCH_MOVE(listener));
+        multi->addReporter(std::move( listener ));
         Catch::seedRng(state_->config);
-        state_->context.emplace(&state_->config, CATCH_MOVE(multi));
+        state_->context.emplace(&state_->config, std::move( multi ));
         static const bool registered
             = std::atexit(&WriteCapturedOutputAtExit) == 0;
         static_cast<void>(registered);

@@ -19,6 +19,7 @@
 #include <mutex>
 #include <optional>
 #include <sstream>
+#include <utility>
 
 #include "Execution.hpp"
 #include "Process.hpp"
@@ -467,9 +468,9 @@ namespace Progmasoft::Catch3::Runner
             std::move(sink),
             options.includeSuccessful);
         state_->listener = listener.get();
-        multi->addReporter(CATCH_MOVE(listener));
+        multi->addReporter(std::move( listener ));
         Catch::seedRng(state_->config);
-        state_->context.emplace(&state_->config, CATCH_MOVE(multi));
+        state_->context.emplace(&state_->config, std::move( multi ));
         static const bool registered
             = std::atexit(&WriteCapturedOutputAtExit) == 0;
         static_cast<void>(registered);

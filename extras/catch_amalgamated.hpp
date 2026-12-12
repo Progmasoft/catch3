@@ -1841,16 +1841,6 @@ namespace Catch {
 
 
 
-
-//! Replacement for std::move with better compile time performance
-#define CATCH_MOVE(...) static_cast<std::remove_reference_t<decltype(__VA_ARGS__)>&&>(__VA_ARGS__)
-
-//! Replacement for std::forward with better compile time performance
-#define CATCH_FORWARD(...) static_cast<decltype(__VA_ARGS__)&&>(__VA_ARGS__)
-
-
-
-
 namespace Catch {
 
     //! Used to signal that an assertion macro failed
@@ -2366,12 +2356,12 @@ namespace Catch {
 
         template <typename Fn, typename... Args>
         inline auto invoke_deoptimized(Fn&& fn, Args&&... args) -> std::enable_if_t<!std::is_same<void, decltype(fn(args...))>::value> {
-            deoptimize_value(CATCH_FORWARD(fn) (CATCH_FORWARD(args)...));
+            deoptimize_value(std::forward<decltype(fn)>( fn ) (std::forward<decltype(args)>( args )...));
         }
 
         template <typename Fn, typename... Args>
         inline auto invoke_deoptimized(Fn&& fn, Args&&... args) -> std::enable_if_t<std::is_same<void, decltype(fn(args...))>::value> {
-            CATCH_FORWARD((fn)) (CATCH_FORWARD(args)...);
+            fn( std::forward<Args>( args )... );
             // In the non-void case, we pass the result through `deoptimize_value`
             // to force the compiler to keep it. We have no return value here,
             // but add an optimizer barrier (ideally a memory clobber) to force
@@ -2452,7 +2442,7 @@ namespace Catch {
         struct Chronometer {
         public:
             template <typename Fun>
-            void measure(Fun&& fun) { measure(CATCH_FORWARD(fun), is_callable<Fun(int)>()); }
+            void measure(Fun&& fun) { measure(std::forward<decltype(fun)>( fun ), is_callable<Fun(int)>()); }
 
             int runs() const { return repeats; }
 
@@ -2508,7 +2498,7 @@ namespace Catch {
                 };
                 template <typename Fun>
                 struct model final : public callable {
-                    explicit model(Fun&& fun_) : fun(CATCH_MOVE(fun_)) {}
+                    explicit model(Fun&& fun_) : fun(std::move( fun_ )) {}
                     explicit model(Fun const& fun_) : fun(fun_) {}
 
                     void call(Chronometer meter) const override {
@@ -2532,17 +2522,17 @@ namespace Catch {
                 template <typename Fun,
                     std::enable_if_t<!is_related_v<Fun, BenchmarkFunction>, int> = 0>
                     BenchmarkFunction(Fun&& fun)
-                    : f(new model<std::decay_t<Fun>>(CATCH_FORWARD(fun))) {}
+                    : f(new model<std::decay_t<Fun>>(std::forward<decltype(fun)>( fun ))) {}
 
                 BenchmarkFunction( BenchmarkFunction const& ) = delete;
                 BenchmarkFunction& operator=( BenchmarkFunction const& ) = delete;
 
                 BenchmarkFunction( BenchmarkFunction&& that ) noexcept:
-                    f( CATCH_MOVE( that.f ) ) {}
+                    f( std::move( that.f ) ) {}
 
                 BenchmarkFunction&
                 operator=( BenchmarkFunction&& that ) noexcept {
-                    f = CATCH_MOVE( that.f );
+                    f = std::move( that.f );
                     return *this;
                 }
 
@@ -2575,7 +2565,7 @@ namespace Catch {
             };
             template <typename Fun>
             repeater<std::decay_t<Fun>> repeat(Fun&& fun) {
-                return { CATCH_FORWARD(fun) };
+                return { std::forward<decltype(fun)>( fun ) };
             }
         } // namespace Detail
     } // namespace Benchmark
@@ -2612,14 +2602,14 @@ namespace Catch {
             struct CompleteInvoker {
                 template <typename Fun, typename... Args>
                 static Result invoke(Fun&& fun, Args&&... args) {
-                    return CATCH_FORWARD(fun)(CATCH_FORWARD(args)...);
+                    return std::forward<decltype(fun)>( fun )(std::forward<decltype(args)>( args )...);
                 }
             };
             template <>
             struct CompleteInvoker<void> {
                 template <typename Fun, typename... Args>
                 static CompleteType_t<void> invoke(Fun&& fun, Args&&... args) {
-                    CATCH_FORWARD(fun)(CATCH_FORWARD(args)...);
+                    std::forward<decltype(fun)>( fun )(std::forward<decltype(args)>( args )...);
                     return {};
                 }
             };
@@ -2627,14 +2617,14 @@ namespace Catch {
             // invoke and not return void :(
             template <typename Fun, typename... Args>
             CompleteType_t<FunctionReturnType<Fun, Args...>> complete_invoke(Fun&& fun, Args&&... args) {
-                return CompleteInvoker<FunctionReturnType<Fun, Args...>>::invoke(CATCH_FORWARD(fun), CATCH_FORWARD(args)...);
+                return CompleteInvoker<FunctionReturnType<Fun, Args...>>::invoke(std::forward<decltype(fun)>( fun ), std::forward<decltype(args)>( args )...);
             }
 
         } // namespace Detail
 
         template <typename Fun>
         Detail::CompleteType_t<FunctionReturnType<Fun>> user_code(Fun&& fun) {
-            return Detail::complete_invoke(CATCH_FORWARD(fun));
+            return Detail::complete_invoke(std::forward<decltype(fun)>( fun ));
         }
     } // namespace Benchmark
 } // namespace Catch
@@ -2665,10 +2655,10 @@ namespace Catch {
             template <typename Clock, typename Fun, typename... Args>
             TimingOf<Fun, Args...> measure(Fun&& fun, Args&&... args) {
                 auto start = Clock::now();
-                auto&& r = Detail::complete_invoke(CATCH_FORWARD(fun), CATCH_FORWARD(args)...);
+                auto&& r = Detail::complete_invoke(std::forward<decltype(fun)>( fun ), std::forward<decltype(args)>( args )...);
                 auto end = Clock::now();
                 auto delta = end - start;
-                return { delta, CATCH_FORWARD(r), 1 };
+                return { delta, std::forward<decltype(r)>( r ), 1 };
             }
         } // namespace Detail
     } // namespace Benchmark
@@ -2688,7 +2678,7 @@ namespace Catch {
                 Detail::ChronometerModel<Clock> meter;
                 auto&& result = Detail::complete_invoke(fun, Chronometer(meter, iters));
 
-                return { meter.elapsed(), CATCH_MOVE(result), iters };
+                return { meter.elapsed(), std::move( result ), iters };
             }
 
             template <typename Clock, typename Fun>
@@ -2708,7 +2698,7 @@ namespace Catch {
                     auto&& Timing = measure_one<Clock>(fun, iters, is_callable<Fun(Chronometer)>());
 
                     if (Timing.elapsed >= how_long) {
-                        return { Timing.elapsed, CATCH_MOVE(Timing.result), iters };
+                        return { Timing.elapsed, std::move( Timing.result ), iters };
                     }
                     iters *= 2;
                 }
@@ -2975,7 +2965,7 @@ namespace Catch {
                 return { new_iters,
                          test.elapsed / test.iterations * new_iters *
                              cfg.benchmarkSamples(),
-                         CATCH_MOVE( fun ),
+                         std::move( fun ),
                          std::chrono::duration_cast<FDuration>(
                              cfg.benchmarkWarmupTime() ),
                          Detail::warmup_iterations };
@@ -3029,7 +3019,7 @@ namespace Catch {
             prepareDispatch( const IConfig& cfg,
                              Environment env,
                              BenchmarkFunction&& fun ) {
-                return prepare_default( cfg, env, CATCH_MOVE( fun ) );
+                return prepare_default( cfg, env, std::move( fun ) );
             }
             template <typename Clock>
             std::enable_if_t<!std::is_same<Clock, default_clock>::value,
@@ -3037,17 +3027,17 @@ namespace Catch {
             prepareDispatch( const IConfig& cfg,
                              Environment env,
                              BenchmarkFunction&& fun ) {
-                return prepare<Clock>( cfg, env, CATCH_MOVE( fun ) );
+                return prepare<Clock>( cfg, env, std::move( fun ) );
             }
         } // namespace Detail
 
         struct Benchmark {
             Benchmark(std::string&& benchmarkName)
-                : name(CATCH_MOVE(benchmarkName)) {}
+                : name(std::move( benchmarkName )) {}
 
             template <class FUN>
             Benchmark(std::string&& benchmarkName , FUN &&func)
-                : fun(CATCH_MOVE(func)), name(CATCH_MOVE(benchmarkName)) {}
+                : fun(std::forward<FUN>( func )), name(std::move( benchmarkName )) {}
 
             template <typename Clock = default_clock>
             void run() {
@@ -3060,11 +3050,11 @@ namespace Catch {
                 getResultCapture().benchmarkPreparing(name);
                 CATCH_TRY{
                     auto plan = user_code([&] {
-                        return Detail::prepareDispatch<Clock>( *cfg, env, CATCH_MOVE(fun) );
+                        return Detail::prepareDispatch<Clock>( *cfg, env, std::move( fun ) );
                     });
 
                     BenchmarkInfo info {
-                        CATCH_MOVE(name),
+                        std::move( name ),
                         plan.estimated_duration.count(),
                         plan.iterations_per_sample,
                         cfg->benchmarkSamples(),
@@ -3080,7 +3070,7 @@ namespace Catch {
                     });
 
                     auto analysis = Detail::analyse(*cfg, samples.data(), samples.data() + samples.size());
-                    BenchmarkStats<> stats{ CATCH_MOVE(info), CATCH_MOVE(analysis.samples), analysis.mean, analysis.standard_deviation, analysis.outliers, analysis.outlier_variance };
+                    BenchmarkStats<> stats{ std::move( info ), std::move( analysis.samples ), analysis.mean, analysis.standard_deviation, analysis.outliers, analysis.outlier_variance };
                     getResultCapture().benchmarkEnded(stats);
                 } CATCH_CATCH_ALL {
                     getResultCapture().benchmarkFailed(translateActiveException());
@@ -3167,7 +3157,7 @@ namespace Catch {
                 ObjectStorage(ObjectStorage&& other) noexcept(
                     std::is_nothrow_move_constructible<T>::value )
                 {
-                    new(data) T(CATCH_MOVE(other.stored_object()));
+                    new(data) T(std::move( other.stored_object() ));
                 }
 
                 ~ObjectStorage() { destruct_on_exit<T>(); }
@@ -3175,7 +3165,7 @@ namespace Catch {
                 template <typename... Args>
                 void construct(Args&&... args)
                 {
-                    new (data) T(CATCH_FORWARD(args)...);
+                    new (data) T(std::forward<decltype(args)>( args )...);
                 }
 
                 template <bool AllowManualDestruction = !Destruct>
@@ -3372,117 +3362,6 @@ namespace Catch {
 
 
 
-namespace Catch {
-
-    // An optional type
-    template<typename T>
-    class Optional {
-    public:
-        Optional(): nullableValue( nullptr ) {}
-        ~Optional() { reset(); }
-
-        Optional( T const& _value ):
-            nullableValue( new ( storage ) T( _value ) ) {}
-        Optional( T&& _value ):
-            nullableValue( new ( storage ) T( CATCH_MOVE( _value ) ) ) {}
-
-        Optional& operator=( T const& _value ) {
-            reset();
-            nullableValue = new ( storage ) T( _value );
-            return *this;
-        }
-        Optional& operator=( T&& _value ) {
-            reset();
-            nullableValue = new ( storage ) T( CATCH_MOVE( _value ) );
-            return *this;
-        }
-
-        // storage holds the value built by placement new; it is not copied.
-        // cppcheck-suppress missingMemberCopy
-        Optional( Optional const& _other ):
-            nullableValue( _other ? new ( storage ) T( *_other ) : nullptr ) {}
-        Optional( Optional&& _other ) noexcept(
-            std::is_nothrow_move_constructible<T>::value ):
-            nullableValue( _other ? new ( storage ) T( CATCH_MOVE( *_other ) )
-                                  : nullptr ) {}
-
-        Optional& operator=( Optional const& _other ) {
-            if ( &_other != this ) {
-                reset();
-                if ( _other ) { nullableValue = new ( storage ) T( *_other ); }
-            }
-            return *this;
-        }
-        Optional& operator=( Optional&& _other ) noexcept(
-            std::is_nothrow_move_constructible<T>::value ) {
-            if ( &_other != this ) {
-                reset();
-                if ( _other ) {
-                    nullableValue = new ( storage ) T( CATCH_MOVE( *_other ) );
-                }
-            }
-            return *this;
-        }
-
-        void reset() {
-            if ( nullableValue ) { nullableValue->~T(); }
-            nullableValue = nullptr;
-        }
-
-        T& operator*() {
-            assert(nullableValue);
-            return *nullableValue;
-        }
-        T const& operator*() const {
-            assert(nullableValue);
-            return *nullableValue;
-        }
-        T* operator->() {
-            assert(nullableValue);
-            return nullableValue;
-        }
-        const T* operator->() const {
-            assert(nullableValue);
-            return nullableValue;
-        }
-
-        T valueOr( T const& defaultValue ) const {
-            return nullableValue ? *nullableValue : defaultValue;
-        }
-
-        bool some() const { return nullableValue != nullptr; }
-        bool none() const { return nullableValue == nullptr; }
-
-        bool operator !() const { return nullableValue == nullptr; }
-        explicit operator bool() const {
-            return some();
-        }
-
-        friend bool operator==(Optional const& a, Optional const& b) {
-            if (a.none() && b.none()) {
-                return true;
-            } else if (a.some() && b.some()) {
-                return *a == *b;
-            } else {
-                return false;
-            }
-        }
-        friend bool operator!=(Optional const& a, Optional const& b) {
-            return !( a == b );
-        }
-
-    private:
-        T* nullableValue;
-        alignas(alignof(T)) char storage[sizeof(T)]{};
-    };
-
-} // end namespace Catch
-
-
-
-
-
-
 
 namespace Catch {
 
@@ -3492,7 +3371,7 @@ namespace Catch {
             Generator,
         };
         PathFilter( For type_, std::string filter_ ):
-            type( type_ ), filter( CATCH_MOVE( filter_ ) ) {}
+            type( type_ ), filter( std::move( filter_ ) ) {}
 
         For type;
         std::string filter;
@@ -3830,7 +3709,7 @@ namespace Generators {
         GeneratorWrapper(IGenerator<T>* generator):
             m_generator(generator) {}
         GeneratorWrapper(GeneratorPtr<T> generator):
-            m_generator(CATCH_MOVE(generator)) {}
+            m_generator(std::move( generator )) {}
 
         T const& get() const {
             return m_generator->get();
@@ -3852,7 +3731,7 @@ namespace Generators {
             m_value(value)
         {}
         SingleValueGenerator(T&& value):
-            m_value(CATCH_MOVE(value))
+            m_value(std::move( value ))
         {}
 
         T const& get() const override {
@@ -3895,7 +3774,7 @@ namespace Generators {
     GeneratorWrapper<DecayedT> value( T&& value ) {
         return GeneratorWrapper<DecayedT>(
             std::make_unique<SingleValueGenerator<DecayedT>>(
-                CATCH_FORWARD( value ) ) );
+                std::forward<decltype(value)>( value ) ) );
     }
     template <typename T>
     GeneratorWrapper<T> values(std::initializer_list<T> values) {
@@ -3908,35 +3787,35 @@ namespace Generators {
         size_t m_current = 0;
 
         void add_generator( GeneratorWrapper<T>&& generator ) {
-            m_generators.emplace_back( CATCH_MOVE( generator ) );
+            m_generators.emplace_back( std::move( generator ) );
         }
         void add_generator( T const& val ) {
             m_generators.emplace_back( value( val ) );
         }
         void add_generator( T&& val ) {
-            m_generators.emplace_back( value( CATCH_MOVE( val ) ) );
+            m_generators.emplace_back( value( std::move( val ) ) );
         }
         template <typename U>
         std::enable_if_t<!std::is_same<std::decay_t<U>, T>::value>
         add_generator( U&& val ) {
-            add_generator( T( CATCH_FORWARD( val ) ) );
+            add_generator( T( std::forward<decltype(val)>( val ) ) );
         }
 
         template <typename U> void add_generators( U&& valueOrGenerator ) {
-            add_generator( CATCH_FORWARD( valueOrGenerator ) );
+            add_generator( std::forward<decltype(valueOrGenerator)>( valueOrGenerator ) );
         }
 
         template <typename U, typename... Gs>
         void add_generators( U&& valueOrGenerator, Gs&&... moreGenerators ) {
-            add_generator( CATCH_FORWARD( valueOrGenerator ) );
-            add_generators( CATCH_FORWARD( moreGenerators )... );
+            add_generator( std::forward<decltype(valueOrGenerator)>( valueOrGenerator ) );
+            add_generators( std::forward<decltype(moreGenerators)>( moreGenerators )... );
         }
 
     public:
         template <typename... Gs>
         Generators(Gs &&... moreGenerators) {
             m_generators.reserve(sizeof...(Gs));
-            add_generators(CATCH_FORWARD(moreGenerators)...);
+            add_generators(std::forward<decltype(moreGenerators)>( moreGenerators )...);
         }
 
         T const& get() const override {
@@ -3975,19 +3854,19 @@ namespace Generators {
 
     template<typename T, typename... Gs>
     auto makeGenerators( GeneratorWrapper<T>&& generator, Gs &&... moreGenerators ) -> Generators<T> {
-        return Generators<T>(CATCH_MOVE(generator), CATCH_FORWARD(moreGenerators)...);
+        return Generators<T>(std::move( generator ), std::forward<decltype(moreGenerators)>( moreGenerators )...);
     }
     template<typename T>
     auto makeGenerators( GeneratorWrapper<T>&& generator ) -> Generators<T> {
-        return Generators<T>(CATCH_MOVE(generator));
+        return Generators<T>(std::move( generator ));
     }
     template<typename T, typename... Gs>
     auto makeGenerators( T&& val, Gs &&... moreGenerators ) -> Generators<std::decay_t<T>> {
-        return makeGenerators( value( CATCH_FORWARD( val ) ), CATCH_FORWARD( moreGenerators )... );
+        return makeGenerators( value( std::forward<decltype(val)>( val ) ), std::forward<decltype(moreGenerators)>( moreGenerators )... );
     }
     template<typename T, typename U, typename... Gs>
     auto makeGenerators( as<T>, U&& val, Gs &&... moreGenerators ) -> Generators<T> {
-        return makeGenerators( value( T( CATCH_FORWARD( val ) ) ), CATCH_FORWARD( moreGenerators )... );
+        return makeGenerators( value( T( std::forward<decltype(val)>( val ) ) ), std::forward<decltype(moreGenerators)>( moreGenerators )... );
     }
 
     IGeneratorTracker* acquireGeneratorTracker( StringRef generatorName,
@@ -4035,6 +3914,7 @@ namespace Generators {
                                  [&]{ using namespace Catch::Generators; return makeGenerators( __VA_ARGS__ ); } ) //NOLINT(google-build-using-namespace)
 
 
+#include <optional>
 
 namespace Catch {
 namespace Generators {
@@ -4057,7 +3937,7 @@ namespace Generators {
 
     public:
         TakeGenerator(size_t target, GeneratorWrapper<T>&& generator):
-            m_generator(CATCH_MOVE(generator)),
+            m_generator(std::move( generator )),
             m_target(target)
         {
             assert(target != 0 && "Empty generators are not allowed");
@@ -4085,7 +3965,7 @@ namespace Generators {
 
     template <typename T>
     GeneratorWrapper<T> take(size_t target, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(std::make_unique<TakeGenerator<T>>(target, CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<TakeGenerator<T>>(target, std::move( generator )));
     }
 
 
@@ -4097,8 +3977,8 @@ namespace Generators {
     public:
         template <typename P>
         FilterGenerator(P&& pred, GeneratorWrapper<T>&& generator):
-            m_generator(CATCH_MOVE(generator)),
-            m_predicate(CATCH_FORWARD(pred))
+            m_generator(std::move( generator )),
+            m_predicate(std::forward<decltype(pred)>( pred ))
         {
             if (!m_predicate(m_generator.get())) {
                 // It might happen that there are no values that pass the
@@ -4129,7 +4009,7 @@ namespace Generators {
 
     template <typename T, typename Predicate>
     GeneratorWrapper<T> filter(Predicate&& pred, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(std::make_unique<FilterGenerator<T, typename std::remove_reference<Predicate>::type>>(CATCH_FORWARD(pred), CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<FilterGenerator<T, typename std::remove_reference<Predicate>::type>>(std::forward<decltype(pred)>( pred ), std::move( generator )));
     }
 
     template <typename T>
@@ -4144,7 +4024,7 @@ namespace Generators {
         size_t m_repeat_index = 0;
     public:
         RepeatGenerator(size_t repeats, GeneratorWrapper<T>&& generator):
-            m_generator(CATCH_MOVE(generator)),
+            m_generator(std::move( generator )),
             m_target_repeats(repeats)
         {
             assert(m_target_repeats > 0 && "Repeat generator must repeat at least once");
@@ -4190,7 +4070,7 @@ namespace Generators {
 
     template <typename T>
     GeneratorWrapper<T> repeat(size_t repeats, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(std::make_unique<RepeatGenerator<T>>(repeats, CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<RepeatGenerator<T>>(repeats, std::move( generator )));
     }
 
     template <typename T, typename U, typename Func>
@@ -4199,7 +4079,7 @@ namespace Generators {
         GeneratorWrapper<U> m_generator;
         Func m_function;
         // To avoid returning dangling reference, we have to save the values
-        mutable Optional<T> m_cache;
+        mutable std::optional<T> m_cache;
 
         void skipToNthElementImpl( std::size_t n ) override {
             m_generator.skipToNthElement( n );
@@ -4209,8 +4089,8 @@ namespace Generators {
     public:
         template <typename F2 = Func>
         MapGenerator(F2&& function, GeneratorWrapper<U>&& generator) :
-            m_generator(CATCH_MOVE(generator)),
-            m_function(CATCH_FORWARD(function))
+            m_generator(std::move( generator )),
+            m_function(std::forward<decltype(function)>( function ))
         {}
 
         T const& get() const override {
@@ -4228,14 +4108,14 @@ namespace Generators {
     template <typename Func, typename U, typename T = FunctionReturnType<Func, U>>
     GeneratorWrapper<T> map(Func&& function, GeneratorWrapper<U>&& generator) {
         return GeneratorWrapper<T>(
-            std::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
+            std::make_unique<MapGenerator<T, U, Func>>(std::forward<decltype(function)>( function ), std::move( generator ))
         );
     }
 
     template <typename T, typename U, typename Func>
     GeneratorWrapper<T> map(Func&& function, GeneratorWrapper<U>&& generator) {
         return GeneratorWrapper<T>(
-            std::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
+            std::make_unique<MapGenerator<T, U, Func>>(std::forward<decltype(function)>( function ), std::move( generator ))
         );
     }
 
@@ -4246,7 +4126,7 @@ namespace Generators {
         GeneratorWrapper<T> m_generator;
     public:
         ChunkGenerator(size_t size, GeneratorWrapper<T> generator) :
-            m_chunk_size(size), m_generator(CATCH_MOVE(generator))
+            m_chunk_size(size), m_generator(std::move( generator ))
         {
             m_chunk.reserve(m_chunk_size);
             if (m_chunk_size != 0) {
@@ -4279,7 +4159,7 @@ namespace Generators {
     template <typename T>
     GeneratorWrapper<std::vector<T>> chunk(size_t size, GeneratorWrapper<T>&& generator) {
         return GeneratorWrapper<std::vector<T>>(
-            std::make_unique<ChunkGenerator<T>>(size, CATCH_MOVE(generator))
+            std::make_unique<ChunkGenerator<T>>(size, std::move( generator ))
         );
     }
 
@@ -4289,19 +4169,19 @@ namespace Generators {
         size_t m_current_generator = 0;
 
         void InsertGenerators( GeneratorWrapper<T>&& gen ) {
-            m_generators.push_back( CATCH_MOVE( gen ) );
+            m_generators.push_back( std::move( gen ) );
         }
 
         template <typename... Generators>
         void InsertGenerators( GeneratorWrapper<T>&& gen, Generators&&... gens ) {
-            m_generators.push_back( CATCH_MOVE( gen ) );
-            InsertGenerators( CATCH_MOVE( gens )... );
+            m_generators.push_back( std::move( gen ) );
+            InsertGenerators( std::move( gens )... );
         }
 
     public:
         template <typename... Generators>
         ConcatGenerator( Generators&&... generators ) {
-            InsertGenerators( CATCH_MOVE( generators )... );
+            InsertGenerators( std::move( generators )... );
         }
 
         T const& get() const override {
@@ -4329,7 +4209,7 @@ namespace Generators {
                              Generators&&... generators ) {
         return GeneratorWrapper<T>(
             std::make_unique<ConcatGenerator<T>>(
-            CATCH_MOVE( generator ), CATCH_MOVE( generators )... ) );
+            std::move( generator ), std::move( generators )... ) );
     }
 
 
@@ -5239,7 +5119,7 @@ namespace Catch {
         // still use the `-c` flag comfortably.
         SectionInfo( SourceLineInfo const& _lineInfo, std::string _name,
                     const char* const = nullptr ):
-            name(CATCH_MOVE(_name)),
+            name(std::move( _name )),
             lineInfo(_lineInfo)
             {}
 
@@ -6940,7 +6820,7 @@ namespace Catch {
      * Effectively a wrapper around std::stoul but with better error checking
      * e.g. "-1" is rejected, instead of being parsed as UINT_MAX.
      */
-    Optional<unsigned int> parseUInt(std::string const& input, int base = 10);
+    std::optional<unsigned int> parseUInt(std::string const& input, int base = 10);
 }
 
 
@@ -7723,7 +7603,7 @@ namespace Catch {
         template<typename T>
         MessageBuilder&& operator << ( T const& value ) && {
             m_stream << value;
-            return CATCH_MOVE(*this);
+            return std::move( *this );
         }
 
         MessageInfo m_info;
@@ -8260,7 +8140,7 @@ namespace Catch {
         TestRunInfo m_runInfo;
         TestCaseHandle const* m_activeTestCase = nullptr;
         ITracker* m_testCaseTracker = nullptr;
-        Optional<AssertionResult> m_lastResult;
+        std::optional<AssertionResult> m_lastResult;
         IConfig const* m_config;
         Totals m_totals;
         Detail::AtomicCounts m_atomicAssertionCount;
@@ -9335,7 +9215,7 @@ namespace Catch {
     public:
         constexpr MatchExpr( ArgT && arg, MatcherT const& matcher )
         :   ITransientExpression{ &streamFn, true, matcher.match( arg ) }, // not forwarding arg here on purpose
-            m_arg( CATCH_FORWARD(arg) ),
+            m_arg( std::forward<decltype(arg)>( arg ) ),
             m_matcher( matcher )
         {}
     };
@@ -9359,7 +9239,7 @@ namespace Catch {
     template<typename ArgT, typename MatcherT>
     constexpr MatchExpr<ArgT, MatcherT>
     makeMatchExpr( ArgT&& arg, MatcherT const& matcher ) {
-        return MatchExpr<ArgT, MatcherT>( CATCH_FORWARD(arg), matcher );
+        return MatchExpr<ArgT, MatcherT>( std::forward<decltype(arg)>( arg ), matcher );
     }
 
 } // namespace Catch
@@ -9471,13 +9351,13 @@ namespace Matchers {
                                           MatcherBase<ArgT> const& rhs
                                               CATCH_ATTR_LIFETIMEBOUND ) {
                 lhs.m_matchers.push_back(&rhs);
-                return CATCH_MOVE(lhs);
+                return std::move( lhs );
             }
             friend MatchAllOf
             operator&&( MatcherBase<ArgT> const& lhs CATCH_ATTR_LIFETIMEBOUND,
                         MatchAllOf&& rhs ) {
                 rhs.m_matchers.insert(rhs.m_matchers.begin(), &lhs);
-                return CATCH_MOVE(rhs);
+                return std::move( rhs );
             }
         };
 
@@ -9527,13 +9407,13 @@ namespace Matchers {
                                           MatcherBase<ArgT> const& rhs
                                               CATCH_ATTR_LIFETIMEBOUND ) {
                 lhs.m_matchers.push_back(&rhs);
-                return CATCH_MOVE(lhs);
+                return std::move( lhs );
             }
             friend MatchAnyOf
             operator||( MatcherBase<ArgT> const& lhs CATCH_ATTR_LIFETIMEBOUND,
                         MatchAnyOf&& rhs ) {
                 rhs.m_matchers.insert(rhs.m_matchers.begin(), &lhs);
-                return CATCH_MOVE(rhs);
+                return std::move( rhs );
             }
         };
 
@@ -9808,7 +9688,7 @@ namespace Matchers {
             MatchAllOfGeneric<MatcherTs..., MatchersRHS...> operator && (
                 MatchAllOfGeneric<MatcherTs...>&& lhs CATCH_ATTR_LIFETIMEBOUND,
                 MatchAllOfGeneric<MatchersRHS...>&& rhs CATCH_ATTR_LIFETIMEBOUND ) {
-                return MatchAllOfGeneric<MatcherTs..., MatchersRHS...>{array_cat(CATCH_MOVE(lhs.m_matchers), CATCH_MOVE(rhs.m_matchers))};
+                return MatchAllOfGeneric<MatcherTs..., MatchersRHS...>{array_cat(std::move( lhs.m_matchers ), std::move( rhs.m_matchers ))};
             }
 
             //! Avoids type nesting for `GenericAllOf && some matcher` case
@@ -9818,7 +9698,7 @@ namespace Matchers {
             MatchAllOfGeneric<MatcherTs..., MatcherRHS>> operator && (
                 MatchAllOfGeneric<MatcherTs...>&& lhs CATCH_ATTR_LIFETIMEBOUND,
                 MatcherRHS const& rhs CATCH_ATTR_LIFETIMEBOUND ) {
-                return MatchAllOfGeneric<MatcherTs..., MatcherRHS>{array_cat(CATCH_MOVE(lhs.m_matchers), static_cast<void const*>(&rhs))};
+                return MatchAllOfGeneric<MatcherTs..., MatcherRHS>{array_cat(std::move( lhs.m_matchers ), static_cast<void const*>(&rhs))};
             }
 
             //! Avoids type nesting for `some matcher && GenericAllOf` case
@@ -9828,7 +9708,7 @@ namespace Matchers {
             MatchAllOfGeneric<MatcherLHS, MatcherTs...>> operator && (
                 MatcherLHS const& lhs CATCH_ATTR_LIFETIMEBOUND,
                 MatchAllOfGeneric<MatcherTs...>&& rhs CATCH_ATTR_LIFETIMEBOUND ) {
-                return MatchAllOfGeneric<MatcherLHS, MatcherTs...>{array_cat(static_cast<void const*>(std::addressof(lhs)), CATCH_MOVE(rhs.m_matchers))};
+                return MatchAllOfGeneric<MatcherLHS, MatcherTs...>{array_cat(static_cast<void const*>(std::addressof(lhs)), std::move( rhs.m_matchers ))};
             }
         };
 
@@ -9869,7 +9749,7 @@ namespace Matchers {
             operator||(
                 MatchAnyOfGeneric<MatcherTs...>&& lhs CATCH_ATTR_LIFETIMEBOUND,
                 MatchAnyOfGeneric<MatchersRHS...>&& rhs CATCH_ATTR_LIFETIMEBOUND ) {
-                return MatchAnyOfGeneric<MatcherTs..., MatchersRHS...>{array_cat(CATCH_MOVE(lhs.m_matchers), CATCH_MOVE(rhs.m_matchers))};
+                return MatchAnyOfGeneric<MatcherTs..., MatchersRHS...>{array_cat(std::move( lhs.m_matchers ), std::move( rhs.m_matchers ))};
             }
 
             //! Avoids type nesting for `GenericAnyOf || some matcher` case
@@ -9879,7 +9759,7 @@ namespace Matchers {
             MatchAnyOfGeneric<MatcherTs..., MatcherRHS>> operator || (
                     MatchAnyOfGeneric<MatcherTs...>&& lhs CATCH_ATTR_LIFETIMEBOUND,
                     MatcherRHS const& rhs CATCH_ATTR_LIFETIMEBOUND ) {
-                return MatchAnyOfGeneric<MatcherTs..., MatcherRHS>{array_cat(CATCH_MOVE(lhs.m_matchers), static_cast<void const*>(std::addressof(rhs)))};
+                return MatchAnyOfGeneric<MatcherTs..., MatcherRHS>{array_cat(std::move( lhs.m_matchers ), static_cast<void const*>(std::addressof(rhs)))};
             }
 
             //! Avoids type nesting for `some matcher || GenericAnyOf` case
@@ -9889,7 +9769,7 @@ namespace Matchers {
             MatchAnyOfGeneric<MatcherLHS, MatcherTs...>> operator || (
                 MatcherLHS const& lhs CATCH_ATTR_LIFETIMEBOUND,
                 MatchAnyOfGeneric<MatcherTs...>&& rhs CATCH_ATTR_LIFETIMEBOUND) {
-                return MatchAnyOfGeneric<MatcherLHS, MatcherTs...>{array_cat(static_cast<void const*>(std::addressof(lhs)), CATCH_MOVE(rhs.m_matchers))};
+                return MatchAnyOfGeneric<MatcherLHS, MatcherTs...>{array_cat(static_cast<void const*>(std::addressof(lhs)), std::move( rhs.m_matchers ))};
             }
         };
 
@@ -10031,7 +9911,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr explicit SizeMatchesMatcher(Matcher m):
-                m_matcher(CATCH_MOVE(m))
+                m_matcher(std::move( m ))
             {}
 
             template <typename RangeLike>
@@ -10059,7 +9939,7 @@ namespace Catch {
         template <typename Matcher>
         constexpr std::enable_if_t<Detail::is_matcher_v<Matcher>,
         SizeMatchesMatcher<Matcher>> SizeIs(Matcher&& m) {
-            return SizeMatchesMatcher<Matcher>{CATCH_FORWARD(m)};
+            return SizeMatchesMatcher<Matcher>{std::forward<decltype(m)>( m )};
         }
 
     } // end namespace Matchers
@@ -10081,8 +9961,8 @@ namespace Catch {
         public:
             template <typename T2, typename Equality2>
             constexpr ContainsElementMatcher(T2&& target, Equality2&& predicate):
-                m_desired(CATCH_FORWARD(target)),
-                m_eq(CATCH_FORWARD(predicate))
+                m_desired(std::forward<decltype(target)>( target )),
+                m_eq(std::forward<decltype(predicate)>( predicate ))
             {}
 
             std::string describe() const override {
@@ -10107,7 +9987,7 @@ namespace Catch {
             // constructor (and also avoid some perfect forwarding failure
             // cases)
             constexpr ContainsMatcherMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             template <typename RangeLike>
@@ -10133,14 +10013,14 @@ namespace Catch {
         template <typename T>
         constexpr std::enable_if_t<!Detail::is_matcher_v<T>,
         ContainsElementMatcher<T, std::equal_to<>>> Contains(T&& elem) {
-            return { CATCH_FORWARD(elem), std::equal_to<>{} };
+            return { std::forward<decltype(elem)>( elem ), std::equal_to<>{} };
         }
 
         //! Creates a matcher that checks whether a range contains element matching a matcher
         template <typename Matcher>
         constexpr std::enable_if_t<Detail::is_matcher_v<Matcher>,
         ContainsMatcherMatcher<Matcher>> Contains(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         /**
@@ -10150,7 +10030,7 @@ namespace Catch {
          */
         template <typename T, typename Equality>
         constexpr ContainsElementMatcher<T, Equality> Contains(T&& elem, Equality&& eq) {
-            return { CATCH_FORWARD(elem), CATCH_FORWARD(eq) };
+            return { std::forward<decltype(elem)>( elem ), std::forward<decltype(eq)>( eq ) };
         }
 
     }
@@ -10186,7 +10066,7 @@ class ExceptionMessageMatchesMatcher final
 
 public:
     ExceptionMessageMatchesMatcher( StringMatcherType matcher ):
-        m_matcher( CATCH_MOVE( matcher ) ) {}
+        m_matcher( std::move( matcher ) ) {}
 
     bool match( std::exception const& ex ) const override {
         return m_matcher.match( ex.what() );
@@ -10202,7 +10082,7 @@ public:
 template <typename StringMatcherType>
 ExceptionMessageMatchesMatcher<StringMatcherType>
 MessageMatches( StringMatcherType&& matcher ) {
-    return { CATCH_FORWARD( matcher ) };
+    return { std::forward<decltype(matcher)>( matcher ) };
 }
 
 } // namespace Matchers
@@ -10312,7 +10192,7 @@ class PredicateMatcher final : public MatcherBase<T> {
 public:
 
     PredicateMatcher(Predicate&& elem, std::string const& descr)
-        :m_predicate(CATCH_FORWARD(elem)),
+        :m_predicate(std::forward<decltype(elem)>( elem )),
         m_description(Detail::finalizeDescription(descr))
     {}
 
@@ -10334,7 +10214,7 @@ public:
     PredicateMatcher<T, Pred> Predicate(Pred&& predicate, std::string const& description = "") {
         static_assert(is_callable<Pred(T)>::value, "Predicate not callable with argument T");
         static_assert(std::is_same<bool, FunctionReturnType<Pred, T>>::value, "Predicate does not return bool");
-        return PredicateMatcher<T, Pred>(CATCH_FORWARD(predicate), description);
+        return PredicateMatcher<T, Pred>(std::forward<decltype(predicate)>( predicate ), description);
     }
 
 } // namespace Matchers
@@ -10352,7 +10232,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr AllMatchMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             std::string describe() const override {
@@ -10376,7 +10256,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr NoneMatchMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             std::string describe() const override {
@@ -10400,7 +10280,7 @@ namespace Catch {
             Matcher m_matcher;
         public:
             constexpr AnyMatchMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             std::string describe() const override {
@@ -10469,19 +10349,19 @@ namespace Catch {
         //! Creates a matcher that checks whether all elements in a range match a matcher
         template <typename Matcher>
         constexpr AllMatchMatcher<Matcher> AllMatch(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         //! Creates a matcher that checks whether no element in a range matches a matcher.
         template <typename Matcher>
         constexpr NoneMatchMatcher<Matcher> NoneMatch(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         //! Creates a matcher that checks whether any element in a range matches a matcher.
         template <typename Matcher>
         constexpr AnyMatchMatcher<Matcher> AnyMatch(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         //! Creates a matcher that checks whether all elements in a range are true
@@ -10520,8 +10400,8 @@ namespace Catch {
             constexpr
             RangeEqualsMatcher( TargetRangeLike2&& range,
                                 Equality2&& predicate ):
-                m_desired( CATCH_FORWARD( range ) ),
-                m_predicate( CATCH_FORWARD( predicate ) ) {}
+                m_desired( std::forward<decltype(range)>( range ) ),
+                m_predicate( std::forward<decltype(predicate)>( predicate ) ) {}
 
             template <typename RangeLike>
             constexpr
@@ -10560,8 +10440,8 @@ namespace Catch {
             constexpr
             UnorderedRangeEqualsMatcher( TargetRangeLike2&& range,
                                          Equality2&& predicate ):
-                m_desired( CATCH_FORWARD( range ) ),
-                m_predicate( CATCH_FORWARD( predicate ) ) {}
+                m_desired( std::forward<decltype(range)>( range ) ),
+                m_predicate( std::forward<decltype(predicate)>( predicate ) ) {}
 
             template <typename RangeLike>
             constexpr
@@ -10594,7 +10474,7 @@ namespace Catch {
         RangeEqualsMatcher<RangeLike, Equality>
         RangeEquals( RangeLike&& range,
                      Equality&& predicate = std::equal_to<>{} ) {
-            return { CATCH_FORWARD( range ), CATCH_FORWARD( predicate ) };
+            return { std::forward<decltype(range)>( range ), std::forward<decltype(predicate)>( predicate ) };
         }
 
         /**
@@ -10610,7 +10490,7 @@ namespace Catch {
         RangeEqualsMatcher<std::initializer_list<T>, Equality>
         RangeEquals( std::initializer_list<T> range,
                      Equality&& predicate = std::equal_to<>{} ) {
-            return { range, CATCH_FORWARD( predicate ) };
+            return { range, std::forward<decltype(predicate)>( predicate ) };
         }
 
         /**
@@ -10626,7 +10506,7 @@ namespace Catch {
         UnorderedRangeEqualsMatcher<RangeLike, Equality>
         UnorderedRangeEquals( RangeLike&& range,
                               Equality&& predicate = std::equal_to<>{} ) {
-            return { CATCH_FORWARD( range ), CATCH_FORWARD( predicate ) };
+            return { std::forward<decltype(range)>( range ), std::forward<decltype(predicate)>( predicate ) };
         }
 
         /**
@@ -10642,7 +10522,7 @@ namespace Catch {
         UnorderedRangeEqualsMatcher<std::initializer_list<T>, Equality>
         UnorderedRangeEquals( std::initializer_list<T> range,
                               Equality&& predicate = std::equal_to<>{} ) {
-            return { range, CATCH_FORWARD( predicate ) };
+            return { range, std::forward<decltype(predicate)>( predicate ) };
         }
     } // namespace Matchers
 } // namespace Catch
@@ -11886,7 +11766,6 @@ namespace Catch {
 
 #include <cstdlib>
 #include <mutex>
-#include <optional>
 
 namespace Progmasoft::Catch3
 {

@@ -9,7 +9,7 @@
 #include <Progmasoft/Catch3/Matchers/Internal/Impl.hpp>
 #include <Progmasoft/Catch3/Matchers/Matchers.hpp>
 #include <Progmasoft/Catch3/Interfaces/IRegistryHub.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
 
@@ -18,7 +18,7 @@ namespace Catch {
     // the Equals matcher (so the header does not mention matchers)
     void handleExceptionMatchExpr( AssertionHandler& handler, StringMatcher const& matcher ) {
         std::string exceptionMessage = Catch::translateActiveException();
-        MatchExpr<std::string, StringMatcher const&> expr( CATCH_MOVE(exceptionMessage), matcher );
+        MatchExpr<std::string, StringMatcher const&> expr( std::move( exceptionMessage ), matcher );
         handler.handleExpr( expr );
     }
 

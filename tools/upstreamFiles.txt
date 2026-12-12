@@ -117,9 +117,7 @@ src/Progmasoft/Catch3/Internal/Main.cpp
 src/Progmasoft/Catch3/Internal/MessageInfo.cpp
 src/Progmasoft/Catch3/Internal/MessageInfo.hpp
 src/Progmasoft/Catch3/Internal/Meta.hpp
-src/Progmasoft/Catch3/Internal/MoveAndForward.hpp
 src/Progmasoft/Catch3/Internal/NonCopyable.hpp
-src/Progmasoft/Catch3/Internal/Optional.hpp
 src/Progmasoft/Catch3/Internal/OutputRedirect.cpp
 src/Progmasoft/Catch3/Internal/OutputRedirect.hpp
 src/Progmasoft/Catch3/Internal/ParseNumbers.cpp

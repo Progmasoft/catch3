@@ -9,7 +9,7 @@
 
 #include <Progmasoft/Catch3/Internal/StringManip.hpp>
 #include <Progmasoft/Catch3/Interfaces/ITagAliasRegistry.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 
 namespace Catch {
@@ -36,7 +36,7 @@ namespace Catch {
     }
     TestSpec TestSpecParser::testSpec() {
         addFilter();
-        return CATCH_MOVE(m_testSpec);
+        return std::move( m_testSpec );
     }
     bool TestSpecParser::visitChar( char c ) {
         if( (m_mode != EscapedName) && (c == '\\') ) {
@@ -152,7 +152,7 @@ namespace Catch {
 
     void TestSpecParser::addFilter() {
         if( !m_currentFilter.m_required.empty() || !m_currentFilter.m_forbidden.empty() ) {
-            m_testSpec.m_filters.push_back( CATCH_MOVE(m_currentFilter) );
+            m_testSpec.m_filters.push_back( std::move( m_currentFilter ) );
             m_currentFilter = TestSpec::Filter();
         }
     }

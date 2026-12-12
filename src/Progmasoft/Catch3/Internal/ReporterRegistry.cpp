@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: BSL-1.0
 
 #include <Progmasoft/Catch3/Interfaces/EventListenerFactory.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/ReporterRegistry.hpp>
+#include <utility>
 
 namespace Catch {
     struct ReporterRegistry::ReporterRegistryImpl {
@@ -22,7 +22,7 @@ namespace Catch {
 
     void ReporterRegistry::registerListener(
         std::unique_ptr<EventListenerFactory> factory ) {
-        m_impl->listeners.push_back( CATCH_MOVE( factory ) );
+        m_impl->listeners.push_back( std::move( factory ) );
     }
 
     std::vector<std::unique_ptr<EventListenerFactory>> const&

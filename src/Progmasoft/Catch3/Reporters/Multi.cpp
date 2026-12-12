@@ -8,10 +8,10 @@
 #include <Progmasoft/Catch3/Reporters/Multi.hpp>
 
 #include <Progmasoft/Catch3/Config.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/StdStreams.hpp>
 
 #include <ostream>
+#include <utility>
 
 namespace Catch {
     void MultiReporter::updatePreferences(IEventListener const& reporterish) {
@@ -25,7 +25,7 @@ namespace Catch {
 
     void MultiReporter::addListener( IEventListenerPtr&& listener ) {
         updatePreferences(*listener);
-        m_reporterLikes.insert(m_reporterLikes.begin() + m_insertedListeners, CATCH_MOVE(listener) );
+        m_reporterLikes.insert(m_reporterLikes.begin() + m_insertedListeners, std::move( listener ) );
         ++m_insertedListeners;
     }
 
@@ -41,7 +41,7 @@ namespace Catch {
 
         // Reporters can always be placed to the back without breaking the
         // reporting order
-        m_reporterLikes.push_back( CATCH_MOVE( reporter ) );
+        m_reporterLikes.push_back( std::move( reporter ) );
     }
 
     void MultiReporter::noMatchingTestCases( StringRef unmatchedSpec ) {

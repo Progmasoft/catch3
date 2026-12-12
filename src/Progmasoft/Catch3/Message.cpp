@@ -8,10 +8,10 @@
 
 #include <Progmasoft/Catch3/Message.hpp>
 #include <Progmasoft/Catch3/Internal/Enforce.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <cassert>
 #include <stack>
+#include <utility>
 
 namespace Catch {
 
@@ -20,9 +20,9 @@ namespace Catch {
 
     ScopedMessage::ScopedMessage( MessageBuilder&& builder ):
         m_messageId( builder.m_info.sequence ) {
-        MessageInfo info( CATCH_MOVE( builder.m_info ) );
+        MessageInfo info( std::move( builder.m_info ) );
         info.message = builder.m_stream.str();
-        Detail::pushScopedMessage( CATCH_MOVE( info ) );
+        Detail::pushScopedMessage( std::move( info ) );
     }
 
     ScopedMessage::ScopedMessage( ScopedMessage&& old ) noexcept:
@@ -112,9 +112,9 @@ namespace Catch {
         assert( index < m_messages.size() );
         m_messages[index].message += value;
         if ( m_isScoped ) {
-            Detail::pushScopedMessage( CATCH_MOVE( m_messages[index] ) );
+            Detail::pushScopedMessage( std::move( m_messages[index] ) );
         } else {
-            Detail::addUnscopedMessage( CATCH_MOVE( m_messages[index] ) );
+            Detail::addUnscopedMessage( std::move( m_messages[index] ) );
         }
         m_captured++;
     }

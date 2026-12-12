@@ -9,10 +9,10 @@
 
 #include <Progmasoft/Catch3/Generators/Generators.hpp>
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
-#include <Progmasoft/Catch3/Internal/Optional.hpp>
 
 #include <cassert>
+#include <utility>
+#include <optional>
 
 namespace Catch {
 namespace Generators {
@@ -35,7 +35,7 @@ namespace Generators {
 
     public:
         TakeGenerator(size_t target, GeneratorWrapper<T>&& generator):
-            m_generator(CATCH_MOVE(generator)),
+            m_generator(std::move( generator )),
             m_target(target)
         {
             assert(target != 0 && "Empty generators are not allowed");
@@ -63,7 +63,7 @@ namespace Generators {
 
     template <typename T>
     GeneratorWrapper<T> take(size_t target, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(std::make_unique<TakeGenerator<T>>(target, CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<TakeGenerator<T>>(target, std::move( generator )));
     }
 
 
@@ -75,8 +75,8 @@ namespace Generators {
     public:
         template <typename P>
         FilterGenerator(P&& pred, GeneratorWrapper<T>&& generator):
-            m_generator(CATCH_MOVE(generator)),
-            m_predicate(CATCH_FORWARD(pred))
+            m_generator(std::move( generator )),
+            m_predicate(std::forward<decltype(pred)>( pred ))
         {
             if (!m_predicate(m_generator.get())) {
                 // It might happen that there are no values that pass the
@@ -107,7 +107,7 @@ namespace Generators {
 
     template <typename T, typename Predicate>
     GeneratorWrapper<T> filter(Predicate&& pred, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(std::make_unique<FilterGenerator<T, typename std::remove_reference<Predicate>::type>>(CATCH_FORWARD(pred), CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<FilterGenerator<T, typename std::remove_reference<Predicate>::type>>(std::forward<decltype(pred)>( pred ), std::move( generator )));
     }
 
     template <typename T>
@@ -122,7 +122,7 @@ namespace Generators {
         size_t m_repeat_index = 0;
     public:
         RepeatGenerator(size_t repeats, GeneratorWrapper<T>&& generator):
-            m_generator(CATCH_MOVE(generator)),
+            m_generator(std::move( generator )),
             m_target_repeats(repeats)
         {
             assert(m_target_repeats > 0 && "Repeat generator must repeat at least once");
@@ -168,7 +168,7 @@ namespace Generators {
 
     template <typename T>
     GeneratorWrapper<T> repeat(size_t repeats, GeneratorWrapper<T>&& generator) {
-        return GeneratorWrapper<T>(std::make_unique<RepeatGenerator<T>>(repeats, CATCH_MOVE(generator)));
+        return GeneratorWrapper<T>(std::make_unique<RepeatGenerator<T>>(repeats, std::move( generator )));
     }
 
     template <typename T, typename U, typename Func>
@@ -177,7 +177,7 @@ namespace Generators {
         GeneratorWrapper<U> m_generator;
         Func m_function;
         // To avoid returning dangling reference, we have to save the values
-        mutable Optional<T> m_cache;
+        mutable std::optional<T> m_cache;
 
         void skipToNthElementImpl( std::size_t n ) override {
             m_generator.skipToNthElement( n );
@@ -187,8 +187,8 @@ namespace Generators {
     public:
         template <typename F2 = Func>
         MapGenerator(F2&& function, GeneratorWrapper<U>&& generator) :
-            m_generator(CATCH_MOVE(generator)),
-            m_function(CATCH_FORWARD(function))
+            m_generator(std::move( generator )),
+            m_function(std::forward<decltype(function)>( function ))
         {}
 
         T const& get() const override {
@@ -206,14 +206,14 @@ namespace Generators {
     template <typename Func, typename U, typename T = FunctionReturnType<Func, U>>
     GeneratorWrapper<T> map(Func&& function, GeneratorWrapper<U>&& generator) {
         return GeneratorWrapper<T>(
-            std::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
+            std::make_unique<MapGenerator<T, U, Func>>(std::forward<decltype(function)>( function ), std::move( generator ))
         );
     }
 
     template <typename T, typename U, typename Func>
     GeneratorWrapper<T> map(Func&& function, GeneratorWrapper<U>&& generator) {
         return GeneratorWrapper<T>(
-            std::make_unique<MapGenerator<T, U, Func>>(CATCH_FORWARD(function), CATCH_MOVE(generator))
+            std::make_unique<MapGenerator<T, U, Func>>(std::forward<decltype(function)>( function ), std::move( generator ))
         );
     }
 
@@ -224,7 +224,7 @@ namespace Generators {
         GeneratorWrapper<T> m_generator;
     public:
         ChunkGenerator(size_t size, GeneratorWrapper<T> generator) :
-            m_chunk_size(size), m_generator(CATCH_MOVE(generator))
+            m_chunk_size(size), m_generator(std::move( generator ))
         {
             m_chunk.reserve(m_chunk_size);
             if (m_chunk_size != 0) {
@@ -257,7 +257,7 @@ namespace Generators {
     template <typename T>
     GeneratorWrapper<std::vector<T>> chunk(size_t size, GeneratorWrapper<T>&& generator) {
         return GeneratorWrapper<std::vector<T>>(
-            std::make_unique<ChunkGenerator<T>>(size, CATCH_MOVE(generator))
+            std::make_unique<ChunkGenerator<T>>(size, std::move( generator ))
         );
     }
 
@@ -267,19 +267,19 @@ namespace Generators {
         size_t m_current_generator = 0;
 
         void InsertGenerators( GeneratorWrapper<T>&& gen ) {
-            m_generators.push_back( CATCH_MOVE( gen ) );
+            m_generators.push_back( std::move( gen ) );
         }
 
         template <typename... Generators>
         void InsertGenerators( GeneratorWrapper<T>&& gen, Generators&&... gens ) {
-            m_generators.push_back( CATCH_MOVE( gen ) );
-            InsertGenerators( CATCH_MOVE( gens )... );
+            m_generators.push_back( std::move( gen ) );
+            InsertGenerators( std::move( gens )... );
         }
 
     public:
         template <typename... Generators>
         ConcatGenerator( Generators&&... generators ) {
-            InsertGenerators( CATCH_MOVE( generators )... );
+            InsertGenerators( std::move( generators )... );
         }
 
         T const& get() const override {
@@ -307,7 +307,7 @@ namespace Generators {
                              Generators&&... generators ) {
         return GeneratorWrapper<T>(
             std::make_unique<ConcatGenerator<T>>(
-            CATCH_MOVE( generator ), CATCH_MOVE( generators )... ) );
+            std::move( generator ), std::move( generators )... ) );
     }
 
 

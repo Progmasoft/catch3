@@ -10,7 +10,7 @@
 #pragma once
 
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
     namespace Benchmark {
@@ -27,14 +27,14 @@ namespace Catch {
             struct CompleteInvoker {
                 template <typename Fun, typename... Args>
                 static Result invoke(Fun&& fun, Args&&... args) {
-                    return CATCH_FORWARD(fun)(CATCH_FORWARD(args)...);
+                    return std::forward<decltype(fun)>( fun )(std::forward<decltype(args)>( args )...);
                 }
             };
             template <>
             struct CompleteInvoker<void> {
                 template <typename Fun, typename... Args>
                 static CompleteType_t<void> invoke(Fun&& fun, Args&&... args) {
-                    CATCH_FORWARD(fun)(CATCH_FORWARD(args)...);
+                    std::forward<decltype(fun)>( fun )(std::forward<decltype(args)>( args )...);
                     return {};
                 }
             };
@@ -42,14 +42,14 @@ namespace Catch {
             // invoke and not return void :(
             template <typename Fun, typename... Args>
             CompleteType_t<FunctionReturnType<Fun, Args...>> complete_invoke(Fun&& fun, Args&&... args) {
-                return CompleteInvoker<FunctionReturnType<Fun, Args...>>::invoke(CATCH_FORWARD(fun), CATCH_FORWARD(args)...);
+                return CompleteInvoker<FunctionReturnType<Fun, Args...>>::invoke(std::forward<decltype(fun)>( fun ), std::forward<decltype(args)>( args )...);
             }
 
         } // namespace Detail
 
         template <typename Fun>
         Detail::CompleteType_t<FunctionReturnType<Fun>> user_code(Fun&& fun) {
-            return Detail::complete_invoke(CATCH_FORWARD(fun));
+            return Detail::complete_invoke(std::forward<decltype(fun)>( fun ));
         }
     } // namespace Benchmark
 } // namespace Catch

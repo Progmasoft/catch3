@@ -97,9 +97,7 @@ set(IMPL_HEADERS
   ${SOURCES_DIR}/Internal/LogicalTraits.hpp
   ${SOURCES_DIR}/Internal/MessageInfo.hpp
   ${SOURCES_DIR}/Internal/Meta.hpp
-  ${SOURCES_DIR}/Internal/MoveAndForward.hpp
   ${SOURCES_DIR}/Internal/NonCopyable.hpp
-  ${SOURCES_DIR}/Internal/Optional.hpp
   ${SOURCES_DIR}/Internal/OutputRedirect.hpp
   ${SOURCES_DIR}/Internal/ParseNumbers.hpp
   ${SOURCES_DIR}/Internal/PathFilter.hpp

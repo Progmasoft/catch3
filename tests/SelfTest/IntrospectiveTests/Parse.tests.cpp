@@ -9,17 +9,17 @@
 #include <Progmasoft/Catch3/TestMacros.hpp>
 
 #include <Progmasoft/Catch3/Internal/ParseNumbers.hpp>
+#include <optional>
 
 TEST_CASE("Parse uints", "[parse-numbers]") {
 	using Catch::parseUInt;
-	using Catch::Optional;
 
 	SECTION("proper inputs") {
-        REQUIRE( parseUInt( "0" ) == Optional<unsigned int>{ 0 } );
-        REQUIRE( parseUInt( "100" ) == Optional<unsigned int>{ 100 } );
+        REQUIRE( parseUInt( "0" ) == std::optional<unsigned int>{ 0u } );
+        REQUIRE( parseUInt( "100" ) == std::optional<unsigned int>{ 100u } );
         REQUIRE( parseUInt( "4294967295" ) ==
-                 Optional<unsigned int>{ 4294967295 } );
-        REQUIRE( parseUInt( "0xFF", 16 ) == Optional<unsigned int>{ 255 } );
+                 std::optional<unsigned int>{ 4294967295u } );
+        REQUIRE( parseUInt( "0xFF", 16 ) == std::optional<unsigned int>{ 255u } );
     }
     SECTION( "Bad inputs" ) {
         // empty

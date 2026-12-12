@@ -9,9 +9,9 @@
 
 #include <Progmasoft/Catch3/Matchers/Matchers.hpp>
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <string>
+#include <utility>
 
 namespace Catch {
 namespace Matchers {
@@ -27,7 +27,7 @@ class PredicateMatcher final : public MatcherBase<T> {
 public:
 
     PredicateMatcher(Predicate&& elem, std::string const& descr)
-        :m_predicate(CATCH_FORWARD(elem)),
+        :m_predicate(std::forward<decltype(elem)>( elem )),
         m_description(Detail::finalizeDescription(descr))
     {}
 
@@ -49,7 +49,7 @@ public:
     PredicateMatcher<T, Pred> Predicate(Pred&& predicate, std::string const& description = "") {
         static_assert(is_callable<Pred(T)>::value, "Predicate not callable with argument T");
         static_assert(std::is_same<bool, FunctionReturnType<Pred, T>>::value, "Predicate does not return bool");
-        return PredicateMatcher<T, Pred>(CATCH_FORWARD(predicate), description);
+        return PredicateMatcher<T, Pred>(std::forward<decltype(predicate)>( predicate ), description);
     }
 
 } // namespace Matchers

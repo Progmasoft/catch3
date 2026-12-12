@@ -7,9 +7,9 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
-#include <Progmasoft/Catch3/Internal/Optional.hpp>
 
 #include <string>
+#include <optional>
 
 namespace Catch {
 
@@ -19,6 +19,6 @@ namespace Catch {
      * Effectively a wrapper around std::stoul but with better error checking
      * e.g. "-1" is rejected, instead of being parsed as UINT_MAX.
      */
-    Optional<unsigned int> parseUInt(std::string const& input, int base = 10);
+    std::optional<unsigned int> parseUInt(std::string const& input, int base = 10);
 }
 

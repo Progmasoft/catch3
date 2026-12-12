@@ -10,7 +10,6 @@
 #include <Progmasoft/Catch3/TestSpec.hpp>
 #include <Progmasoft/Catch3/Interfaces/IConfig.hpp>
 #include <memory>
-#include <Progmasoft/Catch3/Internal/Optional.hpp>
 #include <Progmasoft/Catch3/Internal/PathFilter.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 #include <Progmasoft/Catch3/Internal/RandomSeedGeneration.hpp>

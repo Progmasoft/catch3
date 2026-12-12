@@ -12,6 +12,8 @@ project(
   license: ['BSL-1.0', 'LGPL-3.0-or-later'],
   # Meson 1.1 added clang-cl support for the C++ modes used by Progmasoft tests.
   meson_version: '>=1.1.0',
+  # Catch3 needs C++17; without this clang-cl and MSVC compile C++14.
+  default_options: ['cpp_std=c++17'],
 )
 
 # yyjson and pugixml, compiled into the library; nothing of them is installed.

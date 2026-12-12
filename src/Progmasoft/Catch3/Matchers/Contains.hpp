@@ -8,10 +8,10 @@
 #pragma once
 
 #include <Progmasoft/Catch3/Matchers/Templated.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <functional>
 #include <type_traits>
+#include <utility>
 
 namespace Catch {
     namespace Matchers {
@@ -23,8 +23,8 @@ namespace Catch {
         public:
             template <typename T2, typename Equality2>
             constexpr ContainsElementMatcher(T2&& target, Equality2&& predicate):
-                m_desired(CATCH_FORWARD(target)),
-                m_eq(CATCH_FORWARD(predicate))
+                m_desired(std::forward<decltype(target)>( target )),
+                m_eq(std::forward<decltype(predicate)>( predicate ))
             {}
 
             std::string describe() const override {
@@ -49,7 +49,7 @@ namespace Catch {
             // constructor (and also avoid some perfect forwarding failure
             // cases)
             constexpr ContainsMatcherMatcher(Matcher matcher):
-                m_matcher(CATCH_MOVE(matcher))
+                m_matcher(std::move( matcher ))
             {}
 
             template <typename RangeLike>
@@ -75,14 +75,14 @@ namespace Catch {
         template <typename T>
         constexpr std::enable_if_t<!Detail::is_matcher_v<T>,
         ContainsElementMatcher<T, std::equal_to<>>> Contains(T&& elem) {
-            return { CATCH_FORWARD(elem), std::equal_to<>{} };
+            return { std::forward<decltype(elem)>( elem ), std::equal_to<>{} };
         }
 
         //! Creates a matcher that checks whether a range contains element matching a matcher
         template <typename Matcher>
         constexpr std::enable_if_t<Detail::is_matcher_v<Matcher>,
         ContainsMatcherMatcher<Matcher>> Contains(Matcher&& matcher) {
-            return { CATCH_FORWARD(matcher) };
+            return { std::forward<decltype(matcher)>( matcher ) };
         }
 
         /**
@@ -92,7 +92,7 @@ namespace Catch {
          */
         template <typename T, typename Equality>
         constexpr ContainsElementMatcher<T, Equality> Contains(T&& elem, Equality&& eq) {
-            return { CATCH_FORWARD(elem), CATCH_FORWARD(eq) };
+            return { std::forward<decltype(elem)>( elem ), std::forward<decltype(eq)>( eq ) };
         }
 
     }

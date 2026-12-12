@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: BSL-1.0
 #include <Progmasoft/Catch3/AssertionResult.hpp>
 #include <Progmasoft/Catch3/Internal/ReusableStringStream.hpp>
-#include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
+#include <utility>
 
 namespace Catch {
 
@@ -29,7 +29,7 @@ namespace Catch {
 
     AssertionResult::AssertionResult( AssertionInfo const& info, AssertionResultData&& data )
     :   m_info( info ),
-        m_resultData( CATCH_MOVE(data) )
+        m_resultData( std::move( data ) )
     {}
 
     // Result was a success
