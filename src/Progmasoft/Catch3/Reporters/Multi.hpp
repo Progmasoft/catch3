@@ -28,7 +28,7 @@ namespace Catch {
         void updatePreferences(IEventListener const& reporterish);
 
     public:
-        MultiReporter( IConfig const* config ):
+        explicit MultiReporter( IConfig const* config ):
             IEventListener( config ) {
             m_preferences.shouldReportAllAssertionStarts = false;
         }

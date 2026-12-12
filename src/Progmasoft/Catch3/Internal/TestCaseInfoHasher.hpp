@@ -13,12 +13,10 @@ namespace Catch {
 
     struct TestCaseInfo;
 
-    // It declares a constructor; Cppcheck reports the class without one.
-    // cppcheck-suppress noConstructor
     class TestCaseInfoHasher {
     public:
         using hash_t = std::uint64_t;
-        TestCaseInfoHasher( hash_t seed );
+        explicit TestCaseInfoHasher( hash_t seed );
         uint32_t operator()( TestCaseInfo const& t ) const;
 
     private:

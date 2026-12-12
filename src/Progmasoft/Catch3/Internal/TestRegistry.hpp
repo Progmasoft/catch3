@@ -31,7 +31,7 @@ template<typename C>
 class TestInvokerAsMethod final : public ITestInvoker {
     void (C::*m_testAsMethod)();
 public:
-    constexpr TestInvokerAsMethod( void ( C::*testAsMethod )() ) noexcept:
+    explicit constexpr TestInvokerAsMethod( void ( C::*testAsMethod )() ) noexcept:
         m_testAsMethod( testAsMethod ) {}
 
     void invoke() const override {
@@ -55,7 +55,7 @@ class TestInvokerFixture final : public ITestInvoker {
     std::unique_ptr<C> m_fixture = nullptr;
 
 public:
-    constexpr TestInvokerFixture( void ( C::*testAsMethod )() const ) noexcept:
+    explicit constexpr TestInvokerFixture( void ( C::*testAsMethod )() const ) noexcept:
         m_testAsMethod( testAsMethod ) {}
 
     void prepareTestCase() override {
