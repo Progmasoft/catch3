@@ -151,6 +151,8 @@ namespace Catch {
         std::vector<SectionEndInfo> m_unfinishedSections;
         std::vector<ITracker*> m_activeSections;
         TrackerContext m_trackerContext;
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::unique_ptr<OutputRedirect> m_outputRedirect;
         FatalConditionHandler m_fatalConditionhandler;
         // Caches m_config->abortAfter() to avoid vptr calls/allow inlining

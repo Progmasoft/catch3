@@ -40,8 +40,11 @@ namespace Catch {
 
     private:
         // Owns the test infos for handles
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::vector<std::unique_ptr<TestCaseInfo>> m_test_infos;
         // Owns the test invokers for handles
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::vector<std::unique_ptr<ITestInvoker>> m_invokers;
 
         std::vector<TestCaseHandle> m_handles;

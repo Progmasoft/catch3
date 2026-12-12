@@ -20,6 +20,8 @@ namespace Catch {
 
     class ReporterRegistry {
         struct ReporterRegistryImpl;
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::unique_ptr<ReporterRegistryImpl> m_impl;
 
     public:

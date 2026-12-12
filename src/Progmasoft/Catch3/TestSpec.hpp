@@ -66,7 +66,10 @@ namespace Catch {
         };
 
         struct Filter {
+            // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
             std::vector<std::unique_ptr<Pattern>> m_required;
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
             std::vector<std::unique_ptr<Pattern>> m_forbidden;
 
             //! Serializes this filter into a string that would be parsed into

@@ -3315,7 +3315,10 @@ namespace Catch {
         };
 
         struct Filter {
+            // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
             std::vector<std::unique_ptr<Pattern>> m_required;
+            // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
             std::vector<std::unique_ptr<Pattern>> m_forbidden;
 
             //! Serializes this filter into a string that would be parsed into
@@ -7257,6 +7260,8 @@ namespace Catch {
 
     class ReporterRegistry {
         struct ReporterRegistryImpl;
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::unique_ptr<ReporterRegistryImpl> m_impl;
 
     public:
@@ -8263,6 +8268,8 @@ namespace Catch {
         std::vector<SectionEndInfo> m_unfinishedSections;
         std::vector<ITracker*> m_activeSections;
         TrackerContext m_trackerContext;
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::unique_ptr<OutputRedirect> m_outputRedirect;
         FatalConditionHandler m_fatalConditionhandler;
         // Caches m_config->abortAfter() to avoid vptr calls/allow inlining
@@ -8944,8 +8951,11 @@ namespace Catch {
 
     private:
         // Owns the test infos for handles
+        // Used in the .cpp file; Cppcheck reading this header alone cannot see it.
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::vector<std::unique_ptr<TestCaseInfo>> m_test_infos;
         // Owns the test invokers for handles
+        // cppcheck-suppress [unusedStructMember, unmatchedSuppression]
         std::vector<std::unique_ptr<ITestInvoker>> m_invokers;
 
         std::vector<TestCaseHandle> m_handles;
