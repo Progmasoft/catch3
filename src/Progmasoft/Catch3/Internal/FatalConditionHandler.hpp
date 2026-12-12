@@ -51,7 +51,7 @@ namespace Catch {
     class FatalConditionHandlerGuard {
         FatalConditionHandler* m_handler;
     public:
-        FatalConditionHandlerGuard(FatalConditionHandler* handler):
+        explicit FatalConditionHandlerGuard(FatalConditionHandler* handler):
             m_handler(handler) {
             m_handler->engage();
         }

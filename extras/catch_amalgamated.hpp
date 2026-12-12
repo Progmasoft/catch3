@@ -3574,7 +3574,7 @@ namespace Catch {
     public:
 
         Config() = default;
-        Config( ConfigData const& data );
+        explicit Config( ConfigData const& data );
         ~Config() override; // = default in the cpp file
 
         std::vector<std::string> const& getTestsOrTags() const override;
@@ -6599,7 +6599,7 @@ namespace Catch {
     class FatalConditionHandlerGuard {
         FatalConditionHandler* m_handler;
     public:
-        FatalConditionHandlerGuard(FatalConditionHandler* handler):
+        explicit FatalConditionHandlerGuard(FatalConditionHandler* handler):
             m_handler(handler) {
             m_handler->engage();
         }
@@ -7301,7 +7301,7 @@ template<typename C>
 class TestInvokerAsMethod final : public ITestInvoker {
     void (C::*m_testAsMethod)();
 public:
-    constexpr TestInvokerAsMethod( void ( C::*testAsMethod )() ) noexcept:
+    explicit constexpr TestInvokerAsMethod( void ( C::*testAsMethod )() ) noexcept:
         m_testAsMethod( testAsMethod ) {}
 
     void invoke() const override {
@@ -7325,7 +7325,7 @@ class TestInvokerFixture final : public ITestInvoker {
     std::unique_ptr<C> m_fixture = nullptr;
 
 public:
-    constexpr TestInvokerFixture( void ( C::*testAsMethod )() const ) noexcept:
+    explicit constexpr TestInvokerFixture( void ( C::*testAsMethod )() const ) noexcept:
         m_testAsMethod( testAsMethod ) {}
 
     void prepareTestCase() override {
@@ -8313,7 +8313,7 @@ namespace Catch {
 
     class Section : Detail::NonCopyable {
     public:
-        Section( SectionInfo&& info );
+        explicit Section( SectionInfo&& info );
         Section( SourceLineInfo const& _lineInfo,
                  StringRef _name,
                  const char* = nullptr );
@@ -8346,10 +8346,10 @@ namespace Catch {
         CATCH_INTERNAL_SUPPRESS_UNUSED_VARIABLE_WARNINGS              \
         if ( Catch::Section const& INTERNAL_CATCH_UNIQUE_NAME(        \
                  catch_internal_Section ) =                           \
-                 Catch::SectionInfo(                                  \
+                 Catch::Section( Catch::SectionInfo(                  \
                      CATCH_INTERNAL_LINEINFO,                         \
                      ( Catch::ReusableStringStream() << __VA_ARGS__ ) \
-                         .str() ) )                                   \
+                         .str() ) ) )                                 \
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION
 
 #else
@@ -8911,7 +8911,7 @@ namespace Catch {
     class TestCaseInfoHasher {
     public:
         using hash_t = std::uint64_t;
-        TestCaseInfoHasher( hash_t seed );
+        explicit TestCaseInfoHasher( hash_t seed );
         uint32_t operator()( TestCaseInfo const& t ) const;
 
     private:
@@ -9159,7 +9159,7 @@ namespace Catch {
         ITagAliasRegistry const* m_tagAliases = nullptr;
 
     public:
-        TestSpecParser( ITagAliasRegistry const& tagAliases );
+        explicit TestSpecParser( ITagAliasRegistry const& tagAliases );
 
         TestSpecParser& parse( std::string const& arg );
         TestSpec testSpec();
@@ -10980,7 +10980,7 @@ namespace Catch {
         void updatePreferences(IEventListener const& reporterish);
 
     public:
-        MultiReporter( IConfig const* config ):
+        explicit MultiReporter( IConfig const* config ):
             IEventListener( config ) {
             m_preferences.shouldReportAllAssertionStarts = false;
         }
@@ -11060,7 +11060,7 @@ namespace Catch {
             }
 
         public:
-            TypedListenerFactory( StringRef listenerName ):
+            explicit TypedListenerFactory( StringRef listenerName ):
                 m_listenerName( listenerName ) {}
 
             IEventListenerPtr create( IConfig const* config ) const override {

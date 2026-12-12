@@ -19,7 +19,7 @@ namespace Catch {
 
     class Section : Detail::NonCopyable {
     public:
-        Section( SectionInfo&& info );
+        explicit Section( SectionInfo&& info );
         Section( SourceLineInfo const& _lineInfo,
                  StringRef _name,
                  const char* = nullptr );
@@ -52,10 +52,10 @@ namespace Catch {
         CATCH_INTERNAL_SUPPRESS_UNUSED_VARIABLE_WARNINGS              \
         if ( Catch::Section const& INTERNAL_CATCH_UNIQUE_NAME(        \
                  catch_internal_Section ) =                           \
-                 Catch::SectionInfo(                                  \
+                 Catch::Section( Catch::SectionInfo(                  \
                      CATCH_INTERNAL_LINEINFO,                         \
                      ( Catch::ReusableStringStream() << __VA_ARGS__ ) \
-                         .str() ) )                                   \
+                         .str() ) ) )                                 \
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION
 
 #else

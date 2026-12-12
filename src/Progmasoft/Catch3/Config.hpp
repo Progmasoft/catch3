@@ -72,7 +72,7 @@ namespace Catch {
     public:
 
         Config() = default;
-        Config( ConfigData const& data );
+        explicit Config( ConfigData const& data );
         ~Config() override; // = default in the cpp file
 
         std::vector<std::string> const& getTestsOrTags() const override;

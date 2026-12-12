@@ -52,7 +52,7 @@ namespace Catch {
             }
 
         public:
-            TypedListenerFactory( StringRef listenerName ):
+            explicit TypedListenerFactory( StringRef listenerName ):
                 m_listenerName( listenerName ) {}
 
             IEventListenerPtr create( IConfig const* config ) const override {

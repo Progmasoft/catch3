@@ -6711,7 +6711,7 @@ namespace Catch {
             TestType m_testAsFunction;
 
         public:
-            constexpr TestInvokerAsFunction( TestType testAsFunction ) noexcept:
+            explicit constexpr TestInvokerAsFunction( TestType testAsFunction ) noexcept:
                 m_testAsFunction( testAsFunction ) {}
 
             void invoke() const override { m_testAsFunction(); }

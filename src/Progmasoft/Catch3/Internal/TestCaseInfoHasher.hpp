@@ -18,7 +18,7 @@ namespace Catch {
     class TestCaseInfoHasher {
     public:
         using hash_t = std::uint64_t;
-        TestCaseInfoHasher( hash_t seed );
+        explicit TestCaseInfoHasher( hash_t seed );
         uint32_t operator()( TestCaseInfo const& t ) const;
 
     private:
