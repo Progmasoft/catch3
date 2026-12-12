@@ -102,6 +102,8 @@ class has_different_begin_end_types {
             return tmp;
         }
         const_reference operator*() const { return *m_start; }
+        // m_start is the pointer itself, not an integer.
+        // cppcheck-suppress CastIntegerToAddressAtReturn
         pointer operator->() const { return m_start; }
     };
 

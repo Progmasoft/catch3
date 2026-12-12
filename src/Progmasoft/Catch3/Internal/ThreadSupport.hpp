@@ -30,13 +30,14 @@ namespace Catch {
 #else // ^^ Use actual mutex, lock and atomics
       // vv Dummy implementations for single-thread performance
 
+        // Stand-ins with std::mutex's interface, so members stay members.
         struct Mutex {
             void lock() {}
             void unlock() {}
         };
 
         struct LockGuard {
-            LockGuard( Mutex ) {}
+            explicit LockGuard( Mutex ) {}
         };
 
         using AtomicCounts = Counts;

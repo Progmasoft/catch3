@@ -33,11 +33,19 @@ based on Catch2 3.16.1; Catch2's own history is in
   changes once.
 * `Optional` and the benchmark's object storage move without throwing when
   their type does.
+* `GeneratorException`, `ExceptionTranslator`, `ExceptionTranslatorRegistrar`
+  and `ListenerRegistrar` constructors are `explicit`; Catch3's macros
+  construct them directly, as code that uses them should.
+* Benchmark results, `AssertionInfo`, `TestCaseStats` and `SectionEndInfo`
+  initialise every member, so a default-constructed one holds zeros instead of
+  indeterminate values.
 
 ### Builds
 
 * clang-tidy 23 checks every file the build compiles, with every finding an
   error, on every pull request.
+* Cppcheck 2.22 runs every check over the same files, with every finding an
+  error; what is off, and why, is in `tools/cppcheck/suppressions.txt`.
 * The amalgamated header carries each standard include once: 34 instead of 191.
 
 ## 0.5.0

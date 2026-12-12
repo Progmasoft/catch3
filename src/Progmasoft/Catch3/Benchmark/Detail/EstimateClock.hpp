@@ -68,9 +68,9 @@ namespace Catch {
                 };
             }
             template <typename Clock>
-            EnvironmentEstimate estimate_clock_cost(FDuration resolution) {
+            EnvironmentEstimate estimate_clock_cost(FDuration clock_resolution) {
                 auto time_limit = (std::min)(
-                    resolution * clock_cost_estimation_tick_limit,
+                    clock_resolution * clock_cost_estimation_tick_limit,
                     FDuration(clock_cost_estimation_time_limit));
                 auto time_clock = [](int k) {
                     return Detail::measure<Clock>([k] {
@@ -112,10 +112,10 @@ namespace Catch {
                 }
 
                 auto iters = Detail::warmup<Clock>();
-                auto resolution = Detail::estimate_clock_resolution<Clock>(iters);
-                auto cost = Detail::estimate_clock_cost<Clock>(resolution.mean);
+                auto clock_resolution = Detail::estimate_clock_resolution<Clock>(iters);
+                auto cost = Detail::estimate_clock_cost<Clock>(clock_resolution.mean);
 
-                env = Catch::Detail::make_unique<Environment>( Environment{resolution, cost} );
+                env = Catch::Detail::make_unique<Environment>( Environment{clock_resolution, cost} );
                 return *env;
             }
         } // namespace Detail

@@ -25,7 +25,7 @@ namespace Catch {
         class ExceptionTranslator final : public IExceptionTranslator {
         public:
 
-            constexpr ExceptionTranslator( std::string(*translateFunction)( T const& ) )
+            explicit constexpr ExceptionTranslator( std::string(*translateFunction)( T const& ) )
             : m_translateFunction( translateFunction )
             {}
 

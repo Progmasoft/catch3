@@ -21,25 +21,25 @@ namespace Catch {
 
     struct BenchmarkInfo {
         std::string name;
-        double estimatedDuration;
-        int iterations;
-        unsigned int samples;
-        unsigned int resamples;
-        double clockResolution;
-        double clockCost;
+        double estimatedDuration = 0.0;
+        int iterations = 0;
+        unsigned int samples = 0;
+        unsigned int resamples = 0;
+        double clockResolution = 0.0;
+        double clockCost = 0.0;
     };
 
     // We need to keep template parameter for backwards compatibility,
     // but we also do not want to use the template paraneter.
     template <class Dummy>
     struct BenchmarkStats {
-        BenchmarkInfo info;
+        BenchmarkInfo info{};
 
         std::vector<Benchmark::FDuration> samples;
-        Benchmark::Estimate<Benchmark::FDuration> mean;
-        Benchmark::Estimate<Benchmark::FDuration> standardDeviation;
+        Benchmark::Estimate<Benchmark::FDuration> mean{};
+        Benchmark::Estimate<Benchmark::FDuration> standardDeviation{};
         Benchmark::OutlierClassification outliers;
-        double outlierVariance;
+        double outlierVariance = 0.0;
     };
 
 

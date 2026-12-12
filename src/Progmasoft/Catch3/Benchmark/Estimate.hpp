@@ -13,10 +13,10 @@ namespace Catch {
     namespace Benchmark {
         template <typename Type>
         struct Estimate {
-            Type point;
-            Type lower_bound;
-            Type upper_bound;
-            double confidence_interval;
+            Type point{};
+            Type lower_bound{};
+            Type upper_bound{};
+            double confidence_interval = 0.0;
         };
     } // namespace Benchmark
 } // namespace Catch

@@ -19,7 +19,7 @@
 namespace Catch {
     namespace Benchmark {
         namespace Detail {
-            SampleAnalysis analyse(const IConfig &cfg, FDuration* first, FDuration* last) {
+            SampleAnalysis analyse(const IConfig &cfg, FDuration const* first, FDuration const* last) {
                 if (!cfg.benchmarkNoAnalysis()) {
                     std::vector<double> samples;
                     samples.reserve(static_cast<size_t>(last - first));
@@ -60,17 +60,17 @@ namespace Catch {
                     std::vector<FDuration> samples;
                     samples.reserve(static_cast<size_t>(last - first));
 
-                    FDuration mean = FDuration(0);
+                    FDuration sum = FDuration(0);
                     int i = 0;
                     for (auto it = first; it < last; ++it, ++i) {
                         samples.push_back(*it);
-                        mean += *it;
+                        sum += *it;
                     }
-                    mean /= i;
+                    const FDuration average = sum / i;
 
                     return SampleAnalysis{
                         CATCH_MOVE(samples),
-                        Estimate<FDuration>{ mean, mean, mean, 0.0 },
+                        Estimate<FDuration>{ average, average, average, 0.0 },
                         Estimate<FDuration>{ FDuration( 0 ),
                                              FDuration( 0 ),
                                              FDuration( 0 ),

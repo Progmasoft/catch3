@@ -18,7 +18,7 @@ namespace Catch {
 
     namespace Benchmark {
         namespace Detail {
-            SampleAnalysis analyse(const IConfig &cfg, FDuration* first, FDuration* last);
+            SampleAnalysis analyse(const IConfig &cfg, FDuration const* first, FDuration const* last);
         } // namespace Detail
     } // namespace Benchmark
 } // namespace Catch

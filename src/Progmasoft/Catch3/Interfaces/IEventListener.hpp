@@ -62,11 +62,11 @@ namespace Catch {
                         std::string&& _stdErr,
                         bool _aborting );
 
-        TestCaseInfo const * testInfo;
+        TestCaseInfo const * testInfo = nullptr;
         Totals totals;
         std::string stdOut;
         std::string stdErr;
-        bool aborting;
+        bool aborting = false;
     };
 
     struct TestRunStats {

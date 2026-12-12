@@ -412,7 +412,11 @@ namespace Progmasoft::Catch3::Runner
     const JsonMembers &
     JsonValue::Members() const noexcept
     {
-        return kind_ == Kind::kObject && members_ ? *members_ : EmptyMembers();
+        if (kind_ == Kind::kObject && members_)
+        {
+            return *members_;
+        }
+        return EmptyMembers();
     }
 
     JsonMembers &

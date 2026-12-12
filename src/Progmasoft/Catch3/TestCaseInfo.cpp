@@ -132,10 +132,10 @@ namespace Catch {
     }
 
     Detail::unique_ptr<TestCaseInfo>
-        makeTestCaseInfo(StringRef _className,
+        makeTestCaseInfo(StringRef className,
                          NameAndTags const& nameAndTags,
-                         SourceLineInfo const& _lineInfo ) {
-        return Detail::make_unique<TestCaseInfo>(_className, nameAndTags, _lineInfo);
+                         SourceLineInfo const& lineInfo ) {
+        return Detail::make_unique<TestCaseInfo>(className, nameAndTags, lineInfo);
     }
 
     TestCaseInfo::TestCaseInfo(StringRef _className,
@@ -166,7 +166,6 @@ namespace Catch {
         // We cannot copy the tags directly, as we need to normalize
         // some tags, so that [.foo] is copied as [.][foo].
         size_t tagStart = 0;
-        size_t tagEnd = 0;
         bool inTag = false;
         for (size_t idx = 0; idx < originalTags.size(); ++idx) {
             auto c = originalTags[idx];
@@ -186,7 +185,7 @@ namespace Catch {
                         << _nameAndTags.name << "' at " << _lineInfo );
 
                 inTag = false;
-                tagEnd = idx;
+                const size_t tagEnd = idx;
                 assert(tagStart < tagEnd);
 
                 // We need to check the tag for special meanings, copy

@@ -110,6 +110,8 @@ namespace Progmasoft::Catch3::Actions
                 // Every step but the last sees the arguments as they are; the
                 // last one may take them.
                 std::apply(
+                    // A step may be a mutable callable, so not const.
+                    // cppcheck-suppress constParameterReference
                     [&values...](auto &...step) {
                         (static_cast<void>(step(values...)), ...);
                     },

@@ -325,6 +325,8 @@ TEST_CASE( "Scoped messages do not leave block with an exception", "[messages][i
 
 TEST_CASE( "Captures do not leave block with an exception",
            "[messages][capture][.failing]" ) {
+    // The test is about where each capture goes out of scope.
+    // cppcheck-suppress variableScope
     int a = 1, b = 2, c = 3;
 
     CAPTURE( a );
@@ -372,6 +374,8 @@ TEST_CASE(
 
 TEST_CASE( "Unscoped capture outlives scope",
            "[messages][unscoped][capture][!shouldfail]" ) {
+    // The test is about a capture outliving its section.
+    // cppcheck-suppress variableScope
     int i = 1;
     SECTION( "A" ) {
         int j = 2;

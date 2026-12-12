@@ -291,7 +291,7 @@ class ClassName {};
 
 TEST_CASE( "pointer to class", "[Tricky]" )
 {
-   ClassName *p = 0;
+   ClassName const *p = 0;
    REQUIRE( p == 0 );
 }
 

@@ -24,6 +24,8 @@ struct TestSubject {
 TEST_CASE("Table allows pre-computed test inputs and outputs", "[example][generator]") {
     using std::make_tuple;
     // do setup here as normal
+    // The example shows setup at test scope, shared by its sections.
+    // cppcheck-suppress variableScope
     TestSubject subj;
 
     SECTION("This section is run for each row in the table") {

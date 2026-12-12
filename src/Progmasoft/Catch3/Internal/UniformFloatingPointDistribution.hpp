@@ -25,12 +25,12 @@ namespace Catch {
         // distance, e.g. when generating numbers in [-inf, inf] for given
         // type. So we only check for the largest possible ULP in the
         // type, and return something that does not overflow to inf in 1 mult.
-        constexpr std::uint64_t calculate_max_steps_in_one_go(double gamma) {
-            if ( gamma == 1.99584030953472e+292 ) { return 9007199254740991; }
+        constexpr std::uint64_t calculate_max_steps_in_one_go(double ulp) {
+            if ( ulp == 1.99584030953472e+292 ) { return 9007199254740991; }
             return static_cast<std::uint64_t>( -1 );
         }
-        constexpr std::uint32_t calculate_max_steps_in_one_go(float gamma) {
-            if ( gamma == 2.028241e+31f ) { return 16777215; }
+        constexpr std::uint32_t calculate_max_steps_in_one_go(float ulp) {
+            if ( ulp == 2.028241e+31f ) { return 16777215; }
             return static_cast<std::uint32_t>( -1 );
         }
 #if defined( __GNUC__ ) || defined( __clang__ )
@@ -104,20 +104,20 @@ public:
         WidthType steps = m_int_dist( g );
         if ( m_a_has_leq_magnitude ) {
             if ( steps == m_floats_in_range ) { return m_a; }
-            auto b = m_b;
+            auto upper = m_b;
             while (steps > m_max_steps_in_one_go) {
-                b -= m_max_steps_in_one_go * m_ulp_magnitude;
+                upper -= m_max_steps_in_one_go * m_ulp_magnitude;
                 steps -= m_max_steps_in_one_go;
             }
-            return b - steps * m_ulp_magnitude;
+            return upper - steps * m_ulp_magnitude;
         } else {
             if ( steps == m_floats_in_range ) { return m_b; }
-            auto a = m_a;
+            auto lower = m_a;
             while (steps > m_max_steps_in_one_go) {
-                a += m_max_steps_in_one_go * m_ulp_magnitude;
+                lower += m_max_steps_in_one_go * m_ulp_magnitude;
                 steps -= m_max_steps_in_one_go;
             }
-            return a + steps * m_ulp_magnitude;
+            return lower + steps * m_ulp_magnitude;
         }
     }
 

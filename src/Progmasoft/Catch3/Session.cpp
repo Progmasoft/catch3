@@ -51,6 +51,7 @@ namespace Catch {
     }
 #endif
 
+    // Non-const as in Catch2; running the tests is not a read.
     int Session::run() {
         return Progmasoft::Catch3::RunTests( m_arguments );
     }

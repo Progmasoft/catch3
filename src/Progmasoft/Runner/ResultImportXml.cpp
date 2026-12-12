@@ -437,10 +437,10 @@ namespace Progmasoft::Catch3::Runner
             return loaded.GetError();
         }
         const pugi::xml_node root = document.document_element();
-        std::vector<TestResult> tests;
         if (ImportXml::NameIs(root, "testsuites")
             || ImportXml::NameIs(root, "testsuite"))
         {
+            std::vector<TestResult> tests;
             ImportXml::ReadJUnitSuite(root, tests);
             return tests;
         }

@@ -278,7 +278,7 @@ namespace Progmasoft::Catch3
             {
                 Strategy<ValueType> base;
                 Extend extend;
-                std::size_t maximumDepth;
+                std::size_t maximumDepth = 0;
 
                 std::optional<ValueType>
                 Draw(ChoiceSource &source, std::size_t depth) const

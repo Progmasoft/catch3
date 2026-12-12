@@ -49,6 +49,8 @@ TEST_CASE("Benchmark containers", "[!benchmark]") {
     static const int size = 100;
 
     std::vector<int> v;
+    // Shared by the sections below, which run one per pass.
+    // cppcheck-suppress variableScope
     std::map<int, int> m;
 
     SECTION("without generator") {

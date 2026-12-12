@@ -127,6 +127,9 @@ namespace Progmasoft::Catch3 {
             } CATCH_CATCH_ALL {
                 threw = true;
             }
+            // Always false only without exceptions, where CATCH_CATCH_ALL is
+            // `if ((false))`.
+            // cppcheck-suppress knownConditionTrueFalse
             WriteError( threw ? kThrew : kReturned );
             std::_Exit( kChildSurvived );
         }

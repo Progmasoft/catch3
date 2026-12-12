@@ -38,6 +38,7 @@ namespace Progmasoft::Catch3::Runner
         };
 
         JsonValue() = default;
+        // Implicit on purpose: a value converts to JSON where JSON is expected.
         JsonValue(std::nullptr_t) {}
         JsonValue(bool value);
         JsonValue(double value);

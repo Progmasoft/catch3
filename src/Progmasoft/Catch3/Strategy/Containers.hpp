@@ -72,11 +72,14 @@ namespace Progmasoft::Catch3
         {
             std::tuple<std::optional<ValueTypes>...> parts;
             bool complete = true;
+            // The fold assigns it; Cppcheck does not follow the fold.
+            // cppcheck-suppress-begin knownConditionTrueFalse
             ((complete = complete
                          && (std::get<Index>(parts)
                              = std::get<Index>(strategies).Draw(source))
                                 .has_value()),
              ...);
+            // cppcheck-suppress-end knownConditionTrueFalse
             if (!complete)
             {
                 return std::nullopt;

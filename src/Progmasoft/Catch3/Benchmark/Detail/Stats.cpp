@@ -58,11 +58,11 @@ namespace Catch {
                     return out;
                 }
 
-                static double outlier_variance( Estimate<double> mean,
-                                                Estimate<double> stddev,
+                static double outlier_variance( Estimate<double> const& sample_mean,
+                                                Estimate<double> const& sample_stddev,
                                                 int n ) {
-                    double sb = stddev.point;
-                    double mn = mean.point / n;
+                    double sb = sample_stddev.point;
+                    double mn = sample_mean.point / n;
                     double mg_min = mn / 2.;
                     double sg = (std::min)( mg_min / 4., sb / std::sqrt( n ) );
                     double sg2 = sg * sg;
@@ -362,8 +362,8 @@ namespace Catch {
                                                unsigned int n_resamples,
                                                double* first,
                                                double* last) {
-                auto mean = &Detail::mean;
-                auto stddev = &standard_deviation;
+                auto mean_of = &Detail::mean;
+                auto stddev_of = &standard_deviation;
 
 #if defined(CATCH_CONFIG_USE_ASYNC)
                 auto Estimate = [=](double(*f)(double const*, double const*)) {
@@ -376,8 +376,8 @@ namespace Catch {
                     });
                 };
 
-                auto mean_future = Estimate(mean);
-                auto stddev_future = Estimate(stddev);
+                auto mean_future = Estimate(mean_of);
+                auto stddev_future = Estimate(stddev_of);
 
                 auto mean_estimate = mean_future.get();
                 auto stddev_estimate = stddev_future.get();
@@ -390,8 +390,8 @@ namespace Catch {
                     return bootstrap(confidence_level, first, last, resampled, f);
                 };
 
-                auto mean_estimate = Estimate(mean);
-                auto stddev_estimate = Estimate(stddev);
+                auto mean_estimate = Estimate(mean_of);
+                auto stddev_estimate = Estimate(stddev_of);
 #endif // CATCH_USE_ASYNC
 
                 auto n = static_cast<int>(last - first); // seriously, one can't use integral types without hell in C++

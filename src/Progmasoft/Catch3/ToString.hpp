@@ -139,6 +139,8 @@ namespace Catch {
 
         // This function dispatches all stringification requests inside of Catch.
         // Should be preferably called fully qualified, like ::Catch::Detail::stringify
+        // Without exceptions CATCH_TRY is `if ((true))`, so every path returns.
+        // cppcheck-suppress-begin missingReturn
         template <typename T>
         std::string stringify( const T& e ) {
             CATCH_TRY {
@@ -147,6 +149,7 @@ namespace Catch {
             }
             CATCH_CATCH_ALL { return makeExceptionHappenedString(); }
         }
+        // cppcheck-suppress-end missingReturn
 
         template<typename E>
         std::string convertUnknownEnumToString( E e ) {

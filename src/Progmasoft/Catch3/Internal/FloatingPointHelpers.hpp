@@ -72,7 +72,10 @@ namespace Catch {
         static constexpr FP positive_zero{};
 
         // We want to ensure that +/- 0 is always represented as positive zero
+        // -0.0 compares equal to +0.0; the assignment turns it into +0.0.
+        // cppcheck-suppress [duplicateConditionalAssign, redundantAssignment]
         if ( lhs == positive_zero ) { lhs = positive_zero; }
+        // cppcheck-suppress [duplicateConditionalAssign, redundantAssignment]
         if ( rhs == positive_zero ) { rhs = positive_zero; }
 
         // If arguments have different signs, we can handle them by summing

@@ -21,11 +21,11 @@
 namespace Catch {
     namespace Benchmark {
         struct ExecutionPlan {
-            int iterations_per_sample;
-            FDuration estimated_duration;
+            int iterations_per_sample = 0;
+            FDuration estimated_duration{};
             Detail::BenchmarkFunction benchmark;
-            FDuration warmup_time;
-            int warmup_iterations;
+            FDuration warmup_time{};
+            int warmup_iterations = 0;
 
             template <typename Clock>
             std::vector<FDuration> run(const IConfig &cfg, Environment env) const {

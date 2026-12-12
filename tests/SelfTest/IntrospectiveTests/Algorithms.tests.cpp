@@ -24,7 +24,7 @@ namespace {
 
 TEST_CASE("is_permutation", "[algorithms][approvals]") {
     SECTION( "Handle empty ranges" ) {
-        std::array<int, 0> empty;
+        std::array<int, 0> empty{};
         std::array<int, 2> non_empty{ { 2, 3 } };
         REQUIRE( is_permutation( empty, empty ) );
         REQUIRE_FALSE( is_permutation( empty, non_empty ) );
