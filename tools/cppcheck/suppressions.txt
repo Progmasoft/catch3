@@ -7,7 +7,7 @@
 # current), so src/ is what Cppcheck reads.
 
 # Third-party code is not ours to change.
-*:*/third_party/*
+*:*third_party/*
 
 # Cppcheck's own notices, not findings.
 missingIncludeSystem
@@ -37,25 +37,25 @@ noExplicitConstructor
 
 # Cppcheck's preprocessor cannot expand the recursive macros behind
 # TEMPLATE_TEST_CASE; compilers can, and the tests that use them run.
-syntaxError:*/Internal/Preprocessor.hpp
+syntaxError:*Internal/Preprocessor.hpp
 
 # tests/ is Catch3's own test suite: it asserts things a static analyser
 # can prove, on purpose. These are what an assertion library's self-tests
 # look like, not defects:
 # REQUIRE( f() == true ) tests the decomposer with a bool function,
-comparisonOfFuncReturningBoolError:*/tests/*
+comparisonOfFuncReturningBoolError:*tests/*
 # CHECK( 1 == 1 ) and friends assert facts known while compiling,
-knownConditionTrueFalse:*/tests/*
+knownConditionTrueFalse:*tests/*
 # and CHECK( x == x ) tests comparing a value with itself.
-duplicateExpression:*/tests/*
+duplicateExpression:*tests/*
 # Cppcheck's preprocessor cannot read the "..."_catch_sr literals that the
 # prefixed and disabled-macro configurations expand to, and stops on those
 # files; the compilers and clang-tidy read them.
-unknownMacro:*/tests/*
+unknownMacro:*tests/*
 # The unique_ptr tests check the moved-from state and count moves,
-accessMoved:*/tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
-operatorEqVarError:*/tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
+accessMoved:*tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
+operatorEqVarError:*tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
 # the StringRef tests compare iterators of a shallow copy with the original,
-mismatchingContainerExpression:*/tests/SelfTest/IntrospectiveTests/String.tests.cpp
+mismatchingContainerExpression:*tests/SelfTest/IntrospectiveTests/String.tests.cpp
 # and each ExtraTests file is a program of its own, so names may repeat.
-ctuOneDefinitionRuleViolation:*/tests/ExtraTests/*
+ctuOneDefinitionRuleViolation:*tests/ExtraTests/*
