@@ -94,7 +94,7 @@ namespace Progmasoft::Catch3::Runner
                                     "[!timeout:30]" };
                 }
                 entry.timeout = std::chrono::milliseconds{
-                    static_cast<long long>(std::llround(*seconds * 1000.0))
+                    std::llround(*seconds * 1000.0)
                 };
             }
             else if (HasPrefix(tag, "!retries:"))

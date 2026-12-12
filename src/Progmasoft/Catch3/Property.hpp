@@ -5,6 +5,7 @@
 #include <Progmasoft/Catch3/Detail/TypeTraits.hpp>
 #include <Progmasoft/Catch3/Generator.hpp>
 #include <Progmasoft/Catch3/ToString.hpp>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <exception>
@@ -188,8 +189,8 @@ namespace Progmasoft::Catch3
             {
                 output << "\n  " << statistic.Label << ": " << statistic.Count
                        << " ("
-                       << static_cast<double>(static_cast<long long>(
-                              statistic.Percentage * 10.0 + 0.5))
+                       << static_cast<double>(
+                              std::llround(statistic.Percentage * 10.0))
                               / 10.0
                        << "%";
                 if (statistic.Required > 0.0)
@@ -254,7 +255,7 @@ namespace Progmasoft::Catch3
                 bool first = true;
                 std::apply(
                     [&text, &first](const ValueTypes &...component) {
-                        const auto append = [&text, &first](std::string item) {
+                        const auto append = [&text, &first](const std::string& item) {
                             text += first ? " " : ", ";
                             text += item;
                             first = false;

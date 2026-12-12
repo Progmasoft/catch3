@@ -344,6 +344,7 @@ TEST_CASE("Calls from other threads share a result that can only move",
     CATCH3_EXPECT_CALL(take)().Times(400).Returns(std::make_unique<int>(1));
     std::atomic<int> taken{ 0 };
     std::vector<std::thread> threads;
+    threads.reserve(4);
     for (int thread = 0; thread < 4; ++thread)
     {
         threads.emplace_back([&take, &taken] {
@@ -379,6 +380,7 @@ TEST_CASE("Calls from other threads are counted", "[progmasoft][mock]")
     CATCH3_MOCK_FUNCTION(tick, int());
     CATCH3_EXPECT_CALL(tick)().Times(400).Returns(1);
     std::vector<std::thread> threads;
+    threads.reserve(4);
     for (int thread = 0; thread < 4; ++thread)
     {
         threads.emplace_back([&tick] {

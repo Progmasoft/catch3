@@ -50,7 +50,7 @@ namespace Progmasoft::Catch3::Runner
     {
         std::string line = message.ToString();
         line.push_back('\n');
-        const std::lock_guard lock{mutex_};
+        const std::scoped_lock lock{mutex_};
         return pipe_.Write(line);
     }
 

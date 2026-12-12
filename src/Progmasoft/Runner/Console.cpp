@@ -111,7 +111,7 @@ namespace Progmasoft::Catch3::Runner
                     text += " for: " + assertion.expansion;
                 }
             }
-            text += "\n";
+            text += '\n';
             if (!assertion.message.empty())
             {
                 text += "  with message: " + assertion.message + "\n";
@@ -242,12 +242,20 @@ namespace Progmasoft::Catch3::Runner
         if (show)
         {
             ClearProgress();
-            const char *colour = failed       ? kRed
-                                 : test.flaky ? kYellow
-                                 : test.outcome == Outcome::kSkipped
-                                         || test.outcome == Outcome::kBlocked
-                                     ? kGrey
-                                     : kGreen;
+            const char *colour = kGreen;
+            if (failed)
+            {
+                colour = kRed;
+            }
+            else if (test.flaky)
+            {
+                colour = kYellow;
+            }
+            else if (test.outcome == Outcome::kSkipped
+                     || test.outcome == Outcome::kBlocked)
+            {
+                colour = kGrey;
+            }
             std::string line
                 = Paint(Label(test), colour) + " " + test.name + " "
                   + Paint("(" + Duration(test.DurationMicroseconds()) + ")",
@@ -447,7 +455,7 @@ namespace Progmasoft::Catch3::Runner
                 std::snprintf(buffer, sizeof(buffer), "%.1f", speedup);
                 line += std::string{ ", " } + buffer + "x in parallel";
             }
-            line += ")";
+            line += ')';
         }
         Write(output_, line + "\n");
         std::fflush(output_);

@@ -7,6 +7,8 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
+#include <cstdint>
+
 #include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 
 #include <string>
@@ -14,7 +16,7 @@
 namespace Catch {
 
     struct PathFilter {
-        enum class For {
+        enum class For : std::uint8_t {
             Section,
             Generator,
         };

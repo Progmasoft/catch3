@@ -22,9 +22,11 @@ namespace Catch {
 #if defined(__GNUC__) || defined(__clang__)
         template <typename T>
         inline void keep_memory(T* p) {
+            // NOLINTNEXTLINE(portability-no-assembler): an empty barrier that keeps the optimizer from removing the benchmarked work; GCC and Clang only
             asm volatile("" : : "g"(p) : "memory");
         }
         inline void keep_memory() {
+            // NOLINTNEXTLINE(portability-no-assembler): see keep_memory(T*)
             asm volatile("" : : : "memory");
         }
 

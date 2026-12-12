@@ -1,0 +1,11 @@
+---
+# The tests check how Catch3 reports exceptions of every type, so they throw
+# int, double, const char*, std::string and classes not derived from
+# std::exception on purpose.
+InheritParentConfig: true
+# Their enums mirror what users write, and the EnumToString tests give some an
+# underlying type on purpose, so their size is not tuned.
+Checks: >-
+  -bugprone-std-exception-baseclass,
+  -performance-enum-size
+...

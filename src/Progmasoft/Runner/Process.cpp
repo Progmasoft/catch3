@@ -10,6 +10,7 @@
 #include <mutex>
 #include <string_view>
 #include <thread>
+#include <utility>
 
 #include "Process.hpp"
 
@@ -477,7 +478,7 @@ namespace Progmasoft::Catch3::Runner
     }
 
     std::int64_t
-    PipeReader::Read(char *buffer, std::size_t size) noexcept
+    PipeReader::Read(char *buffer, std::size_t size) const noexcept
     {
         if (handle_ == -1)
         {
@@ -560,7 +561,7 @@ namespace Progmasoft::Catch3::Runner
     }
 
     Status
-    PipeWriter::Write(std::string_view data) noexcept
+    PipeWriter::Write(std::string_view data) const noexcept
     {
         if (handle_ == -1)
         {
@@ -1005,7 +1006,7 @@ namespace Progmasoft::Catch3::Runner
         {
             return Error{ "no program to start" };
         }
-        const std::lock_guard<std::mutex> starting{ StartLock() };
+        const std::scoped_lock starting{ StartLock() };
         int input[2] = { -1, -1 };
         int output[2] = { -1, -1 };
         int errors[2] = { -1, -1 };
@@ -1077,7 +1078,10 @@ namespace Progmasoft::Catch3::Runner
                            && entry[variable.size()] == '=';
                 });
             environmentStorage.erase(removed, environmentStorage.end());
-            environmentStorage.push_back(name + "=" + value);
+            std::string entry = name;
+            entry += '=';
+            entry += value;
+            environmentStorage.push_back(std::move(entry));
         }
         std::vector<char *> environment;
         environment.reserve(environmentStorage.size() + 1);

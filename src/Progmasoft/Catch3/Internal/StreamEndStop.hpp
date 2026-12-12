@@ -18,10 +18,12 @@ namespace Catch {
     struct StreamEndStop {
         constexpr StringRef operator+() const { return StringRef(); }
 
+        // NOLINTBEGIN(bugprone-return-const-ref-from-parameter): the macros use the result within the same full-expression as the value
         template <typename T>
         constexpr friend T const& operator+( T const& value, StreamEndStop ) {
             return value;
         }
+        // NOLINTEND(bugprone-return-const-ref-from-parameter)
     };
 
 } // namespace Catch

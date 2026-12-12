@@ -33,7 +33,7 @@ namespace Catch {
                 Detail::run_for_at_least<Clock>(
                     std::chrono::duration_cast<IDuration>( warmup_time ),
                     warmup_iterations,
-                    Detail::repeat( []() { return Clock::now(); } )
+                    Detail::repeat( [] { return Clock::now(); } )
                 );
 
                 std::vector<FDuration> times;

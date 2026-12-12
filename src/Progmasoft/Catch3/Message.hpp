@@ -118,12 +118,16 @@ namespace Catch {
     varName.captureValues( 0, __VA_ARGS__ )
 
 ///////////////////////////////////////////////////////////////////////////////
+// NOLINTBEGIN(bugprone-macro-parentheses): log is a stream expression, "x" << y, that the macro continues
 #define INTERNAL_CATCH_INFO( macroName, log ) \
     const Catch::ScopedMessage INTERNAL_CATCH_UNIQUE_NAME( scopedMessage )( Catch::MessageBuilder( macroName##_catch_sr, CATCH_INTERNAL_LINEINFO, Catch::ResultWas::Info ) << log )
+// NOLINTEND(bugprone-macro-parentheses)
 
 ///////////////////////////////////////////////////////////////////////////////
+// NOLINTBEGIN(bugprone-macro-parentheses): log is a stream expression, "x" << y, that the macro continues
 #define INTERNAL_CATCH_UNSCOPED_INFO( macroName, log ) \
     Catch::Detail::emplaceUnscopedMessage( Catch::MessageBuilder( macroName##_catch_sr, CATCH_INTERNAL_LINEINFO, Catch::ResultWas::Info ) << log )
+// NOLINTEND(bugprone-macro-parentheses)
 
 
 #if defined(CATCH_CONFIG_PREFIX_MESSAGES) && !defined(CATCH_CONFIG_DISABLE)

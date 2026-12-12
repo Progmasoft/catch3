@@ -102,6 +102,28 @@ namespace Progmasoft::Catch3::Tools
             return Trimmed(line) == "#pragma once";
         }
 
+        /// The name of a preprocessor directive, `if` in `#  if X`, or
+        /// nothing for any other line.
+        [[nodiscard]] std::string_view
+        DirectiveName(std::string_view line)
+        {
+            line = Trimmed(line);
+            if (!StartsWith(line, "#"))
+            {
+                return {};
+            }
+            line.remove_prefix(1);
+            const auto first = line.find_first_not_of(" \t");
+            if (first == std::string_view::npos)
+            {
+                return {};
+            }
+            line.remove_prefix(first);
+            const auto end = line.find_first_not_of(
+                "abcdefghijklmnopqrstuvwxyz");
+            return line.substr(0, end);
+        }
+
         /// A runner's include: `<Progmasoft/...>` or, inside one directory,
         /// `"Name.hpp"`.
         [[nodiscard]] std::optional<IncludedFile>
@@ -182,6 +204,7 @@ namespace Progmasoft::Catch3::Tools
             Header()
             {
                 std::string out = FileHeader();
+                includes = IncludeFilter{};
                 out += "#ifndef CATCH_AMALGAMATED_HPP_INCLUDED\n";
                 out += "#define CATCH_AMALGAMATED_HPP_INCLUDED\n";
                 Concatenate(out, source / "Progmasoft/Catch3/All.hpp", true);
@@ -200,6 +223,7 @@ namespace Progmasoft::Catch3::Tools
             Source()
             {
                 std::string out = FileHeader();
+                includes = IncludeFilter{};
                 out += "\n#include \"catch_amalgamated.hpp\"\n";
                 Concatenate(
                     out,
@@ -349,6 +373,17 @@ namespace Progmasoft::Catch3::Tools
                 return std::nullopt;
             }
 
+            /// Appends a line of a source file, unless the output already has
+            /// it as an unconditional standard include.
+            void
+            Emit(std::string &out, const std::string &line)
+            {
+                if (includes.Keep(line))
+                {
+                    out += line;
+                }
+            }
+
             /// Copies a file, leaving out copyright lines; with
             /// `expandHeaders`, engine headers are put in place of their
             /// includes, once each.
@@ -375,7 +410,7 @@ namespace Progmasoft::Catch3::Tools
                         // the .cpp file.
                         if (expandHeaders || !ParseRunnerInclude(line))
                         {
-                            out += line;
+                            Emit(out, line);
                         }
                         continue;
                     }
@@ -421,7 +456,7 @@ namespace Progmasoft::Catch3::Tools
                     const auto include = ParseRunnerInclude(line);
                     if (!include)
                     {
-                        out += line;
+                        Emit(out, line);
                         continue;
                     }
                     const auto header = Normal(
@@ -472,6 +507,8 @@ namespace Progmasoft::Catch3::Tools
             std::set<std::string> upstream;
             std::set<std::string> concatenatedHeaders;
             std::set<std::string> runnerHeaders;
+            /// The include filter of the output being made.
+            IncludeFilter includes;
             bool thirdPartyIncluded = false;
         };
 
@@ -485,6 +522,69 @@ namespace Progmasoft::Catch3::Tools
                          &amalgamation.ThirdParty } } };
         }
     } // namespace
+
+    namespace
+    {
+        /// The `name` of `#include <name>`, however the directive is spaced;
+        /// nothing for a quoted include or one of Catch3's own headers.
+        [[nodiscard]] std::optional<std::string_view>
+        StandardHeaderName(std::string_view line)
+        {
+            const auto open = line.find('<');
+            const auto close = line.find('>', open);
+            if (open == std::string_view::npos
+                || close == std::string_view::npos)
+            {
+                return std::nullopt;
+            }
+            const auto name = line.substr(open + 1, close - open - 1);
+            if (StartsWith(name, "Progmasoft/"))
+            {
+                return std::nullopt;
+            }
+            return name;
+        }
+    } // namespace
+
+    void
+    IncludeFilter::TrackCondition(std::string_view directive)
+    {
+        if (directive == "if" || directive == "ifdef" || directive == "ifndef")
+        {
+            ++conditionDepth_;
+        }
+        else if (directive == "endif" && conditionDepth_ > 0)
+        {
+            --conditionDepth_;
+        }
+    }
+
+    bool
+    IncludeFilter::Keep(std::string_view line)
+    {
+        const auto directive = DirectiveName(line);
+        if (directive != "include")
+        {
+            TrackCondition(directive);
+            return true;
+        }
+        const auto name = StandardHeaderName(line);
+        if (!name)
+        {
+            return true;
+        }
+        // Once it is included outside every condition, every later include
+        // of it is a repeat, inside a condition or not.
+        if (unconditionalIncludes_.count(*name) != 0)
+        {
+            return false;
+        }
+        if (conditionDepth_ == 0)
+        {
+            unconditionalIncludes_.emplace(*name);
+        }
+        return true;
+    }
 
     std::optional<IncludedFile>
     ParseInclude(std::string_view line)

@@ -123,11 +123,9 @@ namespace Progmasoft::Catch3::Gen
                 const auto inRange = [&](double value) {
                     return value >= minimum && value <= maximum;
                 };
-                const double anchor
-                    = inRange(0.0) ? 0.0
-                                   : (std::abs(minimum) < std::abs(maximum)
-                                          ? minimum
-                                          : maximum);
+                const double nearerToZero
+                    = std::abs(minimum) < std::abs(maximum) ? minimum : maximum;
+                const double anchor = inRange(0.0) ? 0.0 : nearerToZero;
                 const auto finish = [&](double value) -> FloatType {
                     if (!inRange(value))
                     {
@@ -141,7 +139,7 @@ namespace Progmasoft::Catch3::Gen
                                             + (options.AllowInfinity ? 1U : 0U)
                                             + (options.AllowNaN ? 1U : 0U);
                 const std::uint64_t kind = source.Draw(kinds);
-                const auto sign = [&]() {
+                const auto sign = [&] {
                     return source.Draw(1) == 0 ? 1.0 : -1.0;
                 };
                 switch (kind)

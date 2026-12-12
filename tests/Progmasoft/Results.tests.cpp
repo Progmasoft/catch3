@@ -23,11 +23,15 @@ namespace
         attempt.durationMicroseconds = microseconds;
         if (IsFailure(outcome))
         {
-            attempt.category = outcome == Outcome::kCrashed
-                                   ? FailureCategory::kCrash
-                               : outcome == Outcome::kTimedOut
-                                   ? FailureCategory::kTimeout
-                                   : FailureCategory::kAssertion;
+            attempt.category = FailureCategory::kAssertion;
+            if (outcome == Outcome::kCrashed)
+            {
+                attempt.category = FailureCategory::kCrash;
+            }
+            else if (outcome == Outcome::kTimedOut)
+            {
+                attempt.category = FailureCategory::kTimeout;
+            }
         }
         return attempt;
     }

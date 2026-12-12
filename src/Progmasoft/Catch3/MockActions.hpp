@@ -152,8 +152,8 @@ namespace Progmasoft::Catch3::Actions
             return DoAllAction<
                 Last,
                 std::tuple_element_t<Indices, std::decay_t<All>>...>(
-                std::make_tuple(std::get<Indices>(std::move(all))...),
-                std::get<count - 1>(std::move(all)));
+                std::make_tuple(std::get<Indices>(std::forward<All>(all))...),
+                std::get<count - 1>(std::forward<All>(all)));
         }
     } // namespace Detail
 

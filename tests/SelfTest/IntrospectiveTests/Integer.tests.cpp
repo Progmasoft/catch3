@@ -80,7 +80,7 @@ TEST_CASE( "extendedMult 64x64", "[Integer][approvals]" ) {
     CommutativeMultCheck<uint64_t>( 0x1234'5678'9ABC'DEFF, 0, 0, 0 );
 
     // bit carried from low half to upper half
-    CommutativeMultCheck<uint64_t>( uint64_t( 1 ) << 63, 2, 1, 0 );
+    CommutativeMultCheck<uint64_t>( static_cast<uint64_t>( 1 ) << 63, 2, 1, 0 );
 
     // bits in upper half on one side, bits in lower half on other side
     CommutativeMultCheck<uint64_t>( 0xcdcd'dcdc'0000'0000,
@@ -158,7 +158,7 @@ TEST_CASE( "extendedMult 32x32", "[integer][approvals]" ) {
     CommutativeMultCheck<uint32_t>( 0x1234'5678, 0, 0, 0 );
 
     // bit carried from low half to upper half
-    CommutativeMultCheck<uint32_t>( uint32_t(1) << 31, 2, 1, 0 );
+    CommutativeMultCheck<uint32_t>( static_cast<uint32_t>(1) << 31, 2, 1, 0 );
 
     // bits in upper half on one side, bits in lower half on other side
     CommutativeMultCheck<uint32_t>( 0xdcdc'0000, 0x0000'aabb, 0x0000'934b, 0x6cb4'0000 );
@@ -182,7 +182,7 @@ TEST_CASE( "extendedMult 8x8", "[integer][approvals]" ) {
     CommutativeMultCheck<uint8_t>( 0xcd, 0, 0, 0 );
 
     // bit carried from low half to upper half
-    CommutativeMultCheck<uint8_t>( uint8_t( 1 ) << 7, 2, 1, 0 );
+    CommutativeMultCheck<uint8_t>( static_cast<uint8_t>( 1 ) << 7, 2, 1, 0 );
 
     // bits in upper half on one side, bits in lower half on other side
     CommutativeMultCheck<uint8_t>( 0x80, 0x03, 0x01, 0x80 );

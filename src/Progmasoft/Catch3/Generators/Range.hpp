@@ -46,7 +46,7 @@ public:
 
     bool next() override {
         m_current += m_step;
-        return (m_positive) ? (m_current < m_end) : (m_current > m_end);
+        return m_positive ? (m_current < m_end) : (m_current > m_end);
     }
 
     bool isFinite() const override { return true; }

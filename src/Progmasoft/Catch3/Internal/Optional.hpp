@@ -11,6 +11,7 @@
 
 #include <cassert>
 #include <new>
+#include <type_traits>
 
 namespace Catch {
 
@@ -39,7 +40,8 @@ namespace Catch {
 
         Optional( Optional const& _other ):
             nullableValue( _other ? new ( storage ) T( *_other ) : nullptr ) {}
-        Optional( Optional&& _other ):
+        Optional( Optional&& _other ) noexcept(
+            std::is_nothrow_move_constructible<T>::value ):
             nullableValue( _other ? new ( storage ) T( CATCH_MOVE( *_other ) )
                                   : nullptr ) {}
 
@@ -50,7 +52,8 @@ namespace Catch {
             }
             return *this;
         }
-        Optional& operator=( Optional&& _other ) {
+        Optional& operator=( Optional&& _other ) noexcept(
+            std::is_nothrow_move_constructible<T>::value ) {
             if ( &_other != this ) {
                 reset();
                 if ( _other ) {
@@ -109,7 +112,7 @@ namespace Catch {
 
     private:
         T* nullableValue;
-        alignas(alignof(T)) char storage[sizeof(T)];
+        alignas(alignof(T)) char storage[sizeof(T)]{};
     };
 
 } // end namespace Catch

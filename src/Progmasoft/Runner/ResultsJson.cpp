@@ -301,10 +301,19 @@ namespace Progmasoft::Catch3::Runner
         test.category = CategoryFromName(value["category"].AsString())
                             .value_or(FailureCategory::kNone);
         const std::string &history = value["history"].AsString();
-        test.history = history == "new"            ? FailureHistory::kNew
-                       : history == "persistent"   ? FailureHistory::kPersistent
-                       : history == "intermittent" ? FailureHistory::kIntermittent
-                                                   : FailureHistory::kUnknown;
+        test.history = FailureHistory::kUnknown;
+        if (history == "new")
+        {
+            test.history = FailureHistory::kNew;
+        }
+        else if (history == "persistent")
+        {
+            test.history = FailureHistory::kPersistent;
+        }
+        else if (history == "intermittent")
+        {
+            test.history = FailureHistory::kIntermittent;
+        }
         test.flaky = value["flaky"].AsBoolean();
         test.quarantined = value["quarantined"].AsBoolean();
         test.selectionReason = value["selectionReason"].AsString();

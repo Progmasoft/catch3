@@ -97,7 +97,7 @@ namespace Progmasoft::Catch3
                 }
                 log.push_back(action->Description);
                 RunBody(
-                    [&]() { action->Apply(model, *system); },
+                    [&] { action->Apply(model, *system); },
                     std::tuple<>(),
                     outcome);
                 return outcome.Verdict == TrialVerdict::kPassed;

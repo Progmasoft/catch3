@@ -26,7 +26,7 @@ namespace Progmasoft::Catch3::Runner
         };
 
         constexpr std::uint32_t
-        RotateRight(std::uint32_t value, int count) noexcept
+        RotateRight(std::uint32_t value, unsigned int count) noexcept
         {
             return (value >> count) | (value << (32 - count));
         }
@@ -138,10 +138,10 @@ namespace Progmasoft::Catch3::Runner
             Update(&zero, 1);
         }
         std::uint8_t length[8];
-        for (int index = 0; index < 8; ++index)
+        for (unsigned int index = 0; index < 8; ++index)
         {
             length[index] =
-                static_cast<std::uint8_t>(bitCount >> (56 - index * 8));
+                static_cast<std::uint8_t>(bitCount >> (56U - index * 8U));
         }
         Update(length, sizeof(length));
         static constexpr char kDigits[] = "0123456789abcdef";
@@ -149,9 +149,10 @@ namespace Progmasoft::Catch3::Runner
         text.reserve(64);
         for (const std::uint32_t word : state_)
         {
-            for (int shift = 28; shift >= 0; shift -= 4)
+            for (unsigned int nibble = 0; nibble < 8; ++nibble)
             {
-                text.push_back(kDigits[(word >> shift) & 0xF]);
+                const unsigned int shift = 28U - nibble * 4U;
+                text.push_back(kDigits[(word >> shift) & 0xFU]);
             }
         }
         return text;

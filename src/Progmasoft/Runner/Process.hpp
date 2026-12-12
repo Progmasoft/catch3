@@ -71,7 +71,7 @@ namespace Progmasoft::Catch3::Runner
         /// Reads at most `size` bytes. Returns the number read, 0 at the end
         /// of the stream and -1 on an error.
         [[nodiscard]] std::int64_t
-        Read(char *buffer, std::size_t size) noexcept;
+        Read(char *buffer, std::size_t size) const noexcept;
 
         void
         Close() noexcept;
@@ -101,7 +101,7 @@ namespace Progmasoft::Catch3::Runner
 
         /// Writes all of `data`, or reports why it could not.
         Status
-        Write(std::string_view data) noexcept;
+        Write(std::string_view data) const noexcept;
 
         void
         Close() noexcept;

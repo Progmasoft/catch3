@@ -124,7 +124,7 @@ namespace Matchers {
             MatchAllOfGeneric(MatchAllOfGeneric const&) = delete;
             MatchAllOfGeneric& operator=(MatchAllOfGeneric const&) = delete;
             constexpr MatchAllOfGeneric( MatchAllOfGeneric&& ) = default;
-            constexpr MatchAllOfGeneric& operator=(MatchAllOfGeneric&&) = default;
+            constexpr MatchAllOfGeneric& operator=(MatchAllOfGeneric&&) noexcept = default;
 
             constexpr MatchAllOfGeneric(
                 MatcherTs const&... matchers CATCH_ATTR_LIFETIMEBOUND )
@@ -185,7 +185,7 @@ namespace Matchers {
             MatchAnyOfGeneric(MatchAnyOfGeneric const&) = delete;
             MatchAnyOfGeneric& operator=(MatchAnyOfGeneric const&) = delete;
             constexpr MatchAnyOfGeneric( MatchAnyOfGeneric&& ) = default;
-            constexpr MatchAnyOfGeneric& operator=(MatchAnyOfGeneric&&) = default;
+            constexpr MatchAnyOfGeneric& operator=(MatchAnyOfGeneric&&) noexcept = default;
 
             constexpr MatchAnyOfGeneric(
                 MatcherTs const&... matchers CATCH_ATTR_LIFETIMEBOUND )
@@ -248,7 +248,7 @@ namespace Matchers {
             MatchNotOfGeneric(MatchNotOfGeneric const&) = delete;
             MatchNotOfGeneric& operator=(MatchNotOfGeneric const&) = delete;
             constexpr MatchNotOfGeneric( MatchNotOfGeneric&& ) = default;
-            constexpr MatchNotOfGeneric& operator=(MatchNotOfGeneric&&) = default;
+            constexpr MatchNotOfGeneric& operator=(MatchNotOfGeneric&&) noexcept = default;
 
             constexpr explicit MatchNotOfGeneric(
                 MatcherT const& matcher CATCH_ATTR_LIFETIMEBOUND )

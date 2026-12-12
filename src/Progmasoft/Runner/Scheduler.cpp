@@ -874,7 +874,7 @@ namespace Progmasoft::Catch3::Runner
             }
 
             void
-            Quit(Worker &worker)
+            Quit(Worker &worker) const
             {
                 if (worker.quitting || options_.inProcess)
                 {
@@ -1097,7 +1097,7 @@ namespace Progmasoft::Catch3::Runner
             Push(Event event)
             {
                 {
-                    const std::lock_guard lock{ eventMutex_ };
+                    const std::scoped_lock lock{ eventMutex_ };
                     eventQueue_.push_back(std::move(event));
                 }
                 eventReady_.notify_one();

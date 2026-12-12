@@ -1,0 +1,9 @@
+---
+# The amalgamation concatenates source files that each include what they use,
+# some under platform conditions of their own. Two such conditions can both
+# hold, so a header can appear twice; the amalgamator drops every repeat it can
+# prove redundant (an earlier include outside every condition) and leaves these.
+InheritParentConfig: true
+Checks: >-
+  -readability-duplicate-include
+...

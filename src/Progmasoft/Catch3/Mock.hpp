@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 #pragma once
 
+#include <cstdint>
+
 #include <Progmasoft/Catch3/Internal/Enforce.hpp>
 #include <Progmasoft/Catch3/Internal/SourceLineInfo.hpp>
 #include <Progmasoft/Catch3/Matchers/Matchers.hpp>
@@ -35,8 +37,7 @@ namespace Progmasoft::Catch3
     /// uninteresting call: as a failure, with a warning, or silently. The
     /// last two answer it with the default action. A call that expectations
     /// exist for and none of them takes fails whatever the strictness.
-    enum class MockStrictness
-    {
+    enum class MockStrictness : std::uint8_t {
         Strict,
         Naggy,
         Nice,
@@ -489,7 +490,7 @@ namespace Progmasoft::Catch3
                 else if constexpr (std::is_copy_constructible_v<Result>)
                 {
                     return Does([held = static_cast<Result>(std::forward<Value>(
-                                     value))](Arguments...) -> Result {
+                                     value))](const Arguments&...) -> Result {
                         return held;
                     });
                 }
@@ -531,9 +532,12 @@ namespace Progmasoft::Catch3
                     });
             }
 
-        protected:
+        private:
+            // Only the class that derives from it, its Derived, makes one.
             MockActions() = default;
+            friend Derived;
 
+        protected:
             // Empty until Returns, Does or Throws.
             std::shared_ptr<std::function<Result(Arguments...)>> action;
         };
@@ -1095,11 +1099,18 @@ namespace Progmasoft::Catch3
             const auto index = state.Calls++;
             Decision decision;
             decision.line = state.Line;
-            decision.action = index < expectation.once.size()
-                                  ? expectation.once[index]
-                              : expectation.action != nullptr
-                                  ? expectation.action
-                                  : DefaultFor(values);
+            if (index < expectation.once.size())
+            {
+                decision.action = expectation.once[index];
+            }
+            else if (expectation.action != nullptr)
+            {
+                decision.action = expectation.action;
+            }
+            else
+            {
+                decision.action = DefaultFor(values);
+            }
             for (const auto &sequence : state.Sequences)
             {
                 decision.message += sequence->Enter(state);
@@ -1378,6 +1389,7 @@ namespace Progmasoft::Catch3
     CATCH3_INTERNAL_MOCK_CONCAT(CATCH3_INTERNAL_MOCK_LIST_, count)             \
     (each, signature)
 
+// NOLINTBEGIN(bugprone-macro-parentheses): arguments is a parenthesized parameter list, result and specifiers are tokens of the declaration
 #define CATCH3_INTERNAL_MOCK_DECLARE(result,                                   \
                                      name,                                     \
                                      field,                                    \
@@ -1396,6 +1408,7 @@ namespace Progmasoft::Catch3
     {                                                                          \
         #name, CATCH_INTERNAL_LINEINFO                                         \
     }
+// NOLINTEND(bugprone-macro-parentheses)
 #define CATCH3_INTERNAL_MOCK_SPLIT(result, name, field, arguments, ...)        \
     CATCH3_INTERNAL_MOCK_EXPAND(CATCH3_INTERNAL_MOCK_DECLARE(                  \
         result,                                                                \

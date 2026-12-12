@@ -163,16 +163,15 @@ namespace Progmasoft::Catch3::Runner
                 continue;
             }
             ++seen;
-            if (record->flaky)
+            // A flaky run, or a verdict that changed while nothing the test
+            // depends on did.
+            const bool verdictFlipped
+                = newer != nullptr && !newer->flaky
+                  && !record->fingerprint.empty()
+                  && record->fingerprint == newer->fingerprint
+                  && IsFailure(record->outcome) != IsFailure(newer->outcome);
+            if (record->flaky || verdictFlipped)
             {
-                ++events;
-            }
-            else if (newer != nullptr && !newer->flaky
-                     && !record->fingerprint.empty()
-                     && record->fingerprint == newer->fingerprint
-                     && IsFailure(record->outcome) != IsFailure(newer->outcome))
-            {
-                // The verdict changed while nothing the test depends on did.
                 ++events;
             }
             newer = &*record;

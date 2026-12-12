@@ -24,8 +24,9 @@
 
 TEST_CASE( "Failed REQUIRE in the main thread is fine", "[!shouldfail]" ) {
     std::vector<std::thread> threads;
+    threads.reserve(4);
     for ( size_t t = 0; t < 4; ++t) {
-        threads.emplace_back( [t]() {
+        threads.emplace_back( [t] {
             CAPTURE(t);
             for (size_t i = 0; i < 100; ++i) {
                 CAPTURE(i);
@@ -44,8 +45,9 @@ TEST_CASE( "Failed REQUIRE in the main thread is fine", "[!shouldfail]" ) {
 
 TEST_CASE( "Using unscoped messages in sibling threads", "[!shouldfail]" ) {
     std::vector<std::thread> threads;
+    threads.reserve(4);
     for ( size_t t = 0; t < 4; ++t) {
-        threads.emplace_back( [t]() {
+        threads.emplace_back( [t] {
             UNSCOPED_INFO("thread " << t << " start");
             for (size_t i = 0; i < 100; ++i) {
                 for (size_t j = 0; j < 4; ++j) {

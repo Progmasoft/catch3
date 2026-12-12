@@ -100,6 +100,39 @@ TEST_CASE("Includes are read as they are written", "[tools]")
     CHECK_FALSE(ParseInclude("#include MACRO\n"));
 }
 
+TEST_CASE("A repeated unconditional standard include is left out", "[tools]")
+{
+    IncludeFilter filter;
+    CHECK(filter.Keep("#include <vector>\n"));
+    CHECK_FALSE(filter.Keep("#include <vector>\n"));
+    // Progmasoft's own and quoted includes are not standard ones.
+    CHECK(filter.Keep("#include <Progmasoft/Catch3/A.hpp>\n"));
+    CHECK(filter.Keep("#include <Progmasoft/Catch3/A.hpp>\n"));
+    CHECK(filter.Keep("#include \"b.hpp\"\n"));
+    CHECK(filter.Keep("#include \"b.hpp\"\n"));
+    // Inside a condition, a header seen only there is kept each time and not
+    // recorded; one already included outside every condition is dropped.
+    CHECK(filter.Keep("#if defined(X)\n"));
+    CHECK(filter.Keep("#  include <windows.h>\n"));
+    CHECK(filter.Keep("#include <string>\n"));
+    CHECK(filter.Keep("#  ifdef Y\n"));
+    CHECK_FALSE(filter.Keep("#    include <vector>\n"));
+    CHECK(filter.Keep("#  endif\n"));
+    CHECK(filter.Keep("#else\n"));
+    CHECK(filter.Keep("#  include <windows.h>\n"));
+    CHECK(filter.Keep("#endif\n"));
+    CHECK(filter.Keep("#include <string>\n"));
+    CHECK_FALSE(filter.Keep("#include <string>\n"));
+    // An #endif without its #if, a bare #, an include of a macro and an
+    // unclosed name change nothing.
+    CHECK(filter.Keep("#endif\n"));
+    CHECK(filter.Keep("#\n"));
+    CHECK(filter.Keep("#include MACRO\n"));
+    CHECK(filter.Keep("#include <broken\n"));
+    CHECK_FALSE(filter.Keep("#include <vector>\n"));
+    CHECK(filter.Keep("int x;\n"));
+}
+
 TEST_CASE("The engine version comes from its declaration", "[tools]")
 {
     CHECK(ParseEngineVersion("  static Version version( 3, 16, 1, \"\", 0 );")

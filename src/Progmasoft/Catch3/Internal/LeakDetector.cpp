@@ -15,7 +15,7 @@
 
 namespace Catch {
 
-    LeakDetector::LeakDetector() {
+    LeakDetector::LeakDetector() noexcept {
         int flag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
         flag |= _CRTDBG_LEAK_CHECK_DF;
         flag |= _CRTDBG_ALLOC_MEM_DF;
@@ -29,7 +29,7 @@ namespace Catch {
 
 #else // ^^ Windows crt debug heap enabled // Windows crt debug heap disabled vv
 
-    Catch::LeakDetector::LeakDetector() = default;
+    Catch::LeakDetector::LeakDetector() noexcept = default;
 
 #endif // CATCH_CONFIG_WINDOWS_CRTDBG
 

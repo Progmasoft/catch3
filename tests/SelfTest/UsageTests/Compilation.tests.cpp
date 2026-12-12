@@ -243,7 +243,7 @@ TEST_CASE("Lambdas in assertions") {
 
 namespace {
     struct HasBitOperators {
-        int value;
+        unsigned int value;
 
         friend HasBitOperators operator| (HasBitOperators lhs, HasBitOperators rhs) {
             return { lhs.value | rhs.value };

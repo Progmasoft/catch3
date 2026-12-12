@@ -194,13 +194,17 @@ namespace Catch {
 #define INTERNAL_CATCH_GET_1_ARG(arg1, arg2, ...) arg1
 #define INTERNAL_CATCH_GET_2_ARG(arg1, arg2, ...) arg2
 
+// NOLINTBEGIN(bugprone-macro-parentheses): BenchmarkName and benchmarkIndex are names the macro declares
 #define INTERNAL_CATCH_BENCHMARK(BenchmarkName, name, benchmarkIndex)\
     if( Catch::Benchmark::Benchmark BenchmarkName{name} ) \
         BenchmarkName = [&](int benchmarkIndex)
+// NOLINTEND(bugprone-macro-parentheses)
 
+// NOLINTBEGIN(bugprone-macro-parentheses): BenchmarkName and benchmarkIndex are names the macro declares
 #define INTERNAL_CATCH_BENCHMARK_ADVANCED(BenchmarkName, name)\
     if( Catch::Benchmark::Benchmark BenchmarkName{name} ) \
         BenchmarkName = [&]
+// NOLINTEND(bugprone-macro-parentheses)
 
 #if defined(CATCH_CONFIG_PREFIX_ALL)
 

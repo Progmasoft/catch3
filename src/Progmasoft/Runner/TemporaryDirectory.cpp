@@ -73,7 +73,7 @@ namespace Progmasoft::Catch3::Runner
             }
             SetVariable(kVariables[index], directory);
         }
-        const std::lock_guard lock{CurrentMutex()};
+        const std::scoped_lock lock{CurrentMutex()};
         Current() = directory;
     }
 
@@ -87,7 +87,7 @@ namespace Progmasoft::Catch3::Runner
         {
             SetVariable(kVariables[index], previous_[index]);
         }
-        const std::lock_guard lock{CurrentMutex()};
+        const std::scoped_lock lock{CurrentMutex()};
         Current().clear();
     }
 } // namespace Progmasoft::Catch3::Runner
@@ -98,7 +98,7 @@ namespace Progmasoft::Catch3
     TestTemporaryDirectory()
     {
         {
-            const std::lock_guard lock{Runner::CurrentMutex()};
+            const std::scoped_lock lock{Runner::CurrentMutex()};
             if (!Runner::Current().empty())
             {
                 return std::filesystem::path{Runner::Current()};

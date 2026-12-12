@@ -327,7 +327,7 @@ TEST_CASE("analyse", "[approvals][benchmark]") {
     data.benchmarkSamples = 99;
     Catch::Config config{data};
 
-    using FDuration = Catch::Benchmark::FDuration;
+    using Catch::Benchmark::FDuration;
     std::vector<FDuration> samples(99);
     for (size_t i = 0; i < samples.size(); ++i) {
         samples[i] = FDuration(23 + (i % 3 - 1));
@@ -366,7 +366,7 @@ TEST_CASE("analyse no analysis", "[benchmark]") {
     data.benchmarkSamples = 99;
     Catch::Config config{ data };
 
-    using FDuration = Catch::Benchmark::FDuration;
+    using Catch::Benchmark::FDuration;
     std::vector<FDuration> samples(99);
     for (size_t i = 0; i < samples.size(); ++i) {
         samples[i] = FDuration(23 + (i % 3 - 1));

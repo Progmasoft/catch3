@@ -22,7 +22,7 @@ namespace Catch {
     class ITagAliasRegistry;
 
     class TestSpecParser {
-        enum Mode{ None, Name, QuotedName, Tag, EscapedName };
+        enum Mode { None, Name, QuotedName, Tag, EscapedName };
         Mode m_mode = None;
         Mode lastMode = None;
         bool m_exclusion = false;
@@ -63,7 +63,7 @@ namespace Catch {
         // Adds the current pattern as a tag
         void addTagPattern();
 
-        inline void addCharToPattern(char c) {
+        void addCharToPattern(char c) {
             m_substring += c;
             m_patternName += c;
             m_realPatternPos++;

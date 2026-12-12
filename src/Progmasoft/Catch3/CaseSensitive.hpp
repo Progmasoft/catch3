@@ -7,9 +7,11 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
+#include <cstdint>
+
 namespace Catch {
 
-    enum class CaseSensitive { Yes, No };
+    enum class CaseSensitive : std::uint8_t { Yes, No };
 
 } // namespace Catch
 

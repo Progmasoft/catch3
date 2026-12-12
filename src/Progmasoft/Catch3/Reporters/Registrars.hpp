@@ -9,6 +9,7 @@
 
 #include <Progmasoft/Catch3/Interfaces/EventListenerFactory.hpp>
 #include <Progmasoft/Catch3/Internal/CompilerCapabilities.hpp>
+#include <Progmasoft/Catch3/Internal/StartupExceptionRegistry.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
 #include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
 #include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
@@ -68,8 +69,13 @@ namespace Catch {
         };
 
     public:
-        ListenerRegistrar(StringRef listenerName) {
-            registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
+        explicit ListenerRegistrar(StringRef listenerName) noexcept {
+            CATCH_TRY {
+                registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
+            } CATCH_CATCH_ALL {
+                // Do not throw when constructing global objects
+                Detail::registerStartupException();
+            }
         }
     };
 }

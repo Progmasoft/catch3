@@ -29,6 +29,7 @@ namespace Catch {
      * `--in-process`. What to run, in which order and where to report is
      * the runner's, not part of this configuration.
      */
+    // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields grouped by meaning; one per run, so its padding costs nothing
     struct ConfigData {
         bool showSuccessfulTests = false;
         bool shouldDebugBreak = false;

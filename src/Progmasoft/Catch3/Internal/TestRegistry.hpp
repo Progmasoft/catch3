@@ -75,6 +75,21 @@ Detail::unique_ptr<ITestInvoker> makeTestInvokerFixture( void ( C::*testAsMethod
     return Detail::make_unique<TestInvokerFixture<C>>( testAsMethod );
 }
 
+namespace Detail {
+    //! Makes the invoker of a test method. A function, not a call: the macros
+    //! pass its address to AutoReg, which calls it inside its own try.
+    template <typename Method, Method method>
+    Detail::unique_ptr<ITestInvoker> makeMethodInvoker() {
+        return makeTestInvoker( method );
+    }
+
+    //! The same, for a test method of a persistent fixture.
+    template <typename Method, Method method>
+    Detail::unique_ptr<ITestInvoker> makeFixtureInvoker() {
+        return makeTestInvokerFixture( method );
+    }
+} // namespace Detail
+
 struct NameAndTags {
     constexpr NameAndTags( StringRef name_ = StringRef(),
                            StringRef tags_ = StringRef() ) noexcept:
@@ -97,6 +112,16 @@ struct AutoReg : Detail::NonCopyable {
      * with GCC + optimizations (and super-linear with Clang + optims).
      */
     AutoReg( void ( *testAsFunction )(),
+             SourceLineInfo const& lineInfo,
+             StringRef classOrMethod,
+             NameAndTags const& nameAndTags ) noexcept;
+
+    /**
+     * Overload that makes the invoker itself, for the test methods: an
+     * invoker made in the caller would be allocated before this noexcept
+     * constructor could catch a failure.
+     */
+    AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
              SourceLineInfo const& lineInfo,
              StringRef classOrMethod,
              NameAndTags const& nameAndTags ) noexcept;
@@ -176,7 +201,7 @@ static int catchInternalSectionHint = 0;
                 void test(); \
             }; \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            Catch::makeTestInvoker( &TestName::test ),                    \
+            &Catch::Detail::makeMethodInvoker<decltype( &TestName::test ), &TestName::test>, \
             CATCH_INTERNAL_LINEINFO,                                      \
             #ClassName##_catch_sr,                                        \
             Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */ \
@@ -196,7 +221,7 @@ static int catchInternalSectionHint = 0;
                 void test() const;                                            \
             };                                                                \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-                Catch::makeTestInvokerFixture( &TestName::test ),                    \
+                &Catch::Detail::makeFixtureInvoker<decltype( &TestName::test ), &TestName::test>, \
                 CATCH_INTERNAL_LINEINFO,                                      \
                 #ClassName##_catch_sr,                                        \
                 Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */             \
@@ -214,7 +239,7 @@ static int catchInternalSectionHint = 0;
         CATCH_INTERNAL_SUPPRESS_UNUSED_VARIABLE_WARNINGS \
         namespace {                                                           \
         const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            Catch::makeTestInvoker( &QualifiedMethod ),                   \
+            &Catch::Detail::makeMethodInvoker<decltype( &QualifiedMethod ), &QualifiedMethod>, \
             CATCH_INTERNAL_LINEINFO,                                      \
             "&" #QualifiedMethod##_catch_sr,                              \
             Catch::NameAndTags{ __VA_ARGS__ } );                          \

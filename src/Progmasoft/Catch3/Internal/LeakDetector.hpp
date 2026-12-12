@@ -10,7 +10,7 @@
 namespace Catch {
 
     struct LeakDetector {
-        LeakDetector();
+        LeakDetector() noexcept;
         ~LeakDetector();
     };
 

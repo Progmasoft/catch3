@@ -81,8 +81,8 @@ namespace Catch {
          */
         constexpr ExtendedMultResult<std::uint64_t>
         extendedMultPortable(std::uint64_t lhs, std::uint64_t rhs) {
-#define CarryBits( x ) ( x >> 32 )
-#define Digits( x ) ( x & 0xFF'FF'FF'FF )
+#define CarryBits( x ) ( ( x ) >> 32 )
+#define Digits( x ) ( ( x ) & 0xFF'FF'FF'FF )
             std::uint64_t lhs_low = Digits( lhs );
             std::uint64_t rhs_low = Digits( rhs );
             std::uint64_t low_low = ( lhs_low * rhs_low );
@@ -106,7 +106,7 @@ namespace Catch {
         inline ExtendedMultResult<std::uint64_t>
         extendedMult( std::uint64_t lhs, std::uint64_t rhs ) {
 #if defined( CATCH_CONFIG_UINT128 )
-            auto result = __uint128_t( lhs ) * __uint128_t( rhs );
+            auto result = static_cast<__uint128_t>( lhs ) * static_cast<__uint128_t>( rhs );
             return { static_cast<std::uint64_t>( result >> 64 ),
                      static_cast<std::uint64_t>( result ) };
 #elif defined( CATCH_CONFIG_MSVC_UMUL128 )
@@ -126,12 +126,15 @@ namespace Catch {
             static_assert( sizeof( UInt ) < sizeof( std::uint64_t ),
                            "Generic extendedMult can only handle types smaller "
                            "than uint64_t" );
-            using WideType = DoubleWidthUnsignedType_t<UInt>;
+            // At least unsigned int: a narrower type promotes to int, where
+            // the product of two uint16_t can overflow.
+            using WideType = std::common_type_t<DoubleWidthUnsignedType_t<UInt>,
+                                                unsigned int>;
 
-            auto result = WideType( lhs ) * WideType( rhs );
+            const auto result = WideType( lhs ) * WideType( rhs );
             return {
                 static_cast<UInt>( result >> ( CHAR_BIT * sizeof( UInt ) ) ),
-                static_cast<UInt>( result & UInt( -1 ) ) };
+                static_cast<UInt>( result & WideType( UInt( -1 ) ) ) };
         }
 
 
@@ -198,9 +201,12 @@ namespace Catch {
             // positive and negative numbers are already internally ordered,
             // and their difference is in the top bit. Swapping it orders
             // them the desired way.
-            constexpr auto highest_bit =
-                UnsignedType( 1 ) << ( sizeof( UnsignedType ) * CHAR_BIT - 1 );
-            return static_cast<UnsignedType>( in ^ highest_bit );
+            // At least unsigned int, so that a narrower type is not
+            // promoted to int.
+            using Wide = std::common_type_t<UnsignedType, unsigned int>;
+            constexpr Wide highest_bit =
+                Wide( 1 ) << ( sizeof( UnsignedType ) * CHAR_BIT - 1 );
+            return static_cast<UnsignedType>( Wide( in ) ^ highest_bit );
         }
 
 

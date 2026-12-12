@@ -116,6 +116,7 @@ namespace Progmasoft::Catch3::Runner
     };
 
     /// Everything the command line can say, already checked and typed.
+    // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding,clang-analyzer-core.uninitialized.Assign): fields grouped by meaning, one per run; and the analyzer does not tie Expected's operator bool to the std::variant alternative its operator* reads
     struct Options final
     {
         Mode mode = Mode::kRun;

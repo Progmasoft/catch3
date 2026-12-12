@@ -365,10 +365,10 @@ namespace Progmasoft::Catch3::Runner
             std::size_t depth_ = 0;
             std::vector<std::string> sections_;
             std::vector<Clock::time_point> sectionStarts_;
-            Clock::time_point start_{};
+            Clock::time_point start_;
             FailureCategory firstCategory_ = FailureCategory::kNone;
             std::string lastLocation_;
-            Clock::time_point lastSentLocation_{};
+            Clock::time_point lastSentLocation_;
         };
     } // namespace
 
@@ -389,7 +389,7 @@ namespace Progmasoft::Catch3::Runner
         data.benchmarkResamples = options.benchmarkResamples;
         data.benchmarkConfidenceInterval = options.benchmarkConfidenceInterval;
         data.benchmarkWarmupTime = options.benchmarkWarmupTime.count();
-        int warnings = Catch::WarnAbout::Nothing;
+        unsigned int warnings = Catch::WarnAbout::Nothing;
         if (options.warnNoAssertions)
         {
             warnings |= Catch::WarnAbout::NoAssertions;

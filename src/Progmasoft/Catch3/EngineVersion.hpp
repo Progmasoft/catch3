@@ -18,7 +18,7 @@ namespace Catch {
         Version(    unsigned int _majorVersion,
                     unsigned int _minorVersion,
                     unsigned int _patchNumber,
-                    char const * const _branchName,
+                    char const * _branchName,
                     unsigned int _buildNumber );
 
         unsigned int const majorVersion;

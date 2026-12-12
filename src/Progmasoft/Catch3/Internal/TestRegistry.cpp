@@ -6,6 +6,7 @@
 
 // SPDX-License-Identifier: BSL-1.0
 #include <Progmasoft/Catch3/Internal/TestRegistry.hpp>
+#include <Progmasoft/Catch3/Internal/StartupExceptionRegistry.hpp>
 #include <Progmasoft/Catch3/Internal/CompilerCapabilities.hpp>
 #include <Progmasoft/Catch3/TestCaseInfo.hpp>
 #include <Progmasoft/Catch3/Interfaces/IRegistryHub.hpp>
@@ -66,28 +67,46 @@ namespace Catch {
         return Detail::make_unique<TestInvokerAsFunction>( testAsFunction );
     }
 
+    namespace {
+        template <typename MakeInvoker>
+        void registerTestOrRecord( MakeInvoker&& makeInvoker,
+                                   SourceLineInfo const& lineInfo,
+                                   StringRef classOrMethod,
+                                   NameAndTags const& nameAndTags ) noexcept {
+            CATCH_TRY {
+                auto info = makeTestCaseInfo(
+                    extractClassName( classOrMethod ), nameAndTags, lineInfo );
+                getMutableRegistryHub().registerTest( CATCH_MOVE( info ),
+                                                      makeInvoker() );
+            } CATCH_CATCH_ALL {
+                // Do not throw when constructing global objects, instead register the exception to be processed later
+                Detail::registerStartupException();
+            }
+        }
+    } // namespace
+
     AutoReg::AutoReg( void ( *testAsFunction )(),
                       SourceLineInfo const& lineInfo,
                       StringRef classOrMethod,
-                      NameAndTags const& nameAndTags ) noexcept:
-        AutoReg( makeTestInvoker( testAsFunction ),
-                 lineInfo,
-                 classOrMethod,
-                 nameAndTags ) {}
+                      NameAndTags const& nameAndTags ) noexcept {
+        registerTestOrRecord(
+            [testAsFunction] { return makeTestInvoker( testAsFunction ); },
+            lineInfo,
+            classOrMethod,
+            nameAndTags );
+    }
+
+    AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+                      SourceLineInfo const& lineInfo,
+                      StringRef classOrMethod,
+                      NameAndTags const& nameAndTags ) noexcept {
+        registerTestOrRecord( makeInvoker, lineInfo, classOrMethod, nameAndTags );
+    }
 
     AutoReg::AutoReg( Detail::unique_ptr<ITestInvoker> invoker, SourceLineInfo const& lineInfo, StringRef classOrMethod, NameAndTags const& nameAndTags ) noexcept {
-        CATCH_TRY {
-            getMutableRegistryHub()
-                    .registerTest(
-                        makeTestCaseInfo(
-                            extractClassName( classOrMethod ),
-                            nameAndTags,
-                            lineInfo),
-                        CATCH_MOVE(invoker)
-                    );
-        } CATCH_CATCH_ALL {
-            // Do not throw when constructing global objects, instead register the exception to be processed later
-            getMutableRegistryHub().registerStartupException();
-        }
+        registerTestOrRecord( [&invoker] { return CATCH_MOVE( invoker ); },
+                              lineInfo,
+                              classOrMethod,
+                              nameAndTags );
     }
 }

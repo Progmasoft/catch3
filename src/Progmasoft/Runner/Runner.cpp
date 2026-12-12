@@ -175,7 +175,7 @@ namespace Progmasoft::Catch3
             {
                 return options.historyDirectory;
             }
-            const std::string fromEnvironment
+            std::string fromEnvironment
                 = Runner::ReadEnvironment("CATCH3_HISTORY");
             if (!fromEnvironment.empty())
             {
@@ -373,6 +373,7 @@ namespace Progmasoft::Catch3
             }
             const auto top = [&](auto key, std::size_t count) {
                 std::vector<const Row *> ordered;
+                ordered.reserve(rows.size());
                 for (const auto &row : rows)
                 {
                     ordered.push_back(&row);

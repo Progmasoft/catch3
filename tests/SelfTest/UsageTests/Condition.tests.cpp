@@ -256,7 +256,7 @@ TEST_CASE( "Comparisons between unsigned ints and negative signed ints match c++
     CHECK( ( 2u < -1 ) );
     CHECK( 2u < -1 );
 
-    const int minInt = (std::numeric_limits<int>::min)();
+    const int minInt = std::numeric_limits<int>::min();
     CHECK( ( minInt > 2u ) );
     CHECK( minInt > 2u );
 }

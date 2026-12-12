@@ -232,7 +232,8 @@ namespace Progmasoft::Catch3::Runner
                          // between specs means "or".
                          if (line.front() != '"')
                          {
-                             line = '"' + line + '"';
+                             line.insert(line.begin(), '"');
+                             line += '"';
                          }
                          if (!first)
                          {
@@ -410,7 +411,7 @@ namespace Progmasoft::Catch3::Runner
                                              *value + "'"}};
                      }
                      options.timeout = std::chrono::milliseconds{
-                         static_cast<long long>(std::llround(*seconds * 1000))};
+                         std::llround(*seconds * 1000)};
                      options.timeoutGiven = true;
                      return Status::Ok();
                  }},
@@ -1132,8 +1133,11 @@ namespace Progmasoft::Catch3::Runner
                 // The value may also be the next argument: --jobs 4, -j 4.
                 if (index + 1 >= arguments.size())
                 {
-                    return Error{spelled + " needs a value: " + spelled + "=" +
-                                 std::string{spec->valueName}};
+                    std::string message = spelled + " needs a value: ";
+                    message += spelled;
+                    message += '=';
+                    message += spec->valueName;
+                    return Error{message};
                 }
                 value = arguments[++index];
             }

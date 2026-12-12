@@ -19,13 +19,13 @@ namespace Catch
             NoWildcard = 0,
             WildcardAtStart = 1,
             WildcardAtEnd = 2,
-            WildcardAtBothEnds = WildcardAtStart | WildcardAtEnd
+            WildcardAtBothEnds = WildcardAtStart | WildcardAtEnd // NOLINT(bugprone-signed-bitwise): non-negative enumerators
         };
 
     public:
 
         WildcardPattern( std::string const& pattern, CaseSensitive caseSensitivity );
-        bool matches( StringRef str ) const;
+        bool matches( StringRef input ) const;
 
     private:
         CaseSensitive m_caseSensitivity;

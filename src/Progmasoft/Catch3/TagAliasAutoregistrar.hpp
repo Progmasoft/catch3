@@ -14,7 +14,7 @@
 namespace Catch {
 
     struct RegistrarForTagAliases {
-        RegistrarForTagAliases( char const* alias, char const* tag, SourceLineInfo const& lineInfo );
+        RegistrarForTagAliases( char const* alias, char const* tag, SourceLineInfo const& lineInfo ) noexcept;
     };
 
 } // end namespace Catch

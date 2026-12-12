@@ -291,7 +291,7 @@ namespace Progmasoft::Catch3::Detail
                     if (execution.Outcome.Verdict == TrialVerdict::kFailed)
                     {
                         ++trialsRun_;
-                        return ShrinkAndReport(std::move(execution),
+                        return ShrinkAndReport(execution,
                                                decoded->Size,
                                                0,
                                                trialsRun_);
@@ -342,7 +342,7 @@ namespace Progmasoft::Catch3::Detail
                             break;
                         case TrialVerdict::kFailed:
                             return ShrinkAndReport(
-                                std::move(execution), size, seed, trialsRun_);
+                                execution, size, seed, trialsRun_);
                         case TrialVerdict::kErrored:
                         {
                             PropertyResult result;
@@ -415,6 +415,7 @@ namespace Progmasoft::Catch3::Detail
                 }
                 Random random(options_.Seed ^ 0x7A26E7ULL);
                 std::vector<std::string> labels;
+                labels.reserve(best_.size());
                 for (const auto &entry : best_)
                 {
                     labels.push_back(entry.first);
@@ -456,7 +457,7 @@ namespace Progmasoft::Catch3::Detail
                     if (execution.Outcome.Verdict == TrialVerdict::kFailed)
                     {
                         return ShrinkAndReport(
-                            std::move(execution), 100, 0, trialsRun_);
+                            execution, 100, 0, trialsRun_);
                     }
                     if (execution.Outcome.Verdict != TrialVerdict::kPassed)
                     {
@@ -475,7 +476,7 @@ namespace Progmasoft::Catch3::Detail
             }
 
             PropertyResult
-            ShrinkAndReport(Execution failing,
+            ShrinkAndReport(const Execution& failing,
                             std::size_t size,
                             std::uint64_t trialSeed,
                             std::size_t trial)
