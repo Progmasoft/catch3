@@ -49,7 +49,7 @@ namespace {
     }
 
     struct AutoTestReg {
-        AutoTestReg() {
+        AutoTestReg() noexcept {
             REGISTER_TEST_CASE(manuallyRegisteredTestFunction, "ManuallyRegistered");
         }
     };

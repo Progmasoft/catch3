@@ -1037,6 +1037,7 @@ namespace Progmasoft::Catch3::Runner
     };
 
     /// Everything the command line can say, already checked and typed.
+    // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding,clang-analyzer-core.uninitialized.Assign): fields grouped by meaning, one per run; and the analyzer does not tie Expected's operator bool to the std::variant alternative its operator* reads
     struct Options final
     {
         Mode mode = Mode::kRun;
@@ -3582,11 +3583,8 @@ namespace Catch {
 
 #if defined(CATCH_PLATFORM_MAC) || defined(CATCH_PLATFORM_IPHONE)
 
-#  include <cassert>
 #  include <sys/types.h>
 #  include <unistd.h>
-#  include <cstddef>
-#  include <ostream>
 
 #ifdef __apple_build_version__
     // These headers will only compile with AppleClang (XCode)
@@ -3641,7 +3639,6 @@ namespace Catch {
 
 #elif defined(CATCH_PLATFORM_LINUX) || defined(CATCH_PLATFORM_QNX)
     #include <fstream>
-    #include <string>
 
     namespace Catch{
         // The standard POSIX way of detecting a debugger is to attempt to
@@ -6187,16 +6184,16 @@ namespace Catch {
         const hash_t prime = 1099511628211u;
         hash_t hash = 14695981039346656037u;
         for ( const char c : t.name ) {
-            hash ^= c;
+            hash ^= static_cast<unsigned char>( c );
             hash *= prime;
         }
         for ( const char c : t.className ) {
-            hash ^= c;
+            hash ^= static_cast<unsigned char>( c );
             hash *= prime;
         }
         for ( const Tag& tag : t.tags ) {
             for ( const char c : tag.original ) {
-                hash ^= c;
+                hash ^= static_cast<unsigned char>( c );
                 hash *= prime;
             }
         }
@@ -8674,7 +8671,6 @@ std::string StringMaker<wchar_t *>::convert(wchar_t * str) {
 #endif
 
 #if defined(CATCH_CONFIG_CPP17_BYTE)
-#include <cstddef>
 std::string StringMaker<std::byte>::convert(std::byte value) {
     return ::Catch::Detail::stringify(std::to_integer<unsigned long long>(value));
 }
@@ -9770,7 +9766,7 @@ namespace Progmasoft::Catch3
                     return {0xFFFD, 0};
                 }
                 value = static_cast<char32_t>((value << 6) |
-                                              (continuation & 0x3F));
+                                              (continuation & 0x3FU));
             }
             if (value < minimum || value > 0x10FFFF ||
                 (value >= 0xD800 && value <= 0xDFFF))
@@ -12256,7 +12252,7 @@ namespace Progmasoft::Catch3::Runner
         data.benchmarkResamples = options.benchmarkResamples;
         data.benchmarkConfidenceInterval = options.benchmarkConfidenceInterval;
         data.benchmarkWarmupTime = options.benchmarkWarmupTime.count();
-        int warnings = Catch::WarnAbout::Nothing;
+        unsigned int warnings = Catch::WarnAbout::Nothing;
         if (options.warnNoAssertions)
         {
             warnings |= Catch::WarnAbout::NoAssertions;
@@ -12629,7 +12625,7 @@ namespace Progmasoft::Catch3::Runner
 #else
         int flags = O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NONBLOCK;
 #    if defined(O_NOFOLLOW)
-        flags |= O_NOFOLLOW;
+        flags |= O_NOFOLLOW; // NOLINT(bugprone-signed-bitwise): open(2) takes its flags as int
 #    endif
         const int descriptor = open(file.c_str(), flags, S_IRUSR | S_IWUSR);
         if (descriptor < 0)
@@ -12967,7 +12963,7 @@ namespace Progmasoft::Catch3::Runner
         };
 
         constexpr std::uint32_t
-        RotateRight(std::uint32_t value, int count) noexcept
+        RotateRight(std::uint32_t value, unsigned int count) noexcept
         {
             return (value >> count) | (value << (32 - count));
         }
@@ -13079,10 +13075,10 @@ namespace Progmasoft::Catch3::Runner
             Update(&zero, 1);
         }
         std::uint8_t length[8];
-        for (int index = 0; index < 8; ++index)
+        for (unsigned int index = 0; index < 8; ++index)
         {
             length[index] =
-                static_cast<std::uint8_t>(bitCount >> (56 - index * 8));
+                static_cast<std::uint8_t>(bitCount >> (56U - index * 8U));
         }
         Update(length, sizeof(length));
         static constexpr char kDigits[] = "0123456789abcdef";
@@ -13090,9 +13086,10 @@ namespace Progmasoft::Catch3::Runner
         text.reserve(64);
         for (const std::uint32_t word : state_)
         {
-            for (int shift = 28; shift >= 0; shift -= 4)
+            for (unsigned int nibble = 0; nibble < 8; ++nibble)
             {
-                text.push_back(kDigits[(word >> shift) & 0xF]);
+                const unsigned int shift = 28U - nibble * 4U;
+                text.push_back(kDigits[(word >> shift) & 0xFU]);
             }
         }
         return text;
@@ -16057,8 +16054,6 @@ namespace Progmasoft::Catch3::Runner
 #    include <sys/stat.h>
 #    include <windows.h>
 #else
-#    include <cerrno>
-#    include <csignal>
 #    include <fcntl.h>
 #    include <spawn.h>
 #    include <sys/types.h>

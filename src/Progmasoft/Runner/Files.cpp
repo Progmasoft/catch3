@@ -172,7 +172,7 @@ namespace Progmasoft::Catch3::Runner
 #else
         int flags = O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NONBLOCK;
 #    if defined(O_NOFOLLOW)
-        flags |= O_NOFOLLOW;
+        flags |= O_NOFOLLOW; // NOLINT(bugprone-signed-bitwise): open(2) takes its flags as int
 #    endif
         const int descriptor = open(file.c_str(), flags, S_IRUSR | S_IWUSR);
         if (descriptor < 0)

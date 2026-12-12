@@ -291,7 +291,7 @@ namespace Progmasoft::Catch3::Detail
                     if (execution.Outcome.Verdict == TrialVerdict::kFailed)
                     {
                         ++trialsRun_;
-                        return ShrinkAndReport(std::move(execution),
+                        return ShrinkAndReport(execution,
                                                decoded->Size,
                                                0,
                                                trialsRun_);
@@ -342,7 +342,7 @@ namespace Progmasoft::Catch3::Detail
                             break;
                         case TrialVerdict::kFailed:
                             return ShrinkAndReport(
-                                std::move(execution), size, seed, trialsRun_);
+                                execution, size, seed, trialsRun_);
                         case TrialVerdict::kErrored:
                         {
                             PropertyResult result;
@@ -457,7 +457,7 @@ namespace Progmasoft::Catch3::Detail
                     if (execution.Outcome.Verdict == TrialVerdict::kFailed)
                     {
                         return ShrinkAndReport(
-                            std::move(execution), 100, 0, trialsRun_);
+                            execution, 100, 0, trialsRun_);
                     }
                     if (execution.Outcome.Verdict != TrialVerdict::kPassed)
                     {

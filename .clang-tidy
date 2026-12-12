@@ -80,6 +80,9 @@ HeaderFilterRegex: '/(src|tests|examples|tools|fuzzing|benchmarks|extras)/'
 FormatStyle:     none
 # A positive literal has no sign bit to misread, so 0x80 | code and 1 << 3 are
 # left alone; a signed variable or expression is still reported.
+# The engine's unscoped enums promote and stream like integers; a one-byte
+# underlying type would make them print as a character, so they keep int.
 CheckOptions:
   bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
+  performance-enum-size.EnumIgnoreList: '::Catch::WarnAbout::What;::Catch::WaitForKeypress::When;::Catch::OutputRedirect::Kind;::Catch::ResultDisposition::Flags;::Catch::TestCaseTracking::ITracker::CycleState;::Catch::TestCaseTracking::TrackerContext::RunState;::Catch::TestSpecParser::Mode;::Catch::WildcardPattern::WildcardPosition'
 ...

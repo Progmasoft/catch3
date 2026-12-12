@@ -389,7 +389,7 @@ namespace Progmasoft::Catch3::Runner
         data.benchmarkResamples = options.benchmarkResamples;
         data.benchmarkConfidenceInterval = options.benchmarkConfidenceInterval;
         data.benchmarkWarmupTime = options.benchmarkWarmupTime.count();
-        int warnings = Catch::WarnAbout::Nothing;
+        unsigned int warnings = Catch::WarnAbout::Nothing;
         if (options.warnNoAssertions)
         {
             warnings |= Catch::WarnAbout::NoAssertions;

@@ -46,6 +46,7 @@ namespace Catch {
 
         template<typename T>
         auto operator << ( T const& value ) -> ReusableStringStream& {
+            // NOLINTNEXTLINE(bugprone-unintended-char-ostream-output): it streams what the caller streams, a character included
             *m_oss << value;
             return *this;
         }

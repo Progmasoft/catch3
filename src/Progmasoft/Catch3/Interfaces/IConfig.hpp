@@ -24,7 +24,7 @@ namespace Catch {
         High
     };
 
-    struct WarnAbout { enum What : std::uint8_t {
+    struct WarnAbout { enum What {
         Nothing = 0x00,
         //! A test case or leaf section did not run any assertions
         NoAssertions = 0x01,
@@ -54,11 +54,11 @@ namespace Catch {
         //! Don't use any colour
         None
     };
-    struct WaitForKeypress { enum When : std::uint8_t {
+    struct WaitForKeypress { enum When {
         Never = 0,
         BeforeStart = 1,
         BeforeExit = 2,
-        BeforeStartAndExit = BeforeStart | BeforeExit
+        BeforeStartAndExit = BeforeStart | BeforeExit // NOLINT(bugprone-signed-bitwise): non-negative enumerators
     }; };
 
     class TestSpec;

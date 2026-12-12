@@ -126,12 +126,15 @@ namespace Catch {
             static_assert( sizeof( UInt ) < sizeof( std::uint64_t ),
                            "Generic extendedMult can only handle types smaller "
                            "than uint64_t" );
-            using WideType = DoubleWidthUnsignedType_t<UInt>;
+            // At least unsigned int: a narrower type promotes to int, where
+            // the product of two uint16_t can overflow.
+            using WideType = std::common_type_t<DoubleWidthUnsignedType_t<UInt>,
+                                                unsigned int>;
 
-            auto result = WideType( lhs ) * WideType( rhs );
+            const auto result = WideType( lhs ) * WideType( rhs );
             return {
                 static_cast<UInt>( result >> ( CHAR_BIT * sizeof( UInt ) ) ),
-                static_cast<UInt>( result & UInt( -1 ) ) };
+                static_cast<UInt>( result & WideType( UInt( -1 ) ) ) };
         }
 
 
@@ -198,9 +201,12 @@ namespace Catch {
             // positive and negative numbers are already internally ordered,
             // and their difference is in the top bit. Swapping it orders
             // them the desired way.
-            constexpr auto highest_bit =
-                UnsignedType( 1 ) << ( sizeof( UnsignedType ) * CHAR_BIT - 1 );
-            return static_cast<UnsignedType>( in ^ highest_bit );
+            // At least unsigned int, so that a narrower type is not
+            // promoted to int.
+            using Wide = std::common_type_t<UnsignedType, unsigned int>;
+            constexpr Wide highest_bit =
+                Wide( 1 ) << ( sizeof( UnsignedType ) * CHAR_BIT - 1 );
+            return static_cast<UnsignedType>( Wide( in ) ^ highest_bit );
         }
 
 

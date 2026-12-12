@@ -65,7 +65,7 @@ namespace Progmasoft::Catch3
                     return {0xFFFD, 0};
                 }
                 value = static_cast<char32_t>((value << 6) |
-                                              (continuation & 0x3F));
+                                              (continuation & 0x3FU));
             }
             if (value < minimum || value > 0x10FFFF ||
                 (value >= 0xD800 && value <= 0xDFFF))

@@ -1,0 +1,54 @@
+name: Static analysis
+
+# clang-tidy over every file the build compiles, with the checks of
+# .clang-tidy (and tests/.clang-tidy) and every finding an error. LLVM is
+# pinned to one major version, because two versions report differently.
+
+on:
+  push:
+    branches: [devel]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: static-analysis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clang-tidy:
+    name: clang-tidy 23
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+
+    - name: Install LLVM 23 from apt.llvm.org, CMake, Ninja and jq
+      run: |
+        curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
+          | sudo gpg --dearmor -o /usr/share/keyrings/apt.llvm.org.gpg
+        echo "deb [signed-by=/usr/share/keyrings/apt.llvm.org.gpg] https://apt.llvm.org/resolute/ llvm-toolchain-resolute-23 main" \
+          | sudo tee /etc/apt/sources.list.d/llvm-23.list
+        sudo apt-get update
+        sudo apt-get install -y clang-23 clang-tidy-23 cmake ninja-build jq
+
+    - name: Configure, with a compilation database
+      run: |
+        cmake --preset basic-tests -GNinja \
+              -DCMAKE_CXX_COMPILER=clang++-23 \
+              -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+              -DCATCH3_BUILD_EXAMPLES=ON \
+              -DCATCH3_BUILD_EXTRA_TESTS=ON
+
+    - name: One entry per source file
+      # Several targets compile the same file; analysing it once is enough.
+      run: |
+        mkdir tidy
+        jq 'unique_by(.file)' build/compile_commands.json > tidy/compile_commands.json
+
+    - name: clang-tidy
+      run: run-clang-tidy-23 -p tidy -clang-tidy-binary clang-tidy-23 -j "$(nproc)" -quiet

@@ -19,7 +19,7 @@
 #include <iostream>
 
 struct foo {
-    foo() { REQUIRE_NOTHROW( print() ); }
+    foo() noexcept { REQUIRE_NOTHROW( print() ); }
     void print() const { std::cout << "This should not happen\n"; }
 };
 

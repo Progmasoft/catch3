@@ -535,7 +535,6 @@ namespace Catch {
 } // namespace Catch
 
 // Separate std::chrono::duration specialization
-#include <ctime>
 #include <ratio>
 #include <chrono>
 

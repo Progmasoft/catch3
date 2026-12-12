@@ -22,6 +22,7 @@ namespace Catch {
 
         FailureBit = 0x10,
 
+        // NOLINTBEGIN(bugprone-signed-bitwise): non-negative enumerators, defined from each other
         ExpressionFailed = FailureBit | 1,
         ExplicitFailure = FailureBit | 2,
 
@@ -31,17 +32,19 @@ namespace Catch {
         DidntThrowException = Exception | 2,
 
         FatalErrorCondition = 0x200 | FailureBit
+        // NOLINTEND(bugprone-signed-bitwise)
 
     }; };
 
     constexpr bool isOk( ResultWas::OfType resultType ) {
-        return ( resultType & ResultWas::FailureBit ) == 0;
+        return ( static_cast<unsigned int>( resultType ) &
+                 static_cast<unsigned int>( ResultWas::FailureBit ) ) == 0;
     }
     constexpr bool isJustInfo( int flags ) { return flags == ResultWas::Info; }
 
 
     // ResultDisposition::Flags enum
-    struct ResultDisposition { enum Flags : std::uint8_t {
+    struct ResultDisposition { enum Flags {
         Normal = 0x01,
 
         ContinueOnFailure = 0x02,   // Failures fail test, but execution continues
@@ -51,15 +54,15 @@ namespace Catch {
 
     constexpr ResultDisposition::Flags operator|( ResultDisposition::Flags lhs,
                                         ResultDisposition::Flags rhs ) {
-        return static_cast<ResultDisposition::Flags>( static_cast<int>( lhs ) |
-                                                      static_cast<int>( rhs ) );
+        return static_cast<ResultDisposition::Flags>(
+            static_cast<unsigned int>( lhs ) | static_cast<unsigned int>( rhs ) );
     }
 
     constexpr bool isFalseTest( int flags ) {
-        return ( flags & ResultDisposition::FalseTest ) != 0;
+        return ( static_cast<unsigned int>( flags ) & ResultDisposition::FalseTest ) != 0;
     }
     constexpr bool shouldSuppressFailure( int flags ) {
-        return ( flags & ResultDisposition::SuppressFail ) != 0;
+        return ( static_cast<unsigned int>( flags ) & ResultDisposition::SuppressFail ) != 0;
     }
 
 } // end namespace Catch

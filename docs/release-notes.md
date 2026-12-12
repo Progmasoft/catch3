@@ -7,6 +7,7 @@ based on Catch2 3.16.1; Catch2's own history is in
 [its release notes](https://github.com/catchorg/Catch2/blob/devel/docs/release-notes.md).
 
 **Contents**<br>
+[Unreleased](#unreleased)<br>
 [0.5.0](#050)<br>
 [0.4.0](#040)<br>
 [0.3.0.2](#0302)<br>
@@ -15,6 +16,29 @@ based on Catch2 3.16.1; Catch2's own history is in
 [0.2.0](#020)<br>
 [0.1.0](#010)<br>
 
+
+## Unreleased
+
+### Fixes
+
+* Registering a test never throws before `main`. `TEST_CASE_METHOD`,
+  `TEST_CASE_PERSISTENT_FIXTURE`, `METHOD_AS_TEST_CASE`, the template test
+  macros, exception translators and listeners now report a failure to register,
+  such as an allocation failure, as a startup exception, the way `TEST_CASE`
+  already did, instead of ending the program.
+* The 64-bit multiplication helper behind random integers no longer overflows
+  `int` for 16-bit types.
+* The hash that orders tests randomly reads names as bytes, so names with
+  characters outside ASCII get the hash FNV-1a defines; their random order
+  changes once.
+* `Optional` and the benchmark's object storage move without throwing when
+  their type does.
+
+### Builds
+
+* clang-tidy 23 checks every file the build compiles, with every finding an
+  error, on every pull request.
+* The amalgamated header carries each standard include once: 34 instead of 191.
 
 ## 0.5.0
 

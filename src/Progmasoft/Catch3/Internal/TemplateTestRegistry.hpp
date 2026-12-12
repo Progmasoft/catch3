@@ -14,6 +14,36 @@
 #include <Progmasoft/Catch3/Internal/Meta.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
 
+namespace Catch {
+    namespace Detail {
+        //! Registers the tests of a template test case by constructing
+        //! `Init`. A failure is recorded as a startup exception: nothing is
+        //! thrown while global objects are made.
+        template <typename Init>
+        int registerTemplateTestsByConstructing() noexcept {
+            CATCH_TRY {
+                static_cast<void>( Init() );
+            } CATCH_CATCH_ALL {
+                registerStartupException();
+            }
+            return 0;
+        }
+
+        //! Registers the tests of a template product or list test case
+        //! through `Init::reg_tests()`, recording a failure in the same way.
+        template <typename Init>
+        int registerTemplateTests() noexcept {
+            CATCH_TRY {
+                Init init;
+                init.reg_tests();
+            } CATCH_CATCH_ALL {
+                registerStartupException();
+            }
+            return 0;
+        }
+    } // namespace Detail
+} // namespace Catch
+
 
 // GCC 5 and older do not properly handle disabling unused-variable warning
 // with a _Pragma. This means that we have to leak the suppression to the
@@ -90,10 +120,7 @@
                     (void)expander{(reg_test(Types{}, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index]), Tags } ), index++)... };/* NOLINT */ \
                 }\
             };\
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-            TestName<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>();\
-            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-        }();\
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTestsByConstructing<TestName<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>>(); \
         }\
         }\
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
@@ -139,12 +166,7 @@
                     (void)expander{(Catch::AutoReg( &TestFuncName<Types>, CATCH_INTERNAL_LINEINFO, Catch::StringRef(), Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index / num_types]) + '<' + types_list[index % num_types] + '>', Tags } ), index++)... };/* NOLINT */\
                 }                                                     \
             };                                                        \
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY { \
-                using TestInit = typename create<TestName, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type; \
-                TestInit t;                                           \
-                t.reg_tests();                                        \
-                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;                                             \
-            }();                                                      \
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename create<TestName, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type>(); \
         }                                                             \
         }                                                             \
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION                       \
@@ -185,12 +207,7 @@
                 (void)expander{(Catch::AutoReg( &TestFunc<Types>, CATCH_INTERNAL_LINEINFO, Catch::StringRef(), Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */\
             }                                                     \
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY { \
-                using TestInit = typename convert<TestName, TmplList>::type; \
-                TestInit t;                                           \
-                t.reg_tests();                                        \
-                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;                                             \
-            }();                                                      \
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename convert<TestName, TmplList>::type>(); \
         }}\
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION                       \
         template<typename TestType>                                   \
@@ -221,10 +238,7 @@
                     (void)expander{(reg_test(Types{}, #ClassName, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index]), Tags } ), index++)... };/* NOLINT */ \
                 }\
             };\
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-                TestNameClass<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>();\
-                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-            }();\
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTestsByConstructing<TestNameClass<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>>(); \
         }\
         }\
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
@@ -273,12 +287,7 @@
                 (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index / num_types]) + '<' + types_list[index % num_types] + '>', Tags } ), index++)... };/* NOLINT */ \
             }\
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-            using TestInit = typename create<TestNameClass, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type;\
-            TestInit t;\
-            t.reg_tests();\
-            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-        }(); \
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename create<TestNameClass, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type>(); \
     }\
     }\
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
@@ -324,12 +333,7 @@
                 (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName##_catch_sr, Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */ \
             }\
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-            using TestInit = typename convert<TestNameClass, TmplList>::type;\
-            TestInit t;\
-            t.reg_tests();\
-            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-        }(); \
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename convert<TestNameClass, TmplList>::type>(); \
     }}\
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
     template<typename TestType> \

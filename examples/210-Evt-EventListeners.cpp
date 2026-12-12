@@ -232,7 +232,7 @@ void print( std::ostream& os, int const level, std::string const& title, Catch::
        << ws(level+1) << "- macroName: '"  << info.macroName << "'\n";
     print( os, level+1 , "- lineInfo" , info.lineInfo );
     os << ws(level+1) << "- capturedExpression: '" << info.capturedExpression << "'\n"
-       << ws(level+1) << "- resultDisposition (flags): 0x" << std::hex << info.resultDisposition  << std::dec << "\n";
+       << ws(level+1) << "- resultDisposition (flags): 0x" << std::hex << static_cast<unsigned int>( info.resultDisposition ) << std::dec << "\n";
 }
 
 //struct AssertionResultData

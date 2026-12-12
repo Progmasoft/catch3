@@ -381,7 +381,6 @@
 
   // Check if byte is available and usable
   #  if __has_include(<cstddef>) && defined(CATCH_CPP17_OR_GREATER)
-  #    include <cstddef>
   #    if defined(__cpp_lib_byte) && (__cpp_lib_byte > 0)
   #      define CATCH_INTERNAL_CONFIG_CPP17_BYTE
   #    endif
@@ -645,6 +644,7 @@ namespace Catch {
 
         template<typename T>
         auto operator << ( T const& value ) -> ReusableStringStream& {
+            // NOLINTNEXTLINE(bugprone-unintended-char-ostream-output): it streams what the caller streams, a character included
             *m_oss << value;
             return *this;
         }
@@ -1190,7 +1190,6 @@ namespace Catch {
 
 // Separate std::pair specialization
 #if defined(CATCH_CONFIG_ENABLE_PAIR_STRINGMAKER)
-#include <utility>
 namespace Catch {
     template<typename T1, typename T2>
     struct StringMaker<std::pair<T1, T2> > {
@@ -1235,7 +1234,6 @@ namespace Catch {
 // Separate std::tuple specialization
 #if defined(CATCH_CONFIG_ENABLE_TUPLE_STRINGMAKER)
 #    include <tuple>
-#    include <utility>
 namespace Catch {
     namespace Detail {
         template <typename Tuple, std::size_t... Is>
@@ -1613,6 +1611,7 @@ namespace Catch {
 
         FailureBit = 0x10,
 
+        // NOLINTBEGIN(bugprone-signed-bitwise): non-negative enumerators, defined from each other
         ExpressionFailed = FailureBit | 1,
         ExplicitFailure = FailureBit | 2,
 
@@ -1622,17 +1621,19 @@ namespace Catch {
         DidntThrowException = Exception | 2,
 
         FatalErrorCondition = 0x200 | FailureBit
+        // NOLINTEND(bugprone-signed-bitwise)
 
     }; };
 
     constexpr bool isOk( ResultWas::OfType resultType ) {
-        return ( resultType & ResultWas::FailureBit ) == 0;
+        return ( static_cast<unsigned int>( resultType ) &
+                 static_cast<unsigned int>( ResultWas::FailureBit ) ) == 0;
     }
     constexpr bool isJustInfo( int flags ) { return flags == ResultWas::Info; }
 
 
     // ResultDisposition::Flags enum
-    struct ResultDisposition { enum Flags : std::uint8_t {
+    struct ResultDisposition { enum Flags {
         Normal = 0x01,
 
         ContinueOnFailure = 0x02,   // Failures fail test, but execution continues
@@ -1642,15 +1643,15 @@ namespace Catch {
 
     constexpr ResultDisposition::Flags operator|( ResultDisposition::Flags lhs,
                                         ResultDisposition::Flags rhs ) {
-        return static_cast<ResultDisposition::Flags>( static_cast<int>( lhs ) |
-                                                      static_cast<int>( rhs ) );
+        return static_cast<ResultDisposition::Flags>(
+            static_cast<unsigned int>( lhs ) | static_cast<unsigned int>( rhs ) );
     }
 
     constexpr bool isFalseTest( int flags ) {
-        return ( flags & ResultDisposition::FalseTest ) != 0;
+        return ( static_cast<unsigned int>( flags ) & ResultDisposition::FalseTest ) != 0;
     }
     constexpr bool shouldSuppressFailure( int flags ) {
-        return ( flags & ResultDisposition::SuppressFail ) != 0;
+        return ( static_cast<unsigned int>( flags ) & ResultDisposition::SuppressFail ) != 0;
     }
 
 } // end namespace Catch
@@ -2149,7 +2150,7 @@ namespace Catch {
         High
     };
 
-    struct WarnAbout { enum What : std::uint8_t {
+    struct WarnAbout { enum What {
         Nothing = 0x00,
         //! A test case or leaf section did not run any assertions
         NoAssertions = 0x01,
@@ -2179,11 +2180,11 @@ namespace Catch {
         //! Don't use any colour
         None
     };
-    struct WaitForKeypress { enum When : std::uint8_t {
+    struct WaitForKeypress { enum When {
         Never = 0,
         BeforeStart = 1,
         BeforeExit = 2,
-        BeforeStartAndExit = BeforeStart | BeforeExit
+        BeforeStartAndExit = BeforeStart | BeforeExit // NOLINT(bugprone-signed-bitwise): non-negative enumerators
     }; };
 
     class TestSpec;
@@ -3339,15 +3340,14 @@ namespace Catch {
 
 
 
-
 namespace Catch
 {
     class WildcardPattern {
-        enum WildcardPosition : std::uint8_t {
+        enum WildcardPosition {
             NoWildcard = 0,
             WildcardAtStart = 1,
             WildcardAtEnd = 2,
-            WildcardAtBothEnds = WildcardAtStart | WildcardAtEnd
+            WildcardAtBothEnds = WildcardAtStart | WildcardAtEnd // NOLINT(bugprone-signed-bitwise): non-negative enumerators
         };
 
     public:
@@ -3622,6 +3622,7 @@ namespace Catch {
      * `--in-process`. What to run, in which order and where to report is
      * the runner's, not part of this configuration.
      */
+    // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields grouped by meaning; one per run, so its padding costs nothing
     struct ConfigData {
         bool showSuccessfulTests = false;
         bool shouldDebugBreak = false;
@@ -4629,12 +4630,15 @@ namespace Catch {
             static_assert( sizeof( UInt ) < sizeof( std::uint64_t ),
                            "Generic extendedMult can only handle types smaller "
                            "than uint64_t" );
-            using WideType = DoubleWidthUnsignedType_t<UInt>;
+            // At least unsigned int: a narrower type promotes to int, where
+            // the product of two uint16_t can overflow.
+            using WideType = std::common_type_t<DoubleWidthUnsignedType_t<UInt>,
+                                                unsigned int>;
 
-            auto result = WideType( lhs ) * WideType( rhs );
+            const auto result = WideType( lhs ) * WideType( rhs );
             return {
                 static_cast<UInt>( result >> ( CHAR_BIT * sizeof( UInt ) ) ),
-                static_cast<UInt>( result & UInt( -1 ) ) };
+                static_cast<UInt>( result & WideType( UInt( -1 ) ) ) };
         }
 
 
@@ -4701,9 +4705,12 @@ namespace Catch {
             // positive and negative numbers are already internally ordered,
             // and their difference is in the top bit. Swapping it orders
             // them the desired way.
-            constexpr auto highest_bit =
-                UnsignedType( 1 ) << ( sizeof( UnsignedType ) * CHAR_BIT - 1 );
-            return static_cast<UnsignedType>( in ^ highest_bit );
+            // At least unsigned int, so that a narrower type is not
+            // promoted to int.
+            using Wide = std::common_type_t<UnsignedType, unsigned int>;
+            constexpr Wide highest_bit =
+                Wide( 1 ) << ( sizeof( UnsignedType ) * CHAR_BIT - 1 );
+            return static_cast<UnsignedType>( Wide( in ) ^ highest_bit );
         }
 
 
@@ -6446,7 +6453,6 @@ namespace Catch {
 // We are already using this header either way, so there shouldn't
 // be much additional overhead in including it to get the feature
 // test macros
-#include <string>
 
 #  if !defined(__cpp_lib_nonmember_container_access)
 #      define CATCH_CONFIG_POLYFILL_NONMEMBER_CONTAINER_ACCESS
@@ -6952,7 +6958,6 @@ namespace Catch {
 
 
 
-
 namespace Catch {
 
     class OutputRedirect {
@@ -6960,7 +6965,7 @@ namespace Catch {
         virtual void activateImpl() = 0;
         virtual void deactivateImpl() = 0;
     public:
-        enum Kind : std::uint8_t {
+        enum Kind {
             //! No redirect (noop implementation)
             None,
             //! Redirect std::cout/std::cerr/std::clog streams internally
@@ -7430,6 +7435,21 @@ Detail::unique_ptr<ITestInvoker> makeTestInvokerFixture( void ( C::*testAsMethod
     return Detail::make_unique<TestInvokerFixture<C>>( testAsMethod );
 }
 
+namespace Detail {
+    //! Makes the invoker of a test method. A function, not a call: the macros
+    //! pass its address to AutoReg, which calls it inside its own try.
+    template <typename Method, Method method>
+    Detail::unique_ptr<ITestInvoker> makeMethodInvoker() {
+        return makeTestInvoker( method );
+    }
+
+    //! The same, for a test method of a persistent fixture.
+    template <typename Method, Method method>
+    Detail::unique_ptr<ITestInvoker> makeFixtureInvoker() {
+        return makeTestInvokerFixture( method );
+    }
+} // namespace Detail
+
 struct NameAndTags {
     constexpr NameAndTags( StringRef name_ = StringRef(),
                            StringRef tags_ = StringRef() ) noexcept:
@@ -7541,7 +7561,7 @@ static int catchInternalSectionHint = 0;
                 void test(); \
             }; \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            +[] { return Catch::makeTestInvoker( &TestName::test ); },    \
+            &Catch::Detail::makeMethodInvoker<decltype( &TestName::test ), &TestName::test>, \
             CATCH_INTERNAL_LINEINFO,                                      \
             #ClassName##_catch_sr,                                        \
             Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */ \
@@ -7561,7 +7581,7 @@ static int catchInternalSectionHint = 0;
                 void test() const;                                            \
             };                                                                \
             const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-                +[] { return Catch::makeTestInvokerFixture( &TestName::test ); }, \
+                &Catch::Detail::makeFixtureInvoker<decltype( &TestName::test ), &TestName::test>, \
                 CATCH_INTERNAL_LINEINFO,                                      \
                 #ClassName##_catch_sr,                                        \
                 Catch::NameAndTags{ __VA_ARGS__ } ); /* NOLINT */             \
@@ -7579,7 +7599,7 @@ static int catchInternalSectionHint = 0;
         CATCH_INTERNAL_SUPPRESS_UNUSED_VARIABLE_WARNINGS \
         namespace {                                                           \
         const Catch::AutoReg INTERNAL_CATCH_UNIQUE_NAME( autoRegistrar )( \
-            +[] { return Catch::makeTestInvoker( &QualifiedMethod ); },   \
+            &Catch::Detail::makeMethodInvoker<decltype( &QualifiedMethod ), &QualifiedMethod>, \
             CATCH_INTERNAL_LINEINFO,                                      \
             "&" #QualifiedMethod##_catch_sr,                              \
             Catch::NameAndTags{ __VA_ARGS__ } );                          \
@@ -7742,11 +7762,12 @@ namespace Catch {
     struct StreamEndStop {
         constexpr StringRef operator+() const { return StringRef(); }
 
+        // NOLINTBEGIN(bugprone-return-const-ref-from-parameter): the macros use the result within the same full-expression as the value
         template <typename T>
-        // NOLINTNEXTLINE(bugprone-return-const-ref-from-parameter): the macros use the result within the same full-expression as the value
         constexpr friend T const& operator+( T const& value, StreamEndStop ) {
             return value;
         }
+        // NOLINTEND(bugprone-return-const-ref-from-parameter)
     };
 
 } // namespace Catch
@@ -7907,7 +7928,6 @@ namespace Catch {
 
 
 
-
 namespace Catch {
 
 struct PathFilter;
@@ -7976,7 +7996,7 @@ namespace TestCaseTracking {
         virtual bool isFilteredImpl() const = 0;
 
     protected:
-        enum CycleState : std::uint8_t {
+        enum CycleState {
             NotStarted,
             Executing,
             ExecutingChildren,
@@ -8090,7 +8110,7 @@ namespace TestCaseTracking {
 
     class TrackerContext {
 
-        enum RunState : std::uint8_t {
+        enum RunState {
             NotStarted,
             Executing,
             CompletedCycle
@@ -8633,6 +8653,36 @@ namespace Catch {
 
 
 
+namespace Catch {
+    namespace Detail {
+        //! Registers the tests of a template test case by constructing
+        //! `Init`. A failure is recorded as a startup exception: nothing is
+        //! thrown while global objects are made.
+        template <typename Init>
+        int registerTemplateTestsByConstructing() noexcept {
+            CATCH_TRY {
+                static_cast<void>( Init() );
+            } CATCH_CATCH_ALL {
+                registerStartupException();
+            }
+            return 0;
+        }
+
+        //! Registers the tests of a template product or list test case
+        //! through `Init::reg_tests()`, recording a failure in the same way.
+        template <typename Init>
+        int registerTemplateTests() noexcept {
+            CATCH_TRY {
+                Init init;
+                init.reg_tests();
+            } CATCH_CATCH_ALL {
+                registerStartupException();
+            }
+            return 0;
+        }
+    } // namespace Detail
+} // namespace Catch
+
 
 // GCC 5 and older do not properly handle disabling unused-variable warning
 // with a _Pragma. This means that we have to leak the suppression to the
@@ -8709,10 +8759,7 @@ namespace Catch {
                     (void)expander{(reg_test(Types{}, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index]), Tags } ), index++)... };/* NOLINT */ \
                 }\
             };\
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-            TestName<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>();\
-            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-        }();\
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTestsByConstructing<TestName<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>>(); \
         }\
         }\
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
@@ -8758,12 +8805,7 @@ namespace Catch {
                     (void)expander{(Catch::AutoReg( &TestFuncName<Types>, CATCH_INTERNAL_LINEINFO, Catch::StringRef(), Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index / num_types]) + '<' + types_list[index % num_types] + '>', Tags } ), index++)... };/* NOLINT */\
                 }                                                     \
             };                                                        \
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY { \
-                using TestInit = typename create<TestName, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type; \
-                TestInit t;                                           \
-                t.reg_tests();                                        \
-                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;                                             \
-            }();                                                      \
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename create<TestName, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type>(); \
         }                                                             \
         }                                                             \
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION                       \
@@ -8804,12 +8846,7 @@ namespace Catch {
                 (void)expander{(Catch::AutoReg( &TestFunc<Types>, CATCH_INTERNAL_LINEINFO, Catch::StringRef(), Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */\
             }                                                     \
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY { \
-                using TestInit = typename convert<TestName, TmplList>::type; \
-                TestInit t;                                           \
-                t.reg_tests();                                        \
-                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;                                             \
-            }();                                                      \
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename convert<TestName, TmplList>::type>(); \
         }}\
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION                       \
         template<typename TestType>                                   \
@@ -8840,10 +8877,7 @@ namespace Catch {
                     (void)expander{(reg_test(Types{}, #ClassName, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index]), Tags } ), index++)... };/* NOLINT */ \
                 }\
             };\
-            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-                TestNameClass<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>();\
-                } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-            }();\
+            static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTestsByConstructing<TestNameClass<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(__VA_ARGS__)>>(); \
         }\
         }\
         CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
@@ -8892,12 +8926,7 @@ namespace Catch {
                 (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName, Catch::NameAndTags{ Name " - " + std::string(tmpl_types[index / num_types]) + '<' + types_list[index % num_types] + '>', Tags } ), index++)... };/* NOLINT */ \
             }\
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-            using TestInit = typename create<TestNameClass, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type;\
-            TestInit t;\
-            t.reg_tests();\
-            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-        }(); \
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename create<TestNameClass, decltype(get_template_wrapper<INTERNAL_CATCH_REMOVE_PARENS(TmplTypes)>(Catch::Detail::priority_tag<1>{})), TypeList<INTERNAL_CATCH_MAKE_TYPE_LISTS_FROM_TYPES(INTERNAL_CATCH_REMOVE_PARENS(TypesList))>>::type>(); \
     }\
     }\
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
@@ -8943,12 +8972,7 @@ namespace Catch {
                 (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName##_catch_sr, Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */ \
             }\
         };\
-        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = []() noexcept { CATCH_TRY {\
-            using TestInit = typename convert<TestNameClass, TmplList>::type;\
-            TestInit t;\
-            t.reg_tests();\
-            } CATCH_CATCH_ALL { Catch::Detail::registerStartupException(); } return 0;\
-        }(); \
+        static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename convert<TestNameClass, TmplList>::type>(); \
     }}\
     CATCH_INTERNAL_STOP_WARNINGS_SUPPRESSION \
     template<typename TestType> \
@@ -9188,7 +9212,6 @@ namespace Catch {
 
 
 
-
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wpadded"
@@ -9201,7 +9224,7 @@ namespace Catch {
     class ITagAliasRegistry;
 
     class TestSpecParser {
-        enum Mode : std::uint8_t { None, Name, QuotedName, Tag, EscapedName };
+        enum Mode { None, Name, QuotedName, Tag, EscapedName };
         Mode m_mode = None;
         Mode lastMode = None;
         bool m_exclusion = false;
@@ -9305,7 +9328,6 @@ namespace Catch {
 
 
 #if defined( __cpp_lib_unreachable ) && __cpp_lib_unreachable > 202202L
-#    include <utility>
 namespace Catch {
     namespace Detail {
         using Unreachable = std::unreachable;

@@ -530,20 +530,41 @@ namespace Progmasoft::Catch3::Tools
         if (directive == "if" || directive == "ifdef" || directive == "ifndef")
         {
             ++conditionDepth_;
+            return true;
         }
-        else if (directive == "endif" && conditionDepth_ > 0)
+        if (directive == "endif")
         {
-            --conditionDepth_;
-        }
-        else if (directive == "include" && conditionDepth_ == 0)
-        {
-            const auto include = ParseInclude(line);
-            if (include && include->Angled
-                && !StartsWith(include->Name, "Progmasoft/")
-                && !unconditionalIncludes_.insert(include->Name).second)
+            if (conditionDepth_ > 0)
             {
-                return false;
+                --conditionDepth_;
             }
+            return true;
+        }
+        if (directive != "include")
+        {
+            return true;
+        }
+        // A standard header, `<name>`, however the directive is spaced.
+        const auto open = line.find('<');
+        const auto close = line.find('>', open);
+        if (open == std::string_view::npos || close == std::string_view::npos)
+        {
+            return true;
+        }
+        const auto name = line.substr(open + 1, close - open - 1);
+        if (StartsWith(name, "Progmasoft/"))
+        {
+            return true;
+        }
+        // Once it is included outside every condition, every later include
+        // of it is a repeat, inside a condition or not.
+        if (unconditionalIncludes_.count(name) != 0)
+        {
+            return false;
+        }
+        if (conditionDepth_ == 0)
+        {
+            unconditionalIncludes_.emplace(name);
         }
         return true;
     }
