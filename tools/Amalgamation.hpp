@@ -43,7 +43,13 @@ namespace Progmasoft::Catch3::Tools
         Keep(std::string_view line);
 
     private:
+        /// Follows `#if`, `#ifdef`, `#ifndef` and `#endif`.
+        void
+        TrackCondition(std::string_view directive);
+
         int conditionDepth_ = 0;
+        // Used in Amalgamation.cpp; Cppcheck reads the header alone.
+        // cppcheck-suppress unusedStructMember
         std::set<std::string, std::less<>> unconditionalIncludes_;
     };
 

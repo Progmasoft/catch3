@@ -112,7 +112,7 @@ namespace Catch {
 
     private:
         T* nullableValue;
-        alignas(alignof(T)) char storage[sizeof(T)];
+        alignas(alignof(T)) char storage[sizeof(T)]{};
     };
 
 } // end namespace Catch

@@ -523,48 +523,65 @@ namespace Progmasoft::Catch3::Tools
         }
     } // namespace
 
+    namespace
+    {
+        /// The `name` of `#include <name>`, however the directive is spaced;
+        /// nothing for a quoted include or one of Catch3's own headers.
+        [[nodiscard]] std::optional<std::string_view>
+        StandardHeaderName(std::string_view line)
+        {
+            const auto open = line.find('<');
+            const auto close = line.find('>', open);
+            if (open == std::string_view::npos
+                || close == std::string_view::npos)
+            {
+                return std::nullopt;
+            }
+            const auto name = line.substr(open + 1, close - open - 1);
+            if (StartsWith(name, "Progmasoft/"))
+            {
+                return std::nullopt;
+            }
+            return name;
+        }
+    } // namespace
+
+    void
+    IncludeFilter::TrackCondition(std::string_view directive)
+    {
+        if (directive == "if" || directive == "ifdef" || directive == "ifndef")
+        {
+            ++conditionDepth_;
+        }
+        else if (directive == "endif" && conditionDepth_ > 0)
+        {
+            --conditionDepth_;
+        }
+    }
+
     bool
     IncludeFilter::Keep(std::string_view line)
     {
         const auto directive = DirectiveName(line);
-        if (directive == "if" || directive == "ifdef" || directive == "ifndef")
-        {
-            ++conditionDepth_;
-            return true;
-        }
-        if (directive == "endif")
-        {
-            if (conditionDepth_ > 0)
-            {
-                --conditionDepth_;
-            }
-            return true;
-        }
         if (directive != "include")
         {
+            TrackCondition(directive);
             return true;
         }
-        // A standard header, `<name>`, however the directive is spaced.
-        const auto open = line.find('<');
-        const auto close = line.find('>', open);
-        if (open == std::string_view::npos || close == std::string_view::npos)
-        {
-            return true;
-        }
-        const auto name = line.substr(open + 1, close - open - 1);
-        if (StartsWith(name, "Progmasoft/"))
+        const auto name = StandardHeaderName(line);
+        if (!name)
         {
             return true;
         }
         // Once it is included outside every condition, every later include
         // of it is a repeat, inside a condition or not.
-        if (unconditionalIncludes_.count(name) != 0)
+        if (unconditionalIncludes_.count(*name) != 0)
         {
             return false;
         }
         if (conditionDepth_ == 0)
         {
-            unconditionalIncludes_.emplace(name);
+            unconditionalIncludes_.emplace(*name);
         }
         return true;
     }

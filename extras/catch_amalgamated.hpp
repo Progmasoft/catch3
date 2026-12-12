@@ -3564,7 +3564,7 @@ namespace Catch {
 
     private:
         T* nullableValue;
-        alignas(alignof(T)) char storage[sizeof(T)];
+        alignas(alignof(T)) char storage[sizeof(T)]{};
     };
 
 } // end namespace Catch
@@ -11157,7 +11157,7 @@ namespace Catch {
         };
 
     public:
-        ListenerRegistrar(StringRef listenerName) noexcept {
+        explicit ListenerRegistrar(StringRef listenerName) noexcept {
             CATCH_TRY {
                 registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
             } CATCH_CATCH_ALL {
@@ -11918,7 +11918,7 @@ namespace Catch {
 
     public:
         template<typename T>
-        ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
+        explicit ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
             CATCH_TRY {
                 Detail::registerTranslatorImpl(
                     Detail::make_unique<ExceptionTranslator<T>>(

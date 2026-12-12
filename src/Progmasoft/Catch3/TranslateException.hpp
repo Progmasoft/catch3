@@ -53,7 +53,7 @@ namespace Catch {
 
     public:
         template<typename T>
-        ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
+        explicit ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
             CATCH_TRY {
                 Detail::registerTranslatorImpl(
                     Detail::make_unique<ExceptionTranslator<T>>(

@@ -69,7 +69,7 @@ namespace Catch {
         };
 
     public:
-        ListenerRegistrar(StringRef listenerName) noexcept {
+        explicit ListenerRegistrar(StringRef listenerName) noexcept {
             CATCH_TRY {
                 registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
             } CATCH_CATCH_ALL {
