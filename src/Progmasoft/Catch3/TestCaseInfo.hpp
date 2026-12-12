@@ -93,7 +93,7 @@ namespace Catch {
         std::string backingTags;
         // Internally we copy tags to the backing storage and then add
         // refs to this storage to the tags vector.
-        void internalAppendTag(StringRef tagString);
+        void internalAppendTag(StringRef tagStr);
     public:
         std::vector<Tag> tags;
         SourceLineInfo lineInfo;

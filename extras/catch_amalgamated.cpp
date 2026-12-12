@@ -80,20 +80,18 @@ namespace Progmasoft::Catch3::Runner
     };
 
     /// A value, or the error that prevented it.
+    template<typename Value>
     // Cppcheck does not parse the attribute before the name.
     // cppcheck-suppress class_X_Y
-    template<typename Value>
     class [[nodiscard]] Expected final
     {
     public:
         // Implicit on purpose: `return value;` and `return error;`.
-        // cppcheck-suppress noExplicitConstructor
         Expected(Value value)
             : state_{std::in_place_index<0>, std::move(value)}
         {
         }
 
-        // cppcheck-suppress noExplicitConstructor
         Expected(Error error)
             : state_{std::in_place_index<1>, std::move(error)}
         {
@@ -159,7 +157,6 @@ namespace Progmasoft::Catch3::Runner
         Status() = default;
 
         // Implicit on purpose: `return error;`.
-        // cppcheck-suppress noExplicitConstructor
         Status(Error error)
             : error_{std::move(error)}
         {
@@ -540,7 +537,6 @@ namespace Progmasoft::Catch3::Runner
 
         JsonValue() = default;
         // Implicit on purpose: a value converts to JSON where JSON is expected.
-        // cppcheck-suppress-begin noExplicitConstructor
         JsonValue(std::nullptr_t) {}
         JsonValue(bool value);
         JsonValue(double value);
@@ -553,7 +549,6 @@ namespace Progmasoft::Catch3::Runner
         JsonValue(const char *value);
         JsonValue(std::string value);
         JsonValue(std::string_view value);
-        // cppcheck-suppress-end noExplicitConstructor
 
         JsonValue(const JsonValue &other);
         JsonValue(JsonValue &&other) noexcept;
@@ -2605,7 +2600,7 @@ namespace Catch {
 namespace Catch {
     namespace Benchmark {
         namespace Detail {
-            SampleAnalysis analyse(const IConfig &cfg, FDuration* first, FDuration* last) {
+            SampleAnalysis analyse(const IConfig &cfg, FDuration const* first, FDuration const* last) {
                 if (!cfg.benchmarkNoAnalysis()) {
                     std::vector<double> samples;
                     samples.reserve(static_cast<size_t>(last - first));
@@ -2646,17 +2641,17 @@ namespace Catch {
                     std::vector<FDuration> samples;
                     samples.reserve(static_cast<size_t>(last - first));
 
-                    FDuration mean = FDuration(0);
+                    FDuration sum = FDuration(0);
                     int i = 0;
                     for (auto it = first; it < last; ++it, ++i) {
                         samples.push_back(*it);
-                        mean += *it;
+                        sum += *it;
                     }
-                    mean /= i;
+                    const FDuration average = sum / i;
 
                     return SampleAnalysis{
                         CATCH_MOVE(samples),
-                        Estimate<FDuration>{ mean, mean, mean, 0.0 },
+                        Estimate<FDuration>{ average, average, average, 0.0 },
                         Estimate<FDuration>{ FDuration( 0 ),
                                              FDuration( 0 ),
                                              FDuration( 0 ),
@@ -5340,6 +5335,8 @@ namespace Catch {
         msgHolder.repairUnscopedMessageInvariant();
 
         // From here, we are touching shared state and need mutex.
+        // A scope guard: it is never read.
+        // cppcheck-suppress unreadVariable
         Detail::LockGuard lock( m_assertionMutex );
         {
             auto _ = scopedDeactivate( *m_outputRedirect );
@@ -5358,6 +5355,8 @@ namespace Catch {
 
     void RunContext::notifyAssertionStarted( AssertionInfo const& info ) {
         if (m_reportAssertionStarting) {
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard lock( m_assertionMutex );
             auto _ = scopedDeactivate( *m_outputRedirect );
             m_reporter->assertionStarting( info );
@@ -5515,6 +5514,8 @@ namespace Catch {
         //      assertion fast path, so it was always somewhat broken,
         //      and since IResultCapture::getLastResult is deprecated,
         //      we will leave it as is, until it is finally removed.
+        // A scope guard: it is never read.
+        // cppcheck-suppress unreadVariable
         Detail::LockGuard _( m_assertionMutex );
         return &*m_lastResult;
     }
@@ -5531,6 +5532,8 @@ namespace Catch {
         // This does mean that we allow other threads to run while handling
         // a fatal error, but this is all a best effort attempt anyway.
         {
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard lock( m_assertionMutex );
             // TODO: scoped deactivate here? Just give up and do best effort?
             //       the deactivation can break things further, OTOH so can the
@@ -5555,6 +5558,8 @@ namespace Catch {
         // to try and end them. Technically that is not supported when
         // using multiple threads, but the worst thing that can happen
         // is that the process aborts harder :-D
+        // A scope guard: it is never read.
+        // cppcheck-suppress unreadVariable
         Detail::LockGuard lock( m_assertionMutex );
 
         // Best effort cleanup for sections that have not been destructed yet
@@ -5741,9 +5746,9 @@ namespace Catch {
         AssertionResult assertionResult{ info,
                                          CATCH_MOVE( data ) };
 
-        const auto isOk = assertionResult.isOk();
+        const auto passed = assertionResult.isOk();
         assertionEnded( CATCH_MOVE(assertionResult) );
-        if ( !isOk ) {
+        if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );
         } else if ( resultType == ResultWas::ExplicitSkip ) {
@@ -5814,14 +5819,14 @@ namespace Catch {
         AssertionResultData data( resultType, LazyExpression( false ) );
         AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
 
-        const auto isOk = assertionResult.isOk();
-        if ( isOk && !m_includeSuccessfulResults ) {
+        const auto passed = assertionResult.isOk();
+        if ( passed && !m_includeSuccessfulResults ) {
             assertionPassedFastPath( info.lineInfo );
             return;
         }
 
         assertionEnded( CATCH_MOVE(assertionResult) );
-        if ( !isOk ) {
+        if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );
         }
@@ -6162,9 +6167,8 @@ namespace Catch {
         for( auto const& registryKvp : m_registry ) {
             std::size_t pos = expandedTestSpec.find( registryKvp.first );
             if( pos != std::string::npos ) {
-                expandedTestSpec =  expandedTestSpec.substr( 0, pos ) +
-                                    registryKvp.second.tag +
-                                    expandedTestSpec.substr( pos + registryKvp.first.size() );
+                expandedTestSpec.replace( pos, registryKvp.first.size(),
+                                          registryKvp.second.tag );
             }
         }
         return expandedTestSpec;
@@ -6938,7 +6942,7 @@ namespace Catch {
     std::string TestSpecParser::preprocessPattern() {
         std::string token = m_patternName;
         for (std::size_t i = 0; i < m_escapeChars.size(); ++i)
-            token = token.substr(0, m_escapeChars[i] - i) + token.substr(m_escapeChars[i] - i + 1);
+            token.erase(m_escapeChars[i] - i, 1);
         m_escapeChars.clear();
         if (startsWith(token, "exclude:")) {
             m_exclusion = true;
@@ -7990,7 +7994,6 @@ namespace Catch {
 #endif
 
     // Non-const as in Catch2; running the tests is not a read.
-    // cppcheck-suppress functionConst
     int Session::run() {
         return Progmasoft::Catch3::RunTests( m_arguments );
     }
@@ -8133,10 +8136,10 @@ namespace Catch {
     }
 
     Detail::unique_ptr<TestCaseInfo>
-        makeTestCaseInfo(StringRef _className,
+        makeTestCaseInfo(StringRef className,
                          NameAndTags const& nameAndTags,
-                         SourceLineInfo const& _lineInfo ) {
-        return Detail::make_unique<TestCaseInfo>(_className, nameAndTags, _lineInfo);
+                         SourceLineInfo const& lineInfo ) {
+        return Detail::make_unique<TestCaseInfo>(className, nameAndTags, lineInfo);
     }
 
     TestCaseInfo::TestCaseInfo(StringRef _className,
@@ -8167,7 +8170,6 @@ namespace Catch {
         // We cannot copy the tags directly, as we need to normalize
         // some tags, so that [.foo] is copied as [.][foo].
         size_t tagStart = 0;
-        size_t tagEnd = 0;
         bool inTag = false;
         for (size_t idx = 0; idx < originalTags.size(); ++idx) {
             auto c = originalTags[idx];
@@ -8187,7 +8189,7 @@ namespace Catch {
                         << _nameAndTags.name << "' at " << _lineInfo );
 
                 inTag = false;
-                tagEnd = idx;
+                const size_t tagEnd = idx;
                 assert(tagStart < tagEnd);
 
                 // We need to check the tag for special meanings, copy
@@ -8402,8 +8404,8 @@ namespace Catch {
     }
 
     TestSpec::Matches TestSpec::matchesByFilter( std::vector<TestCaseHandle> const& testCases, IConfig const& config ) const {
-        Matches matches;
-        matches.reserve( m_filters.size() );
+        Matches byFilter;
+        byFilter.reserve( m_filters.size() );
         for ( auto const& filter : m_filters ) {
             std::vector<TestCaseHandle const*> currentMatches;
             for ( auto const& test : testCases ) {
@@ -8412,10 +8414,10 @@ namespace Catch {
                     currentMatches.emplace_back( &test );
                 }
             }
-            matches.push_back( FilterMatch{ extractFilterName( filter ),
+            byFilter.push_back( FilterMatch{ extractFilterName( filter ),
                                             CATCH_MOVE( currentMatches ) } );
         }
-        return matches;
+        return byFilter;
     }
 
     const TestSpec::vectorStrings& TestSpec::getInvalidSpecs() const {
@@ -8487,6 +8489,8 @@ namespace Detail {
                 // If the lowest byte we read is non-zero, we can assume
                 // that little endian format is used.
                 auto value = *reinterpret_cast<char*>(&one);
+                // Cppcheck assumes one byte order; this is the run-time check.
+                // cppcheck-suppress knownConditionTrueFalse
                 return value ? Little : Big;
             }
         };
@@ -8506,7 +8510,7 @@ namespace Detail {
             if (i != std::string::npos && i != d.size() - 1) {
                 if (d[i] == '.')
                     i++;
-                d = d.substr(0, i + 1);
+                d.resize(i + 1);
             }
             return d;
         }
@@ -8599,18 +8603,19 @@ namespace Detail {
     }
 
     std::string rawMemoryToString( const void *object, std::size_t size ) {
-        // Reverse order for little endian architectures
-        int i = 0, end = static_cast<int>( size ), inc = 1;
-        if( Endianness::which() == Endianness::Little ) {
-            i = end-1;
-            end = inc = -1;
-        }
+        // Most significant byte first: reversed on little endian machines.
+        // Cppcheck assumes one byte order; this is the run-time check.
+        // cppcheck-suppress-begin knownConditionTrueFalse
+        const bool reversed = Endianness::which() == Endianness::Little;
 
         unsigned char const *bytes = static_cast<unsigned char const *>(object);
         ReusableStringStream rss;
         rss << "0x" << std::setfill('0') << std::hex;
-        for( ; i != end; i += inc )
-             rss << std::setw(2) << static_cast<unsigned>(bytes[i]);
+        for( std::size_t n = 0; n < size; ++n ) {
+            const std::size_t index = reversed ? size - 1 - n : n;
+            rss << std::setw(2) << static_cast<unsigned>(bytes[index]);
+        }
+        // cppcheck-suppress-end knownConditionTrueFalse
        return rss.str();
     }
 
@@ -8948,6 +8953,9 @@ namespace Progmasoft::Catch3 {
             } CATCH_CATCH_ALL {
                 threw = true;
             }
+            // Always false only without exceptions, where CATCH_CATCH_ALL is
+            // `if ((false))`.
+            // cppcheck-suppress knownConditionTrueFalse
             WriteError( threw ? kThrew : kReturned );
             std::_Exit( kChildSurvived );
         }
@@ -16836,7 +16844,6 @@ namespace Progmasoft::Catch3::Runner
     }
 
     // Non-const: it ends the process this object stands for.
-    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {
@@ -17216,7 +17223,6 @@ namespace Progmasoft::Catch3::Runner
     }
 
     // Non-const: it ends the process this object stands for.
-    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {
@@ -20671,6 +20677,8 @@ namespace Progmasoft::Catch3
             {
                 return Import(options, program, programName);
             }
+            // Always false only without exceptions, where nothing is recorded.
+            // cppcheck-suppress knownConditionTrueFalse
             if (ReportStartupErrors())
             {
                 return Catch::UnspecifiedErrorExitCode;
@@ -21030,6 +21038,8 @@ namespace Progmasoft::Catch3::Runner
                 , runStart_{ Clock::now() }
             {
                 std::error_code error;
+                // It needs the error code declared first.
+                // cppcheck-suppress useInitializationList
                 temporaryRoot_ = std::filesystem::temp_directory_path(error)
                                  / ("catch3-" + UniqueName());
                 const unsigned hardware = HardwareThreads();
@@ -22398,10 +22408,14 @@ namespace Progmasoft::Catch3::Runner
                         const auto temporary
                             = local.running->attempt.temporaryDirectory;
                         executor.Run(index, number, temporary);
+                        // Run() ends the step through `local`, which
+                        // Cppcheck does not follow.
+                        // cppcheck-suppress-begin knownConditionTrueFalse
                         if (local.running
                             && local.running->catalogIndex == index
                             && local.running->attempt.temporaryDirectory
                                    == temporary)
+                        // cppcheck-suppress-end knownConditionTrueFalse
                         {
                             // The test reported no end: count it as failed
                             // rather than wait for it forever.

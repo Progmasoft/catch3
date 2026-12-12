@@ -85,7 +85,7 @@ TEST_CASE( "vector<bool> -> toString", "[toString][containers][vector]" ) {
     REQUIRE( ::Catch::Detail::stringify(bools) == "{ true, false }");
 }
 TEST_CASE( "array<int, N> -> toString", "[toString][containers][array]" ) {
-    std::array<int, 0> empty;
+    std::array<int, 0> empty{};
     REQUIRE( Catch::Detail::stringify( empty ) == "{  }" );
     std::array<int, 1> oneValue = {{ 42 }};
     REQUIRE( Catch::Detail::stringify( oneValue ) == "{ 42 }" );

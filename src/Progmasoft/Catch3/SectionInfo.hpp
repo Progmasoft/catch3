@@ -33,7 +33,7 @@ namespace Catch {
     struct SectionEndInfo {
         SectionInfo sectionInfo;
         Counts prevAssertions;
-        double durationInSeconds;
+        double durationInSeconds = 0.0;
     };
 
 } // end namespace Catch

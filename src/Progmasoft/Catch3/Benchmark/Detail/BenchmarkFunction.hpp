@@ -62,7 +62,6 @@ namespace Catch {
 
                 // Implicit on purpose: a BENCHMARK body is assigned to a
                 // benchmark as a plain lambda.
-                // cppcheck-suppress noExplicitConstructor
                 template <typename Fun,
                     std::enable_if_t<!is_related_v<Fun, BenchmarkFunction>, int> = 0>
                     BenchmarkFunction(Fun&& fun)
@@ -83,6 +82,8 @@ namespace Catch {
                 void operator()(Chronometer meter) const { f->call(meter); }
 
             private:
+                // Owned by Catch's unique_ptr, which Cppcheck does not know.
+                // cppcheck-suppress unsafeClassCanLeak
                 Catch::Detail::unique_ptr<callable> f;
             };
         } // namespace Detail

@@ -19,7 +19,7 @@ namespace Catch {
         StringRef macroName;
         SourceLineInfo lineInfo;
         StringRef capturedExpression;
-        ResultDisposition::Flags resultDisposition;
+        ResultDisposition::Flags resultDisposition = ResultDisposition::Normal;
     };
 
 } // end namespace Catch

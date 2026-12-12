@@ -53,8 +53,6 @@ class uniform_integer_distribution {
         return transposeTo(b) - transposeTo(a) + 1;
     }
 
-    // An unsigned integer, so by value.
-    // cppcheck-suppress passedByValue
     static constexpr UnsignedIntegerType computeRejectionThreshold(UnsignedIntegerType ab_distance) {
         // distance == 0 means that we will return all possible values from
         // the type's range, and that we shouldn't reject anything.

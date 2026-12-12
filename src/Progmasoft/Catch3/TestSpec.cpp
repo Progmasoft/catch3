@@ -109,8 +109,8 @@ namespace Catch {
     }
 
     TestSpec::Matches TestSpec::matchesByFilter( std::vector<TestCaseHandle> const& testCases, IConfig const& config ) const {
-        Matches matches;
-        matches.reserve( m_filters.size() );
+        Matches byFilter;
+        byFilter.reserve( m_filters.size() );
         for ( auto const& filter : m_filters ) {
             std::vector<TestCaseHandle const*> currentMatches;
             for ( auto const& test : testCases ) {
@@ -119,10 +119,10 @@ namespace Catch {
                     currentMatches.emplace_back( &test );
                 }
             }
-            matches.push_back( FilterMatch{ extractFilterName( filter ),
+            byFilter.push_back( FilterMatch{ extractFilterName( filter ),
                                             CATCH_MOVE( currentMatches ) } );
         }
-        return matches;
+        return byFilter;
     }
 
     const TestSpec::vectorStrings& TestSpec::getInvalidSpecs() const {

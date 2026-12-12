@@ -61,6 +61,8 @@ namespace Progmasoft::Catch3::Runner
                 , runStart_{ Clock::now() }
             {
                 std::error_code error;
+                // It needs the error code declared first.
+                // cppcheck-suppress useInitializationList
                 temporaryRoot_ = std::filesystem::temp_directory_path(error)
                                  / ("catch3-" + UniqueName());
                 const unsigned hardware = HardwareThreads();
@@ -1429,10 +1431,14 @@ namespace Progmasoft::Catch3::Runner
                         const auto temporary
                             = local.running->attempt.temporaryDirectory;
                         executor.Run(index, number, temporary);
+                        // Run() ends the step through `local`, which
+                        // Cppcheck does not follow.
+                        // cppcheck-suppress-begin knownConditionTrueFalse
                         if (local.running
                             && local.running->catalogIndex == index
                             && local.running->attempt.temporaryDirectory
                                    == temporary)
+                        // cppcheck-suppress-end knownConditionTrueFalse
                         {
                             // The test reported no end: count it as failed
                             // rather than wait for it forever.

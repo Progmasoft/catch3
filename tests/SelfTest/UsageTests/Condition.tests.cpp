@@ -272,8 +272,8 @@ TEST_CASE( "Comparisons between ints where one side is computed" )
 
 TEST_CASE( "Pointers can be compared to null" )
 {
-    TestData* p = nullptr;
-    TestData* pNULL = nullptr;
+    TestData const* p = nullptr;
+    TestData const* pNULL = nullptr;
 
     REQUIRE( p == nullptr );
     REQUIRE( p == pNULL );

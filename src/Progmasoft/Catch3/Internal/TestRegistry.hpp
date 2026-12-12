@@ -43,6 +43,8 @@ public:
 Detail::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() );
 
 template<typename C>
+// An overload of the function above, not its definition.
+// cppcheck-suppress funcArgNamesDifferent
 Detail::unique_ptr<ITestInvoker> makeTestInvoker( void (C::*testAsMethod)() ) {
     return Detail::make_unique<TestInvokerAsMethod<C>>( testAsMethod );
 }
@@ -65,8 +67,8 @@ public:
     }
 
     void invoke() const override {
-        auto* f = m_fixture.get();
-        ( f->*m_testAsMethod )();
+        auto* fixture = m_fixture.get();
+        ( fixture->*m_testAsMethod )();
     }
 };
 

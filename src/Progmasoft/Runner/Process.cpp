@@ -788,7 +788,6 @@ namespace Progmasoft::Catch3::Runner
     }
 
     // Non-const: it ends the process this object stands for.
-    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {
@@ -1168,7 +1167,6 @@ namespace Progmasoft::Catch3::Runner
     }
 
     // Non-const: it ends the process this object stands for.
-    // cppcheck-suppress functionConst
     void
     ChildProcess::Kill() noexcept
     {

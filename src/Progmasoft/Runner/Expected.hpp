@@ -37,20 +37,18 @@ namespace Progmasoft::Catch3::Runner
     };
 
     /// A value, or the error that prevented it.
+    template<typename Value>
     // Cppcheck does not parse the attribute before the name.
     // cppcheck-suppress class_X_Y
-    template<typename Value>
     class [[nodiscard]] Expected final
     {
     public:
         // Implicit on purpose: `return value;` and `return error;`.
-        // cppcheck-suppress noExplicitConstructor
         Expected(Value value)
             : state_{std::in_place_index<0>, std::move(value)}
         {
         }
 
-        // cppcheck-suppress noExplicitConstructor
         Expected(Error error)
             : state_{std::in_place_index<1>, std::move(error)}
         {
@@ -116,7 +114,6 @@ namespace Progmasoft::Catch3::Runner
         Status() = default;
 
         // Implicit on purpose: `return error;`.
-        // cppcheck-suppress noExplicitConstructor
         Status(Error error)
             : error_{std::move(error)}
         {

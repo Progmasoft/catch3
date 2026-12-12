@@ -38,6 +38,8 @@ namespace Catch {
             return *this;
         }
 
+        // storage holds the value built by placement new; it is not copied.
+        // cppcheck-suppress missingMemberCopy
         Optional( Optional const& _other ):
             nullableValue( _other ? new ( storage ) T( *_other ) : nullptr ) {}
         Optional( Optional&& _other ) noexcept(

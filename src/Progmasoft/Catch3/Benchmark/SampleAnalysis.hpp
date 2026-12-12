@@ -19,10 +19,10 @@ namespace Catch {
     namespace Benchmark {
         struct SampleAnalysis {
             std::vector<FDuration> samples;
-            Estimate<FDuration> mean;
-            Estimate<FDuration> standard_deviation;
+            Estimate<FDuration> mean{};
+            Estimate<FDuration> standard_deviation{};
             OutlierClassification outliers;
-            double outlier_variance;
+            double outlier_variance = 0.0;
         };
     } // namespace Benchmark
 } // namespace Catch

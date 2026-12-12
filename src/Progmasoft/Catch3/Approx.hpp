@@ -17,9 +17,9 @@ namespace Catch {
     private:
         bool equalityComparisonImpl(double other) const;
         // Sets and validates the new margin (margin >= 0)
-        void setMargin(double margin);
+        void setMargin(double newMargin);
         // Sets and validates the new epsilon (0 < epsilon < 1)
-        void setEpsilon(double epsilon);
+        void setEpsilon(double newEpsilon);
 
     public:
         explicit Approx ( double value );

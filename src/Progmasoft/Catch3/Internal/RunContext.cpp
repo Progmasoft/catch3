@@ -482,6 +482,8 @@ namespace Catch {
         msgHolder.repairUnscopedMessageInvariant();
 
         // From here, we are touching shared state and need mutex.
+        // A scope guard: it is never read.
+        // cppcheck-suppress unreadVariable
         Detail::LockGuard lock( m_assertionMutex );
         {
             auto _ = scopedDeactivate( *m_outputRedirect );
@@ -500,6 +502,8 @@ namespace Catch {
 
     void RunContext::notifyAssertionStarted( AssertionInfo const& info ) {
         if (m_reportAssertionStarting) {
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard lock( m_assertionMutex );
             auto _ = scopedDeactivate( *m_outputRedirect );
             m_reporter->assertionStarting( info );
@@ -657,6 +661,8 @@ namespace Catch {
         //      assertion fast path, so it was always somewhat broken,
         //      and since IResultCapture::getLastResult is deprecated,
         //      we will leave it as is, until it is finally removed.
+        // A scope guard: it is never read.
+        // cppcheck-suppress unreadVariable
         Detail::LockGuard _( m_assertionMutex );
         return &*m_lastResult;
     }
@@ -673,6 +679,8 @@ namespace Catch {
         // This does mean that we allow other threads to run while handling
         // a fatal error, but this is all a best effort attempt anyway.
         {
+            // A scope guard: it is never read.
+            // cppcheck-suppress unreadVariable
             Detail::LockGuard lock( m_assertionMutex );
             // TODO: scoped deactivate here? Just give up and do best effort?
             //       the deactivation can break things further, OTOH so can the
@@ -697,6 +705,8 @@ namespace Catch {
         // to try and end them. Technically that is not supported when
         // using multiple threads, but the worst thing that can happen
         // is that the process aborts harder :-D
+        // A scope guard: it is never read.
+        // cppcheck-suppress unreadVariable
         Detail::LockGuard lock( m_assertionMutex );
 
         // Best effort cleanup for sections that have not been destructed yet
@@ -883,9 +893,9 @@ namespace Catch {
         AssertionResult assertionResult{ info,
                                          CATCH_MOVE( data ) };
 
-        const auto isOk = assertionResult.isOk();
+        const auto passed = assertionResult.isOk();
         assertionEnded( CATCH_MOVE(assertionResult) );
-        if ( !isOk ) {
+        if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );
         } else if ( resultType == ResultWas::ExplicitSkip ) {
@@ -956,14 +966,14 @@ namespace Catch {
         AssertionResultData data( resultType, LazyExpression( false ) );
         AssertionResult assertionResult{ info, CATCH_MOVE( data ) };
 
-        const auto isOk = assertionResult.isOk();
-        if ( isOk && !m_includeSuccessfulResults ) {
+        const auto passed = assertionResult.isOk();
+        if ( passed && !m_includeSuccessfulResults ) {
             assertionPassedFastPath( info.lineInfo );
             return;
         }
 
         assertionEnded( CATCH_MOVE(assertionResult) );
-        if ( !isOk ) {
+        if ( !passed ) {
             populateReaction(
                 reaction, info.resultDisposition & ResultDisposition::Normal );
         }

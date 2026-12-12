@@ -80,8 +80,6 @@ namespace Generators {
         bool next() override {
             return false;
         }
-
-        bool isFinite() const override { return true; }
     };
 
     template<typename T>
@@ -110,8 +108,6 @@ namespace Generators {
             ++m_idx;
             return m_idx < m_values.size();
         }
-
-        bool isFinite() const override { return true; }
     };
 
     template <typename T, typename DecayedT = std::decay_t<T>>

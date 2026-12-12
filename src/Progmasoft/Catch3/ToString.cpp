@@ -32,6 +32,8 @@ namespace Detail {
                 // If the lowest byte we read is non-zero, we can assume
                 // that little endian format is used.
                 auto value = *reinterpret_cast<char*>(&one);
+                // Cppcheck assumes one byte order; this is the run-time check.
+                // cppcheck-suppress knownConditionTrueFalse
                 return value ? Little : Big;
             }
         };
@@ -51,7 +53,7 @@ namespace Detail {
             if (i != std::string::npos && i != d.size() - 1) {
                 if (d[i] == '.')
                     i++;
-                d = d.substr(0, i + 1);
+                d.resize(i + 1);
             }
             return d;
         }
@@ -144,18 +146,19 @@ namespace Detail {
     }
 
     std::string rawMemoryToString( const void *object, std::size_t size ) {
-        // Reverse order for little endian architectures
-        int i = 0, end = static_cast<int>( size ), inc = 1;
-        if( Endianness::which() == Endianness::Little ) {
-            i = end-1;
-            end = inc = -1;
-        }
+        // Most significant byte first: reversed on little endian machines.
+        // Cppcheck assumes one byte order; this is the run-time check.
+        // cppcheck-suppress-begin knownConditionTrueFalse
+        const bool reversed = Endianness::which() == Endianness::Little;
 
         unsigned char const *bytes = static_cast<unsigned char const *>(object);
         ReusableStringStream rss;
         rss << "0x" << std::setfill('0') << std::hex;
-        for( ; i != end; i += inc )
-             rss << std::setw(2) << static_cast<unsigned>(bytes[i]);
+        for( std::size_t n = 0; n < size; ++n ) {
+            const std::size_t index = reversed ? size - 1 - n : n;
+            rss << std::setw(2) << static_cast<unsigned>(bytes[index]);
+        }
+        // cppcheck-suppress-end knownConditionTrueFalse
        return rss.str();
     }
 

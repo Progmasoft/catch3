@@ -43,9 +43,9 @@ namespace Catch {
                        double ( *estimator )( double const*, double const* ) );
 
             struct bootstrap_analysis {
-                Estimate<double> mean;
-                Estimate<double> standard_deviation;
-                double outlier_variance;
+                Estimate<double> mean{};
+                Estimate<double> standard_deviation{};
+                double outlier_variance = 0.0;
             };
 
             bootstrap_analysis analyse_samples(double confidence_level,

@@ -45,6 +45,8 @@ namespace Catch {
         std::string getExpressionInMacro() const;
         bool hasExpandedExpression() const;
         std::string getExpandedExpression() const;
+        // A StringRef is a pointer and a size: by value is right.
+        // cppcheck-suppress returnByReference
         StringRef getMessage() const;
         SourceLineInfo getSourceInfo() const;
         StringRef getTestMacroName() const;

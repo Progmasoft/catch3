@@ -32,9 +32,7 @@ namespace Catch {
 
         // Stand-ins with std::mutex's interface, so members stay members.
         struct Mutex {
-            // cppcheck-suppress functionStatic
             void lock() {}
-            // cppcheck-suppress functionStatic
             void unlock() {}
         };
 

@@ -775,6 +775,8 @@ namespace Progmasoft::Catch3
             {
                 return Import(options, program, programName);
             }
+            // Always false only without exceptions, where nothing is recorded.
+            // cppcheck-suppress knownConditionTrueFalse
             if (ReportStartupErrors())
             {
                 return Catch::UnspecifiedErrorExitCode;

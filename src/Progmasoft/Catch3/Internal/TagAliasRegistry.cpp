@@ -28,9 +28,8 @@ namespace Catch {
         for( auto const& registryKvp : m_registry ) {
             std::size_t pos = expandedTestSpec.find( registryKvp.first );
             if( pos != std::string::npos ) {
-                expandedTestSpec =  expandedTestSpec.substr( 0, pos ) +
-                                    registryKvp.second.tag +
-                                    expandedTestSpec.substr( pos + registryKvp.first.size() );
+                expandedTestSpec.replace( pos, registryKvp.first.size(),
+                                          registryKvp.second.tag );
             }
         }
         return expandedTestSpec;

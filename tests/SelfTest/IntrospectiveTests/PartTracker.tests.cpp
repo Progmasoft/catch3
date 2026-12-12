@@ -60,7 +60,7 @@ TEST_CASE( "Tracker" ) {
             ITracker& testCase2 = SectionTracker::acquire( ctx, makeNAL( "Testcase" ) );
             REQUIRE( testCase2.isOpen() );
 
-            ITracker& s1b = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
+            ITracker const& s1b = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
             REQUIRE( s1b.isOpen() == false );
 
             testCase2.close();
@@ -73,7 +73,7 @@ TEST_CASE( "Tracker" ) {
             ITracker& testCase2 = SectionTracker::acquire( ctx, makeNAL( "Testcase" ) );
             REQUIRE( testCase2.isOpen() );
 
-            ITracker& s1b = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
+            ITracker const& s1b = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
             REQUIRE( s1b.isOpen() == false );
 
             ITracker& s2 = SectionTracker::acquire( ctx, makeNAL( "S2" ) );
@@ -91,7 +91,7 @@ TEST_CASE( "Tracker" ) {
     SECTION( "successfully close one section, then find another" ) {
         s1.close();
 
-        ITracker& s2 = SectionTracker::acquire( ctx, makeNAL( "S2" ) );
+        ITracker const& s2 = SectionTracker::acquire( ctx, makeNAL( "S2" ) );
         REQUIRE( s2.isOpen() == false );
 
         testCase.close();
@@ -102,7 +102,7 @@ TEST_CASE( "Tracker" ) {
             ITracker& testCase2 = SectionTracker::acquire( ctx, makeNAL( "Testcase" ) );
             REQUIRE( testCase2.isOpen() );
 
-            ITracker& s1b = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
+            ITracker const& s1b = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
             REQUIRE( s1b.isOpen() == false );
 
             ITracker& s2b = SectionTracker::acquire( ctx, makeNAL( "S2" ) );
@@ -135,10 +135,10 @@ TEST_CASE( "Tracker" ) {
                 ITracker& testCase3 = SectionTracker::acquire( ctx, makeNAL( "Testcase" ) );
                 REQUIRE( testCase3.isOpen() );
 
-                ITracker& s1c = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
+                ITracker const& s1c = SectionTracker::acquire( ctx, makeNAL( "S1" ) );
                 REQUIRE( s1c.isOpen() == false );
 
-                ITracker& s2c = SectionTracker::acquire( ctx, makeNAL( "S2" ) );
+                ITracker const& s2c = SectionTracker::acquire( ctx, makeNAL( "S2" ) );
                 REQUIRE( s2c.isOpen() == false );
 
                 testCase3.close();

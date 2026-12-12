@@ -963,6 +963,8 @@ namespace Catch {
 
         // This function dispatches all stringification requests inside of Catch.
         // Should be preferably called fully qualified, like ::Catch::Detail::stringify
+        // Without exceptions CATCH_TRY is `if ((true))`, so every path returns.
+        // cppcheck-suppress-begin missingReturn
         template <typename T>
         std::string stringify( const T& e ) {
             CATCH_TRY {
@@ -971,6 +973,7 @@ namespace Catch {
             }
             CATCH_CATCH_ALL { return makeExceptionHappenedString(); }
         }
+        // cppcheck-suppress-end missingReturn
 
         template<typename E>
         std::string convertUnknownEnumToString( E e ) {
@@ -1484,9 +1487,9 @@ namespace Catch {
     private:
         bool equalityComparisonImpl(double other) const;
         // Sets and validates the new margin (margin >= 0)
-        void setMargin(double margin);
+        void setMargin(double newMargin);
         // Sets and validates the new epsilon (0 < epsilon < 1)
-        void setEpsilon(double epsilon);
+        void setEpsilon(double newEpsilon);
 
     public:
         explicit Approx ( double value );
@@ -1692,7 +1695,7 @@ namespace Catch {
         StringRef macroName;
         SourceLineInfo lineInfo;
         StringRef capturedExpression;
-        ResultDisposition::Flags resultDisposition;
+        ResultDisposition::Flags resultDisposition = ResultDisposition::Normal;
     };
 
 } // end namespace Catch
@@ -1763,6 +1766,8 @@ namespace Catch {
         std::string getExpressionInMacro() const;
         bool hasExpandedExpression() const;
         std::string getExpandedExpression() const;
+        // A StringRef is a pointer and a size: by value is right.
+        // cppcheck-suppress returnByReference
         StringRef getMessage() const;
         SourceLineInfo getSourceInfo() const;
         StringRef getTestMacroName() const;
@@ -1945,7 +1950,6 @@ namespace Detail {
         {}
 
         // Implicit, as std::unique_ptr's converting constructor.
-        // cppcheck-suppress noExplicitConstructor
         template <typename U, typename = std::enable_if_t<std::is_base_of<T, U>::value>>
         unique_ptr(unique_ptr<U>&& from):
             m_ptr(from.release())
@@ -2315,10 +2319,10 @@ namespace Catch {
     namespace Benchmark {
         template <typename Type>
         struct Estimate {
-            Type point;
-            Type lower_bound;
-            Type upper_bound;
-            double confidence_interval;
+            Type point{};
+            Type lower_bound{};
+            Type upper_bound{};
+            double confidence_interval = 0.0;
         };
     } // namespace Benchmark
 } // namespace Catch
@@ -2351,25 +2355,25 @@ namespace Catch {
 
     struct BenchmarkInfo {
         std::string name;
-        double estimatedDuration;
-        int iterations;
-        unsigned int samples;
-        unsigned int resamples;
-        double clockResolution;
-        double clockCost;
+        double estimatedDuration = 0.0;
+        int iterations = 0;
+        unsigned int samples = 0;
+        unsigned int resamples = 0;
+        double clockResolution = 0.0;
+        double clockCost = 0.0;
     };
 
     // We need to keep template parameter for backwards compatibility,
     // but we also do not want to use the template paraneter.
     template <class Dummy>
     struct BenchmarkStats {
-        BenchmarkInfo info;
+        BenchmarkInfo info{};
 
         std::vector<Benchmark::FDuration> samples;
-        Benchmark::Estimate<Benchmark::FDuration> mean;
-        Benchmark::Estimate<Benchmark::FDuration> standardDeviation;
+        Benchmark::Estimate<Benchmark::FDuration> mean{};
+        Benchmark::Estimate<Benchmark::FDuration> standardDeviation{};
         Benchmark::OutlierClassification outliers;
-        double outlierVariance;
+        double outlierVariance = 0.0;
     };
 
 
@@ -2632,7 +2636,6 @@ namespace Catch {
 
                 // Implicit on purpose: a BENCHMARK body is assigned to a
                 // benchmark as a plain lambda.
-                // cppcheck-suppress noExplicitConstructor
                 template <typename Fun,
                     std::enable_if_t<!is_related_v<Fun, BenchmarkFunction>, int> = 0>
                     BenchmarkFunction(Fun&& fun)
@@ -2653,6 +2656,8 @@ namespace Catch {
                 void operator()(Chronometer meter) const { f->call(meter); }
 
             private:
+                // Owned by Catch's unique_ptr, which Cppcheck does not know.
+                // cppcheck-suppress unsafeClassCanLeak
                 Catch::Detail::unique_ptr<callable> f;
             };
         } // namespace Detail
@@ -2827,11 +2832,11 @@ namespace Catch {
 namespace Catch {
     namespace Benchmark {
         struct ExecutionPlan {
-            int iterations_per_sample;
-            FDuration estimated_duration;
+            int iterations_per_sample = 0;
+            FDuration estimated_duration{};
             Detail::BenchmarkFunction benchmark;
-            FDuration warmup_time;
-            int warmup_iterations;
+            FDuration warmup_time{};
+            int warmup_iterations = 0;
 
             template <typename Clock>
             std::vector<FDuration> run(const IConfig &cfg, Environment env) const {
@@ -2901,9 +2906,9 @@ namespace Catch {
                        double ( *estimator )( double const*, double const* ) );
 
             struct bootstrap_analysis {
-                Estimate<double> mean;
-                Estimate<double> standard_deviation;
-                double outlier_variance;
+                Estimate<double> mean{};
+                Estimate<double> standard_deviation{};
+                double outlier_variance = 0.0;
             };
 
             bootstrap_analysis analyse_samples(double confidence_level,
@@ -2966,9 +2971,9 @@ namespace Catch {
                 };
             }
             template <typename Clock>
-            EnvironmentEstimate estimate_clock_cost(FDuration resolution) {
+            EnvironmentEstimate estimate_clock_cost(FDuration clock_resolution) {
                 auto time_limit = (std::min)(
-                    resolution * clock_cost_estimation_tick_limit,
+                    clock_resolution * clock_cost_estimation_tick_limit,
                     FDuration(clock_cost_estimation_time_limit));
                 auto time_clock = [](int k) {
                     return Detail::measure<Clock>([k] {
@@ -3010,10 +3015,10 @@ namespace Catch {
                 }
 
                 auto iters = Detail::warmup<Clock>();
-                auto resolution = Detail::estimate_clock_resolution<Clock>(iters);
-                auto cost = Detail::estimate_clock_cost<Clock>(resolution.mean);
+                auto clock_resolution = Detail::estimate_clock_resolution<Clock>(iters);
+                auto cost = Detail::estimate_clock_cost<Clock>(clock_resolution.mean);
 
-                env = Catch::Detail::make_unique<Environment>( Environment{resolution, cost} );
+                env = Catch::Detail::make_unique<Environment>( Environment{clock_resolution, cost} );
                 return *env;
             }
         } // namespace Detail
@@ -3036,10 +3041,10 @@ namespace Catch {
     namespace Benchmark {
         struct SampleAnalysis {
             std::vector<FDuration> samples;
-            Estimate<FDuration> mean;
-            Estimate<FDuration> standard_deviation;
+            Estimate<FDuration> mean{};
+            Estimate<FDuration> standard_deviation{};
             OutlierClassification outliers;
-            double outlier_variance;
+            double outlier_variance = 0.0;
         };
     } // namespace Benchmark
 } // namespace Catch
@@ -3051,7 +3056,7 @@ namespace Catch {
 
     namespace Benchmark {
         namespace Detail {
-            SampleAnalysis analyse(const IConfig &cfg, FDuration* first, FDuration* last);
+            SampleAnalysis analyse(const IConfig &cfg, FDuration const* first, FDuration const* last);
         } // namespace Detail
     } // namespace Benchmark
 } // namespace Catch
@@ -3498,6 +3503,8 @@ namespace Catch {
             return *this;
         }
 
+        // storage holds the value built by placement new; it is not copied.
+        // cppcheck-suppress missingMemberCopy
         Optional( Optional const& _other ):
             nullableValue( _other ? new ( storage ) T( *_other ) : nullptr ) {}
         Optional( Optional&& _other ) noexcept(
@@ -3960,8 +3967,6 @@ namespace Generators {
         bool next() override {
             return false;
         }
-
-        bool isFinite() const override { return true; }
     };
 
     template<typename T>
@@ -3990,8 +3995,6 @@ namespace Generators {
             ++m_idx;
             return m_idx < m_values.size();
         }
-
-        bool isFinite() const override { return true; }
     };
 
     template <typename T, typename DecayedT = std::decay_t<T>>
@@ -4782,8 +4785,6 @@ class uniform_integer_distribution {
         return transposeTo(b) - transposeTo(a) + 1;
     }
 
-    // An unsigned integer, so by value.
-    // cppcheck-suppress passedByValue
     static constexpr UnsignedIntegerType computeRejectionThreshold(UnsignedIntegerType ab_distance) {
         // distance == 0 means that we will return all possible values from
         // the type's range, and that we shouldn't reject anything.
@@ -4946,12 +4947,12 @@ namespace Catch {
         // distance, e.g. when generating numbers in [-inf, inf] for given
         // type. So we only check for the largest possible ULP in the
         // type, and return something that does not overflow to inf in 1 mult.
-        constexpr std::uint64_t calculate_max_steps_in_one_go(double gamma) {
-            if ( gamma == 1.99584030953472e+292 ) { return 9007199254740991; }
+        constexpr std::uint64_t calculate_max_steps_in_one_go(double ulp) {
+            if ( ulp == 1.99584030953472e+292 ) { return 9007199254740991; }
             return static_cast<std::uint64_t>( -1 );
         }
-        constexpr std::uint32_t calculate_max_steps_in_one_go(float gamma) {
-            if ( gamma == 2.028241e+31f ) { return 16777215; }
+        constexpr std::uint32_t calculate_max_steps_in_one_go(float ulp) {
+            if ( ulp == 2.028241e+31f ) { return 16777215; }
             return static_cast<std::uint32_t>( -1 );
         }
 #if defined( __GNUC__ ) || defined( __clang__ )
@@ -5025,20 +5026,20 @@ public:
         WidthType steps = m_int_dist( g );
         if ( m_a_has_leq_magnitude ) {
             if ( steps == m_floats_in_range ) { return m_a; }
-            auto b = m_b;
+            auto upper = m_b;
             while (steps > m_max_steps_in_one_go) {
-                b -= m_max_steps_in_one_go * m_ulp_magnitude;
+                upper -= m_max_steps_in_one_go * m_ulp_magnitude;
                 steps -= m_max_steps_in_one_go;
             }
-            return b - steps * m_ulp_magnitude;
+            return upper - steps * m_ulp_magnitude;
         } else {
             if ( steps == m_floats_in_range ) { return m_b; }
-            auto a = m_a;
+            auto lower = m_a;
             while (steps > m_max_steps_in_one_go) {
-                a += m_max_steps_in_one_go * m_ulp_magnitude;
+                lower += m_max_steps_in_one_go * m_ulp_magnitude;
                 steps -= m_max_steps_in_one_go;
             }
-            return a + steps * m_ulp_magnitude;
+            return lower + steps * m_ulp_magnitude;
         }
     }
 
@@ -5355,7 +5356,7 @@ namespace Catch {
     struct SectionEndInfo {
         SectionInfo sectionInfo;
         Counts prevAssertions;
-        double durationInSeconds;
+        double durationInSeconds = 0.0;
     };
 
 } // end namespace Catch
@@ -5458,11 +5459,11 @@ namespace Catch {
                         std::string&& _stdErr,
                         bool _aborting );
 
-        TestCaseInfo const * testInfo;
+        TestCaseInfo const * testInfo = nullptr;
         Totals totals;
         std::string stdOut;
         std::string stdErr;
-        bool aborting;
+        bool aborting = false;
     };
 
     struct TestRunStats {
@@ -7416,6 +7417,8 @@ public:
 Detail::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() );
 
 template<typename C>
+// An overload of the function above, not its definition.
+// cppcheck-suppress funcArgNamesDifferent
 Detail::unique_ptr<ITestInvoker> makeTestInvoker( void (C::*testAsMethod)() ) {
     return Detail::make_unique<TestInvokerAsMethod<C>>( testAsMethod );
 }
@@ -7438,8 +7441,8 @@ public:
     }
 
     void invoke() const override {
-        auto* f = m_fixture.get();
-        ( f->*m_testAsMethod )();
+        auto* fixture = m_fixture.get();
+        ( fixture->*m_testAsMethod )();
     }
 };
 
@@ -7712,7 +7715,7 @@ namespace Catch {
         std::string backingTags;
         // Internally we copy tags to the backing storage and then add
         // refs to this storage to the tags vector.
-        void internalAppendTag(StringRef tagString);
+        void internalAppendTag(StringRef tagStr);
     public:
         std::vector<Tag> tags;
         SourceLineInfo lineInfo;
@@ -8225,9 +8228,7 @@ namespace Catch {
 
         // Stand-ins with std::mutex's interface, so members stay members.
         struct Mutex {
-            // cppcheck-suppress functionStatic
             void lock() {}
-            // cppcheck-suppress functionStatic
             void unlock() {}
         };
 
@@ -8985,7 +8986,7 @@ namespace Catch {
             void reg_tests(){\
                 size_t index = 0;\
                 using expander = size_t[];\
-                (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName##_catch_sr, Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */ \
+                (void)expander{(Catch::AutoReg( Catch::makeTestInvoker( &TestName<Types>::test ), CATCH_INTERNAL_LINEINFO, #ClassName##_catch_sr, Catch::NameAndTags{ Name " - " INTERNAL_CATCH_STRINGIZE(TmplList) " - " + std::to_string(index), Tags } ), index++)... };/* NOLINT */  \
             }\
         };\
         static const int INTERNAL_CATCH_UNIQUE_NAME( globalRegistrar ) = Catch::Detail::registerTemplateTests<typename convert<TestNameClass, TmplList>::type>(); \
@@ -9007,6 +9008,8 @@ namespace Catch {
 
     struct TestCaseInfo;
 
+    // It declares a constructor; Cppcheck reports the class without one.
+    // cppcheck-suppress noConstructor
     class TestCaseInfoHasher {
     public:
         using hash_t = std::uint64_t;
@@ -13520,6 +13523,8 @@ namespace Progmasoft::Catch3::Actions
                 // Every step but the last sees the arguments as they are; the
                 // last one may take them.
                 std::apply(
+                    // A step may be a mutable callable, so not const.
+                    // cppcheck-suppress constParameterReference
                     [&values...](auto &...step) {
                         (static_cast<void>(step(values...)), ...);
                     },
