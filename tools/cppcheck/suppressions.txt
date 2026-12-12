@@ -1,0 +1,61 @@
+# Cppcheck findings that are off for the whole tree, each with its reason.
+# Everything else fails CI; one-off false positives are suppressed inline
+# with `// cppcheck-suppress <id>` and a comment saying why.
+#
+# The CI job leaves out the files built from extras/: they are generated
+# from src/ by tools/amalgamate (//tools:tools_tests checks that they are
+# current), so src/ is what Cppcheck reads.
+
+# Third-party code is not ours to change.
+*:*/third_party/*
+
+# Cppcheck's own notices, not findings.
+missingIncludeSystem
+checkersReport
+
+# A library's API is used by its users, not by the library: every public
+# function would be reported. Dead code shows in the coverage reports.
+unusedFunction
+
+# The same choices as .clang-tidy, which already governs these:
+# readability-use-anyofallof is off (a plain loop is not a defect),
+useStlAlgorithm
+# readability-convert-member-functions-to-static is off,
+functionStatic
+# readability-make-member-function-const enforces const where it is
+# logical; Cppcheck's "technically const" also flags functions that change
+# state through a pointer,
+functionConst
+# readability-named-parameter is off (declarations may leave names out),
+funcArgNamesDifferentUnnamed
+# performance-unnecessary-value-param understands sink parameters that are
+# moved from; Cppcheck's version does not,
+passedByValue
+# and no explicit-constructor check is on: Catch2's API converts
+# implicitly on purpose (StringRef from a string, Approx from a number).
+noExplicitConstructor
+
+# Cppcheck's preprocessor cannot expand the recursive macros behind
+# TEMPLATE_TEST_CASE; compilers can, and the tests that use them run.
+syntaxError:*/Internal/Preprocessor.hpp
+
+# tests/ is Catch3's own test suite: it asserts things a static analyser
+# can prove, on purpose. These are what an assertion library's self-tests
+# look like, not defects:
+# REQUIRE( f() == true ) tests the decomposer with a bool function,
+comparisonOfFuncReturningBoolError:*/tests/*
+# CHECK( 1 == 1 ) and friends assert facts known while compiling,
+knownConditionTrueFalse:*/tests/*
+# and CHECK( x == x ) tests comparing a value with itself.
+duplicateExpression:*/tests/*
+# Cppcheck's preprocessor cannot read the "..."_catch_sr literals that the
+# prefixed and disabled-macro configurations expand to, and stops on those
+# files; the compilers and clang-tidy read them.
+unknownMacro:*/tests/*
+# The unique_ptr tests check the moved-from state and count moves,
+accessMoved:*/tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
+operatorEqVarError:*/tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
+# the StringRef tests compare iterators of a shallow copy with the original,
+mismatchingContainerExpression:*/tests/SelfTest/IntrospectiveTests/String.tests.cpp
+# and each ExtraTests file is a program of its own, so names may repeat.
+ctuOneDefinitionRuleViolation:*/tests/ExtraTests/*

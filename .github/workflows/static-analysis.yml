@@ -1,8 +1,10 @@
 name: Static analysis
 
-# clang-tidy over every file the build compiles, with the checks of
-# .clang-tidy (and tests/.clang-tidy) and every finding an error. LLVM is
-# pinned to one major version, because two versions report differently.
+# clang-tidy and Cppcheck over every file the build compiles, every finding
+# an error. clang-tidy takes its checks from .clang-tidy (and
+# tests/.clang-tidy); Cppcheck runs every check, less those in
+# tools/cppcheck/suppressions.txt. Both tools are pinned to one version,
+# because two versions report differently.
 
 on:
   push:
@@ -52,3 +54,64 @@ jobs:
 
     - name: clang-tidy
       run: run-clang-tidy-23 -p tidy -clang-tidy-binary clang-tidy-23 -j "$(nproc)" -quiet
+
+  cppcheck:
+    name: Cppcheck 2.22
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    env:
+      CPPCHECK_VERSION: 2.22.0
+      CPPCHECK_SHA256: d74945deb2d50393430e07596b766f8a779512c7f60dac2a30ea64e059ece57b
+
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      with:
+        persist-credentials: false
+
+    - name: Install CMake, Ninja and jq
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake ninja-build jq
+
+    - name: Build Cppcheck from its verified source
+      # Ubuntu ships an older Cppcheck, which reports differently.
+      run: |
+        curl -fsSL -o cppcheck.tar.gz \
+          "https://github.com/danmar/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz"
+        echo "${CPPCHECK_SHA256}  cppcheck.tar.gz" | sha256sum --check --strict
+        tar -xzf cppcheck.tar.gz
+        cmake -S "cppcheck-${CPPCHECK_VERSION}" -B cppcheck-build -GNinja \
+              -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON \
+              -DBUILD_GUI=OFF -DHAVE_RULES=OFF
+        cmake --build cppcheck-build
+        echo "$PWD/cppcheck-build/bin" >> "$GITHUB_PATH"
+
+    - name: Configure, with a compilation database
+      run: |
+        cmake --preset basic-tests -GNinja \
+              -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+              -DCATCH3_BUILD_EXAMPLES=ON \
+              -DCATCH3_BUILD_EXTRA_TESTS=ON
+
+    - name: One entry per source file, without extras/
+      # extras/ is generated from src/ by tools/amalgamate, and
+      # //tools:tools_tests checks that it is current; X91 is the test that
+      # builds it.
+      run: |
+        mkdir cppcheck
+        jq '[.[] | select(.file | test("/extras/|/X91-") | not)] | unique_by(.file)' \
+          build/compile_commands.json > cppcheck/compile_commands.json
+
+    - name: Cppcheck
+      # Cppcheck's preprocessor does not know __has_cpp_attribute; 0 takes
+      # the fallback branches, which every compiler also accepts.
+      run: |
+        cppcheck --version
+        cppcheck --project=cppcheck/compile_commands.json \
+                 -D'__has_cpp_attribute(x)=0' \
+                 --enable=all --inconclusive --check-level=exhaustive \
+                 --inline-suppr \
+                 --suppressions-list=tools/cppcheck/suppressions.txt \
+                 --cppcheck-build-dir=cppcheck \
+                 -j "$(nproc)" --quiet --error-exitcode=1 \
+                 --template='{file}:{line}:{column}: {severity}: {message} [{id}]'
