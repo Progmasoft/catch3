@@ -15,11 +15,11 @@ TEST_CASE("Parse uints", "[parse-numbers]") {
 	using Catch::parseUInt;
 
 	SECTION("proper inputs") {
-        REQUIRE( parseUInt( "0" ) == std::optional<unsigned int>{ 0 } );
-        REQUIRE( parseUInt( "100" ) == std::optional<unsigned int>{ 100 } );
+        REQUIRE( parseUInt( "0" ) == std::optional<unsigned int>{ 0u } );
+        REQUIRE( parseUInt( "100" ) == std::optional<unsigned int>{ 100u } );
         REQUIRE( parseUInt( "4294967295" ) ==
-                 std::optional<unsigned int>{ 4294967295 } );
-        REQUIRE( parseUInt( "0xFF", 16 ) == std::optional<unsigned int>{ 255 } );
+                 std::optional<unsigned int>{ 4294967295u } );
+        REQUIRE( parseUInt( "0xFF", 16 ) == std::optional<unsigned int>{ 255u } );
     }
     SECTION( "Bad inputs" ) {
         // empty
