@@ -558,7 +558,7 @@ namespace Catch {
             "Trying to create tracker for a generator that already has one" );
 
         auto newTracker =
-            Catch::Detail::make_unique<Generators::GeneratorTracker>(
+            std::make_unique<Generators::GeneratorTracker>(
                 CATCH_MOVE( nameAndLoc ),
                 m_trackerContext,
                 &currentTracker,

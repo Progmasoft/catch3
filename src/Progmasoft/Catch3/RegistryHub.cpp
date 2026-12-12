@@ -49,13 +49,13 @@ namespace Catch {
             }
 
         public: // IMutableRegistryHub
-            void registerListener( Detail::unique_ptr<EventListenerFactory> factory ) override {
+            void registerListener( std::unique_ptr<EventListenerFactory> factory ) override {
                 m_reporterRegistry.registerListener( CATCH_MOVE(factory) );
             }
-            void registerTest( Detail::unique_ptr<TestCaseInfo>&& testInfo, Detail::unique_ptr<ITestInvoker>&& invoker ) override {
+            void registerTest( std::unique_ptr<TestCaseInfo>&& testInfo, std::unique_ptr<ITestInvoker>&& invoker ) override {
                 m_testCaseRegistry.registerTest( CATCH_MOVE(testInfo), CATCH_MOVE(invoker) );
             }
-            void registerTranslator( Detail::unique_ptr<IExceptionTranslator>&& translator ) override {
+            void registerTranslator( std::unique_ptr<IExceptionTranslator>&& translator ) override {
                 m_exceptionTranslatorRegistry.registerTranslator( CATCH_MOVE(translator) );
             }
             void registerTagAlias( std::string const& alias, std::string const& tag, SourceLineInfo const& lineInfo ) override {

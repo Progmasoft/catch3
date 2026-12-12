@@ -11,7 +11,7 @@
 #include <Progmasoft/Catch3/Internal/CompilerCapabilities.hpp>
 #include <Progmasoft/Catch3/Internal/StartupExceptionRegistry.hpp>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/MoveAndForward.hpp>
 #include <Progmasoft/Catch3/Internal/VoidType.hpp>
 
@@ -31,11 +31,11 @@ namespace Catch {
             : std::true_type {};
 
         //! Actually registers the factory, independent on listener's concrete type
-        void registerListenerImpl( Detail::unique_ptr<EventListenerFactory> listenerFactory );
+        void registerListenerImpl( std::unique_ptr<EventListenerFactory> listenerFactory );
     } // namespace Detail
 
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
 
     template<typename T>
     class ListenerRegistrar {
@@ -56,7 +56,7 @@ namespace Catch {
                 m_listenerName( listenerName ) {}
 
             IEventListenerPtr create( IConfig const* config ) const override {
-                return Detail::make_unique<T>( config );
+                return std::make_unique<T>( config );
             }
 
             StringRef getName() const override {
@@ -71,7 +71,7 @@ namespace Catch {
     public:
         explicit ListenerRegistrar(StringRef listenerName) noexcept {
             CATCH_TRY {
-                registerListenerImpl( Detail::make_unique<TypedListenerFactory>(listenerName) );
+                Detail::registerListenerImpl( std::make_unique<TypedListenerFactory>(listenerName) );
             } CATCH_CATCH_ALL {
                 // Do not throw when constructing global objects
                 Detail::registerStartupException();

@@ -14,7 +14,7 @@
 namespace Catch {
     namespace Detail {
 
-        void registerListenerImpl( Detail::unique_ptr<EventListenerFactory> listenerFactory ) {
+        void registerListenerImpl( std::unique_ptr<EventListenerFactory> listenerFactory ) {
             getMutableRegistryHub().registerListener( CATCH_MOVE(listenerFactory) );
         }
 

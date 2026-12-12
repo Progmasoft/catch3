@@ -28,7 +28,7 @@ namespace Catch {
     class IGeneratorTracker;
     class IConfig;
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
     class OutputRedirect;
 
     ///////////////////////////////////////////////////////////////////////////
@@ -151,7 +151,7 @@ namespace Catch {
         std::vector<SectionEndInfo> m_unfinishedSections;
         std::vector<ITracker*> m_activeSections;
         TrackerContext m_trackerContext;
-        Detail::unique_ptr<OutputRedirect> m_outputRedirect;
+        std::unique_ptr<OutputRedirect> m_outputRedirect;
         FatalConditionHandler m_fatalConditionhandler;
         // Caches m_config->abortAfter() to avoid vptr calls/allow inlining
         size_t m_abortAfterXFailedAssertions;

@@ -52,10 +52,7 @@ duplicateExpression:*tests/*
 # prefixed and disabled-macro configurations expand to, and stops on those
 # files; the compilers and clang-tidy read them.
 unknownMacro:*tests/*
-# The unique_ptr tests check the moved-from state and count moves,
-accessMoved:*tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
-operatorEqVarError:*tests/SelfTest/IntrospectiveTests/UniquePtr.tests.cpp
-# the StringRef tests compare iterators of a shallow copy with the original,
+# The StringRef tests compare iterators of a shallow copy with the original,
 mismatchingContainerExpression:*tests/SelfTest/IntrospectiveTests/String.tests.cpp
 # and each ExtraTests file is a program of its own, so names may repeat.
 ctuOneDefinitionRuleViolation:*tests/ExtraTests/*

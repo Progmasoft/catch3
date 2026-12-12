@@ -298,7 +298,7 @@ struct IGenerator : GeneratorUntypedBase {
 However, to be able to use your custom generator inside `GENERATE`, it
 will need to be wrapped inside a `GeneratorWrapper<T>`.
 `GeneratorWrapper<T>` is a value wrapper around a
-`Catch::Detail::unique_ptr<IGenerator<T>>`.
+`std::unique_ptr<IGenerator<T>>`.
 
 For full example of implementing your own generator, look into Catch2's
 examples, specifically

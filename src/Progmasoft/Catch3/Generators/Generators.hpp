@@ -39,7 +39,7 @@ namespace Generators {
     };
 
     template <typename T>
-    using GeneratorPtr = Catch::Detail::unique_ptr<IGenerator<T>>;
+    using GeneratorPtr = std::unique_ptr<IGenerator<T>>;
 
     template <typename T>
     class GeneratorWrapper final {
@@ -113,12 +113,12 @@ namespace Generators {
     template <typename T, typename DecayedT = std::decay_t<T>>
     GeneratorWrapper<DecayedT> value( T&& value ) {
         return GeneratorWrapper<DecayedT>(
-            Catch::Detail::make_unique<SingleValueGenerator<DecayedT>>(
+            std::make_unique<SingleValueGenerator<DecayedT>>(
                 CATCH_FORWARD( value ) ) );
     }
     template <typename T>
     GeneratorWrapper<T> values(std::initializer_list<T> values) {
-        return GeneratorWrapper<T>(Catch::Detail::make_unique<FixedValuesGenerator<T>>(values));
+        return GeneratorWrapper<T>(std::make_unique<FixedValuesGenerator<T>>(values));
     }
 
     template<typename T>
@@ -226,7 +226,7 @@ namespace Generators {
             tracker = createGeneratorTracker(
                 generatorName,
                 lineInfo,
-                Catch::Detail::make_unique<Generators<UnderlyingType>>(
+                std::make_unique<Generators<UnderlyingType>>(
                     generatorExpression() ) );
         }
 

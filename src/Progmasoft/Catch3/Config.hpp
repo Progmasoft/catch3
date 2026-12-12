@@ -9,7 +9,7 @@
 
 #include <Progmasoft/Catch3/TestSpec.hpp>
 #include <Progmasoft/Catch3/Interfaces/IConfig.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/Optional.hpp>
 #include <Progmasoft/Catch3/Internal/PathFilter.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>

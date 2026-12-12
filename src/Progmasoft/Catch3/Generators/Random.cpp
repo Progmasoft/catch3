@@ -27,7 +27,7 @@ namespace Catch {
 
         RandomFloatingGenerator<long double>::RandomFloatingGenerator(
             long double a, long double b, std::uint32_t seed) :
-            m_pimpl(Catch::Detail::make_unique<PImpl>(a, b, seed)) {
+            m_pimpl(std::make_unique<PImpl>(a, b, seed)) {
             static_cast<void>( next() );
         }
 

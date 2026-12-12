@@ -12,7 +12,7 @@
 #include <Progmasoft/Catch3/Internal/NonCopyable.hpp>
 #include <Progmasoft/Catch3/Interfaces/ITestInvoker.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/UniqueName.hpp>
 #include <Progmasoft/Catch3/Internal/PreprocessorRemoveParens.hpp>
 
@@ -40,26 +40,26 @@ public:
     }
 };
 
-Detail::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() );
+std::unique_ptr<ITestInvoker> makeTestInvoker( void(*testAsFunction)() );
 
 template<typename C>
 // An overload of the function above, not its definition.
 // cppcheck-suppress funcArgNamesDifferent
-Detail::unique_ptr<ITestInvoker> makeTestInvoker( void (C::*testAsMethod)() ) {
-    return Detail::make_unique<TestInvokerAsMethod<C>>( testAsMethod );
+std::unique_ptr<ITestInvoker> makeTestInvoker( void (C::*testAsMethod)() ) {
+    return std::make_unique<TestInvokerAsMethod<C>>( testAsMethod );
 }
 
 template <typename C>
 class TestInvokerFixture final : public ITestInvoker {
     void ( C::*m_testAsMethod )() const;
-    Detail::unique_ptr<C> m_fixture = nullptr;
+    std::unique_ptr<C> m_fixture = nullptr;
 
 public:
     constexpr TestInvokerFixture( void ( C::*testAsMethod )() const ) noexcept:
         m_testAsMethod( testAsMethod ) {}
 
     void prepareTestCase() override {
-        m_fixture = Detail::make_unique<C>();
+        m_fixture = std::make_unique<C>();
     }
 
     void tearDownTestCase() override {
@@ -73,21 +73,21 @@ public:
 };
 
 template<typename C>
-Detail::unique_ptr<ITestInvoker> makeTestInvokerFixture( void ( C::*testAsMethod )() const ) {
-    return Detail::make_unique<TestInvokerFixture<C>>( testAsMethod );
+std::unique_ptr<ITestInvoker> makeTestInvokerFixture( void ( C::*testAsMethod )() const ) {
+    return std::make_unique<TestInvokerFixture<C>>( testAsMethod );
 }
 
 namespace Detail {
     //! Makes the invoker of a test method. A function, not a call: the macros
     //! pass its address to AutoReg, which calls it inside its own try.
     template <typename Method, Method method>
-    Detail::unique_ptr<ITestInvoker> makeMethodInvoker() {
+    std::unique_ptr<ITestInvoker> makeMethodInvoker() {
         return makeTestInvoker( method );
     }
 
     //! The same, for a test method of a persistent fixture.
     template <typename Method, Method method>
-    Detail::unique_ptr<ITestInvoker> makeFixtureInvoker() {
+    std::unique_ptr<ITestInvoker> makeFixtureInvoker() {
         return makeTestInvokerFixture( method );
     }
 } // namespace Detail
@@ -101,7 +101,7 @@ struct NameAndTags {
 };
 
 struct AutoReg : Detail::NonCopyable {
-    AutoReg( Detail::unique_ptr<ITestInvoker> invoker,
+    AutoReg( std::unique_ptr<ITestInvoker> invoker,
              SourceLineInfo const& lineInfo,
              StringRef classOrMethod,
              NameAndTags const& nameAndTags ) noexcept;
@@ -123,7 +123,7 @@ struct AutoReg : Detail::NonCopyable {
      * invoker made in the caller would be allocated before this noexcept
      * constructor could catch a failure.
      */
-    AutoReg( Detail::unique_ptr<ITestInvoker> ( *makeInvoker )(),
+    AutoReg( std::unique_ptr<ITestInvoker> ( *makeInvoker )(),
              SourceLineInfo const& lineInfo,
              StringRef classOrMethod,
              NameAndTags const& nameAndTags ) noexcept;

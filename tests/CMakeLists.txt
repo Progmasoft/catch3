@@ -94,7 +94,6 @@ set(TEST_SOURCES
   ${SELF_TEST_DIR}/IntrospectiveTests/StringManip.tests.cpp
   ${SELF_TEST_DIR}/IntrospectiveTests/Traits.tests.cpp
   ${SELF_TEST_DIR}/IntrospectiveTests/ToString.tests.cpp
-  ${SELF_TEST_DIR}/IntrospectiveTests/UniquePtr.tests.cpp
   ${SELF_TEST_DIR}/helpers/parse_test_spec.cpp
   ${SELF_TEST_DIR}/TimingTests/Sleep.tests.cpp
   ${SELF_TEST_DIR}/UsageTests/Approx.tests.cpp

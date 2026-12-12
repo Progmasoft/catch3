@@ -154,8 +154,12 @@ namespace Progmasoft::Catch3::Actions
             return DoAllAction<
                 Last,
                 std::tuple_element_t<Indices, std::decay_t<All>>...>(
+                // Each std::get takes a different element, so none is used
+                // after it was moved.
+                // NOLINTBEGIN(bugprone-use-after-move)
                 std::make_tuple(std::get<Indices>(std::forward<All>(all))...),
                 std::get<count - 1>(std::forward<All>(all)));
+                // NOLINTEND(bugprone-use-after-move)
         }
     } // namespace Detail
 

@@ -14,7 +14,7 @@
 #include <Progmasoft/Catch3/Interfaces/IConfig.hpp>
 #include <Progmasoft/Catch3/Internal/MessageInfo.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Benchmark/Detail/BenchmarkStats.hpp>
 
 #include <map>
@@ -177,7 +177,7 @@ namespace Catch {
         //! Called if a fatal error (signal/structured exception) occurred
         virtual void fatalErrorEncountered( StringRef error ) = 0;
     };
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
 
 } // end namespace Catch
 

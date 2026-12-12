@@ -8,7 +8,8 @@
 #include <Progmasoft/Catch3/Internal/ReusableStringStream.hpp>
 #include <Progmasoft/Catch3/Internal/Singletons.hpp>
 #include <Progmasoft/Catch3/Internal/ThreadSupport.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <cassert>
+#include <memory>
 
 #include <cstdio>
 #include <list>
@@ -20,7 +21,7 @@ namespace Catch {
 
     // This class encapsulates the idea of a pool of ostringstreams that can be reused.
     struct StringStreams {
-        std::vector<Detail::unique_ptr<std::ostringstream>> m_streams;
+        std::vector<std::unique_ptr<std::ostringstream>> m_streams;
         // The library can be linked into ASan-instrumented clients without
         // instrumenting Catch3 itself. A list avoids mixed-mode libc++ vector
         // container annotations for the reusable-index pool.
@@ -33,7 +34,7 @@ namespace Catch {
             // cppcheck-suppress unreadVariable
             Detail::LockGuard _( m_mutex );
             if( m_unused.empty() ) {
-                m_streams.push_back( Detail::make_unique<std::ostringstream>() );
+                m_streams.push_back( std::make_unique<std::ostringstream>() );
                 return { m_streams.size()-1, m_streams.back().get() };
             }
             else {

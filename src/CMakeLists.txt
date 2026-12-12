@@ -139,7 +139,6 @@ set(IMPL_HEADERS
   ${SOURCES_DIR}/Internal/UniformFloatingPointDistribution.hpp
   ${SOURCES_DIR}/Internal/UniformIntegerDistribution.hpp
   ${SOURCES_DIR}/Internal/UniqueName.hpp
-  ${SOURCES_DIR}/Internal/UniquePtr.hpp
   ${SOURCES_DIR}/Internal/Unreachable.hpp
   ${SOURCES_DIR}/Internal/VoidType.hpp
   ${SOURCES_DIR}/Internal/WildcardPattern.hpp

@@ -12,7 +12,7 @@
 #include <Progmasoft/Catch3/Internal/Context.hpp>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 #include <Progmasoft/Catch3/Internal/ResultType.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Benchmark/Detail/BenchmarkStatsFwd.hpp>
 
 namespace Catch {
@@ -32,7 +32,7 @@ namespace Catch {
 
     namespace Generators {
         class GeneratorUntypedBase;
-        using GeneratorBasePtr = Catch::Detail::unique_ptr<GeneratorUntypedBase>;
+        using GeneratorBasePtr = std::unique_ptr<GeneratorUntypedBase>;
     }
 
 

@@ -14,7 +14,7 @@
 #include <Progmasoft/Catch3/Benchmark/Detail/Stats.hpp>
 #include <Progmasoft/Catch3/Benchmark/Detail/Measure.hpp>
 #include <Progmasoft/Catch3/Benchmark/Detail/RunForAtLeast.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 
 #include <algorithm>
 #include <vector>
@@ -103,7 +103,7 @@ namespace Catch {
 #    pragma clang diagnostic push
 #    pragma clang diagnostic ignored "-Wexit-time-destructors"
 #endif
-                static Catch::Detail::unique_ptr<Environment> env;
+                static std::unique_ptr<Environment> env;
 #if defined(__clang__)
 #    pragma clang diagnostic pop
 #endif
@@ -115,7 +115,7 @@ namespace Catch {
                 auto clock_resolution = Detail::estimate_clock_resolution<Clock>(iters);
                 auto cost = Detail::estimate_clock_cost<Clock>(clock_resolution.mean);
 
-                env = Catch::Detail::make_unique<Environment>( Environment{clock_resolution, cost} );
+                env = std::make_unique<Environment>( Environment{clock_resolution, cost} );
                 return *env;
             }
         } // namespace Detail

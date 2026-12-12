@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 
 #include <string>
 #include <vector>
@@ -15,12 +15,12 @@
 namespace Catch {
 
     class IEventListener;
-    using IEventListenerPtr = Detail::unique_ptr<IEventListener>;
+    using IEventListenerPtr = std::unique_ptr<IEventListener>;
     class EventListenerFactory;
 
     class ReporterRegistry {
         struct ReporterRegistryImpl;
-        Detail::unique_ptr<ReporterRegistryImpl> m_impl;
+        std::unique_ptr<ReporterRegistryImpl> m_impl;
 
     public:
         ReporterRegistry();
@@ -28,10 +28,10 @@ namespace Catch {
 
 
         void
-        registerListener( Detail::unique_ptr<EventListenerFactory> factory );
+        registerListener( std::unique_ptr<EventListenerFactory> factory );
 
 
-        std::vector<Detail::unique_ptr<EventListenerFactory>> const&
+        std::vector<std::unique_ptr<EventListenerFactory>> const&
         getListeners() const;
     };
 

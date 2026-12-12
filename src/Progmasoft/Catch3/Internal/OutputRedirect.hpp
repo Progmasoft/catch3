@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: BSL-1.0
 #pragma once
 
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 
 #include <cassert>
 #include <string>
@@ -48,7 +48,7 @@ namespace Catch {
     };
 
     bool isRedirectAvailable( OutputRedirect::Kind kind);
-    Detail::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual );
+    std::unique_ptr<OutputRedirect> makeOutputRedirect( bool actual );
 
     class RedirectGuard {
         OutputRedirect* m_redirect;

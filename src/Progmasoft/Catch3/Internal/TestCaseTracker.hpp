@@ -9,7 +9,7 @@
 
 #include <Progmasoft/Catch3/Internal/LifetimeBound.hpp>
 #include <Progmasoft/Catch3/Internal/SourceLineInfo.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 #include <Progmasoft/Catch3/Internal/StringRef.hpp>
 #include <Progmasoft/Catch3/Internal/PathFilter.hpp>
 
@@ -74,7 +74,7 @@ namespace TestCaseTracking {
 
     class ITracker;
 
-    using ITrackerPtr = Catch::Detail::unique_ptr<ITracker>;
+    using ITrackerPtr = std::unique_ptr<ITracker>;
 
     class ITracker {
         NameAndLocation m_nameAndLocation;

@@ -17,7 +17,7 @@
 namespace Catch {
     namespace Detail {
         void registerTranslatorImpl(
-            Detail::unique_ptr<IExceptionTranslator>&& translator );
+            std::unique_ptr<IExceptionTranslator>&& translator );
     }
 
     class ExceptionTranslatorRegistrar {
@@ -56,7 +56,7 @@ namespace Catch {
         explicit ExceptionTranslatorRegistrar( std::string(*translateFunction)( T const& ) ) noexcept {
             CATCH_TRY {
                 Detail::registerTranslatorImpl(
-                    Detail::make_unique<ExceptionTranslator<T>>(
+                    std::make_unique<ExceptionTranslator<T>>(
                         translateFunction ) );
             } CATCH_CATCH_ALL {
                 // Do not throw when constructing global objects

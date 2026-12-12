@@ -71,8 +71,6 @@ Checks: >-
   -modernize-replace-auto-ptr,
   -readability-identifier-naming,
 
-  ,# We cannot use this until clang-tidy supports custom unique_ptr,
-  -bugprone-use-after-move,
   ,# Doesn't recognize unevaluated context in CATCH_MOVE and CATCH_FORWARD,
   -bugprone-macro-repeated-side-effects,
 WarningsAsErrors: '*'

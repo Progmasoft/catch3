@@ -85,7 +85,7 @@ namespace TestCaseTracking {
 
     ITracker& TrackerContext::startRun() {
         using namespace std::string_literals;
-        m_rootTracker = Catch::Detail::make_unique<SectionTracker>(
+        m_rootTracker = std::make_unique<SectionTracker>(
             NameAndLocation( "{root}"s, CATCH_INTERNAL_LINEINFO ),
             *this,
             nullptr );
@@ -233,7 +233,7 @@ namespace TestCaseTracking {
             assert( childTracker->isSectionTracker() );
             tracker = static_cast<SectionTracker*>( childTracker );
         } else {
-            auto newTracker = Catch::Detail::make_unique<SectionTracker>(
+            auto newTracker = std::make_unique<SectionTracker>(
                 NameAndLocation{ static_cast<std::string>(nameAndLocation.name),
                                  nameAndLocation.location },
                 ctx,

@@ -9,7 +9,7 @@
 
 #include <Progmasoft/Catch3/Interfaces/ITestCaseRegistry.hpp>
 #include <Progmasoft/Catch3/Interfaces/IConfig.hpp>
-#include <Progmasoft/Catch3/Internal/UniquePtr.hpp>
+#include <memory>
 
 #include <vector>
 
@@ -29,7 +29,7 @@ namespace Catch {
 
     class TestRegistry final : public ITestCaseRegistry {
     public:
-        void registerTest( Detail::unique_ptr<TestCaseInfo> testInfo, Detail::unique_ptr<ITestInvoker> testInvoker );
+        void registerTest( std::unique_ptr<TestCaseInfo> testInfo, std::unique_ptr<ITestInvoker> testInvoker );
         void enableFilenameTags() override;
 
         std::vector<TestCaseHandle> const& getAllTests() const override;
@@ -40,9 +40,9 @@ namespace Catch {
 
     private:
         // Owns the test infos for handles
-        std::vector<Detail::unique_ptr<TestCaseInfo>> m_test_infos;
+        std::vector<std::unique_ptr<TestCaseInfo>> m_test_infos;
         // Owns the test invokers for handles
-        std::vector<Detail::unique_ptr<ITestInvoker>> m_invokers;
+        std::vector<std::unique_ptr<ITestInvoker>> m_invokers;
 
         std::vector<TestCaseHandle> m_handles;
         mutable TestRunOrder m_currentSortOrder = TestRunOrder::Declared;

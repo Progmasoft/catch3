@@ -183,7 +183,6 @@ src/Progmasoft/Catch3/Internal/UncaughtExceptions.hpp
 src/Progmasoft/Catch3/Internal/UniformFloatingPointDistribution.hpp
 src/Progmasoft/Catch3/Internal/UniformIntegerDistribution.hpp
 src/Progmasoft/Catch3/Internal/UniqueName.hpp
-src/Progmasoft/Catch3/Internal/UniquePtr.hpp
 src/Progmasoft/Catch3/Internal/Unreachable.hpp
 src/Progmasoft/Catch3/Internal/VoidType.hpp
 src/Progmasoft/Catch3/Internal/WildcardPattern.cpp
