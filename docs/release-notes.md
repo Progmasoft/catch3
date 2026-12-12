@@ -58,6 +58,9 @@ based on Catch2 3.16.1; Catch2's own history is in
   error, on every pull request.
 * Cppcheck 2.22 runs every check over the same files, with every finding an
   error; what is off, and why, is in `tools/cppcheck/suppressions.txt`.
+* The whole test suite runs under AddressSanitizer with UBSan, and under
+  ThreadSanitizer with UBSan, on every pull request; any report fails the run.
+  ThreadSanitizer used to run only the thread-safety tests.
 * The amalgamated header carries each standard include once: 34 instead of 191.
 
 ## 0.5.0
